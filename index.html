@@ -1,0 +1,2136 @@
+<!DOCTYPE html>
+<html id="htmlTag" lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="وقتي - Wa2ty">
+    <title>وقتي - Wa2ty v5.3</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'Inter', 'Segoe UI', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #4f46e5;
+            --accent-hover: #4338ca;
+            --accent-soft: #eef2ff;
+            --accent-soft-dark: rgba(79, 70, 229, 0.22);
+            --accent-text: #4338ca;
+            --accent-text-dark: #a5b4fc;
+            --accent-border: #c7d2fe;
+            --accent-border-dark: rgba(99, 102, 241, 0.45);
+            --accent-grad-from: #4f46e5;
+            --accent-grad-to: #2563eb;
+        }
+        body {
+            font-family: 'Cairo', 'Inter', 'Segoe UI', sans-serif;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        .theme-bg { background-color: var(--accent) !important; }
+        .theme-bg:hover { background-color: var(--accent-hover) !important; }
+        .theme-grad { background: linear-gradient(135deg, var(--accent-grad-from), var(--accent-grad-to)) !important; }
+        .theme-text { color: var(--accent-text) !important; }
+        .dark .theme-text { color: var(--accent-text-dark) !important; }
+        .theme-soft-bg { background-color: var(--accent-soft) !important; }
+        .dark .theme-soft-bg { background-color: var(--accent-soft-dark) !important; }
+        .theme-border { border-color: var(--accent-border) !important; }
+        .dark .theme-border { border-color: var(--accent-border-dark) !important; }
+
+        .timer-display {
+            font-variant-numeric: tabular-nums;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            letter-spacing: 2px;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            z-index: 60;
+            padding: 16px;
+        }
+        .modal-backdrop.active { display: flex; }
+
+        table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+        th, td { padding: 11px 14px; text-align: right; }
+        [dir="ltr"] th, [dir="ltr"] td { text-align: left; }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; color: #0f172a !important; padding: 0 !important; margin: 0 !important; }
+            .print-only { display: block !important; }
+            .print-card { box-shadow: none !important; border: none !important; padding: 0 !important; background: white !important; }
+            table { width: 100%; border-collapse: collapse; font-size: 11px; }
+            th, td { border: 1px solid #cbd5e1 !important; padding: 6px 8px !important; color: #0f172a !important; background: white !important; }
+            th { background: #f1f5f9 !important; font-weight: 700 !important; }
+        }
+        .print-only { display: none; }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen p-2.5 sm:p-4 lg:p-6">
+
+    <!-- ==================== PRINT HEADER & SUMMARY ==================== -->
+    <div class="print-only mb-6">
+        <div class="flex justify-between items-center border-b-2 border-slate-800 pb-4 mb-4">
+            <div>
+                <h1 class="text-2xl font-extrabold text-slate-900" id="print-title">تقرير الحضور والرواتب - وقتي</h1>
+                <p class="text-sm text-slate-600 mt-1" id="print-subtitle"></p>
+            </div>
+            <div class="text-left text-xs text-slate-600" dir="ltr">
+                <div id="print-date"></div>
+                <div id="print-range" class="font-bold mt-0.5"></div>
+            </div>
+        </div>
+        <div class="grid grid-cols-4 gap-3 mb-4 text-center">
+            <div class="border border-slate-300 rounded-lg p-2.5">
+                <div class="text-xs text-slate-500" id="p-lbl-salary">الراتب المتوقع</div>
+                <div class="text-lg font-extrabold text-slate-900" id="p-val-salary" dir="ltr">0.00</div>
+            </div>
+            <div class="border border-slate-300 rounded-lg p-2.5">
+                <div class="text-xs text-slate-500" id="p-lbl-hours">إجمالي الساعات</div>
+                <div class="text-lg font-extrabold text-slate-900" id="p-val-hours" dir="ltr">0:00</div>
+            </div>
+            <div class="border border-slate-300 rounded-lg p-2.5">
+                <div class="text-xs text-slate-500" id="p-lbl-ot">صافي الإضافي</div>
+                <div class="text-lg font-extrabold text-slate-900" id="p-val-ot" dir="ltr">0:00</div>
+            </div>
+            <div class="border border-slate-300 rounded-lg p-2.5">
+                <div class="text-xs text-slate-500" id="p-lbl-fin">مكافآت - خصومات</div>
+                <div class="text-lg font-extrabold text-slate-900" id="p-val-fin" dir="ltr">0.00</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto space-y-4">
+
+        <!-- ==================== TOP NAVBAR ==================== -->
+        <header class="no-print bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-sm px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl theme-grad text-white flex items-center justify-center font-extrabold text-lg shadow-md">
+                    و
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-xl font-extrabold tracking-tight text-slate-800 dark:text-white" id="ui-app-name">وقتي</h1>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full theme-soft-bg theme-text">v5.3</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 text-[11px] font-semibold mt-0.5">
+                        <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                        <span id="syncText" class="text-slate-500 dark:text-slate-400">جاري الاتصال...</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- Switch Active User -->
+                <button onclick="openSwitchUserModal()" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition border border-slate-200 dark:border-slate-700">
+                    <span id="activeUserIcon" class="text-base">👑</span>
+                    <div class="text-right leading-tight">
+                        <div id="activeUserName" class="text-xs font-extrabold text-slate-800 dark:text-white">المدير (Admin)</div>
+                        <div id="activeUserRole" class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">أدمن • تبديل الحساب</div>
+                    </div>
+                </button>
+
+                <!-- Unified Settings Button (Colors + Employees) -->
+                <button onclick="openAppSettingsModal('theme')" class="flex items-center gap-1.5 px-3 py-2 rounded-xl theme-soft-bg theme-text font-bold text-xs transition border theme-border hover:opacity-90">
+                    <span>⚙️</span>
+                    <span id="ui-btn-app-settings">الإعدادات</span>
+                </button>
+
+                <!-- Dark Mode Toggle -->
+                <button onclick="toggleDarkMode()" id="darkBtn" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm transition border border-slate-200 dark:border-slate-700" title="الوضع الليلي">🌙</button>
+
+                <!-- Language Toggle -->
+                <button onclick="toggleLang()" id="langBtn" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-extrabold transition border border-slate-200 dark:border-slate-700">English</button>
+            </div>
+        </header>
+
+        <!-- ==================== DASHBOARD CARDS (SWIPE ON MOBILE / 3-COL ON DESKTOP) ==================== -->
+        <section class="no-print space-y-2.5">
+            <!-- Mobile Quick Navigation Pills -->
+            <div class="flex lg:hidden items-center justify-center gap-1.5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-1.5 rounded-2xl shadow-sm">
+                <button onclick="scrollToDashCard(0)" id="dashTab0" class="flex-1 py-2 px-2.5 rounded-xl text-xs font-extrabold transition theme-bg text-white shadow-sm">
+                    ⏱️ <span id="ui-tab-punch">تسجيل الدخول</span>
+                </button>
+                <button onclick="scrollToDashCard(1)" id="dashTab1" class="flex-1 py-2 px-2.5 rounded-xl text-xs font-bold transition text-slate-600 dark:text-slate-300">
+                    🛠️ <span id="ui-tab-settings">الإعدادات العامة</span>
+                </button>
+                <button onclick="scrollToDashCard(2)" id="dashTab2" class="flex-1 py-2 px-2.5 rounded-xl text-xs font-bold transition text-slate-600 dark:text-slate-300">
+                    💰 <span id="ui-tab-salary">الراتب المتوقع</span>
+                </button>
+            </div>
+
+            <!-- Cards Track -->
+            <div id="dashCarousel" onscroll="handleDashScroll()" class="flex lg:grid lg:grid-cols-3 gap-4 overflow-x-auto lg:overflow-visible snap-x snap-mandatory no-scrollbar scroll-smooth pb-1">
+
+                <!-- CARD 0 (Default on Mobile | Center on Desktop): Punch Clock / Timer -->
+                <div data-dash-card="0" class="min-w-full lg:min-w-0 snap-center lg:order-2 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-sm p-5 flex flex-col items-center justify-center text-center relative overflow-hidden">
+                    <div class="absolute top-0 inset-x-0 h-1.5 theme-grad"></div>
+
+                    <div class="w-full flex justify-end items-center mb-1">
+                        <span id="statusBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">في الخارج</span>
+                    </div>
+
+                    <div id="liveTimer" class="timer-display text-5xl sm:text-6xl font-extrabold theme-text my-3 select-none" dir="ltr">00:00:00</div>
+                    <p id="timerHint" class="text-xs text-slate-400 dark:text-slate-500 mb-3 h-4"></p>
+
+                    <!-- Prominent Active User Name Above Check-In Button -->
+                    <button onclick="openSwitchUserModal()" class="w-full max-w-xs mb-3 px-4 py-2 rounded-xl theme-soft-bg border theme-border flex items-center justify-center gap-2 transition hover:opacity-90" title="تبديل الحساب">
+                        <span id="timerUserIcon" class="text-lg">👑</span>
+                        <span id="timerUserLabel" class="text-sm sm:text-base font-extrabold theme-text truncate">المدير (Admin)</span>
+                    </button>
+
+                    <button id="mainBtn" onclick="toggleAction()" class="w-full max-w-xs py-3.5 px-6 rounded-2xl text-lg font-extrabold text-white shadow-lg shadow-emerald-500/20 transform transition active:scale-95 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700">
+                        تسجيل دخول
+                    </button>
+                </div>
+
+                <!-- CARD 1 (Swipe 1 on Mobile | Left/Start on Desktop): General Settings -->
+                <div data-dash-card="1" class="min-w-full lg:min-w-0 snap-center lg:order-1 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-sm p-5 flex flex-col justify-between gap-3">
+                    <div>
+                        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5 mb-3">
+                            <h3 class="font-extrabold text-base text-slate-800 dark:text-white flex items-center gap-2">
+                                <span>🛠️</span> <span id="ui-settings-title">الإعدادات العامة</span>
+                            </h3>
+                            <span id="settingsLockBadge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300">للأدمن فقط</span>
+                        </div>
+
+                        <div class="space-y-2.5 text-sm">
+                            <div class="flex justify-between items-center">
+                                <span class="text-slate-600 dark:text-slate-300 font-semibold" id="ui-set-req">ساعات العمل:</span>
+                                <input type="number" step="0.5" min="0" id="globalReqHours" onchange="saveGlobalSettings()" class="w-24 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-1.5 text-center font-bold" dir="ltr" value="9">
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-slate-600 dark:text-slate-300 font-semibold" id="ui-set-start">موعد الحضور:</span>
+                                <input type="time" id="globalShiftStart" onchange="saveGlobalSettings()" class="w-24 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-1.5 text-center font-bold" dir="ltr" value="09:00">
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-slate-600 dark:text-slate-300 font-semibold" id="ui-set-ot">معدل الإضافي:</span>
+                                <input type="number" step="0.1" min="0" id="globalOtRate" onchange="saveGlobalSettings()" class="w-24 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-1.5 text-center font-bold" dir="ltr" value="1.5">
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-slate-600 dark:text-slate-300 font-semibold" id="ui-set-rate">أجر الساعة:</span>
+                                <input type="number" step="0.25" min="0" id="globalHourlyRate" onchange="saveGlobalSettings()" class="w-24 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-1.5 text-center font-bold" dir="ltr" value="0">
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-slate-600 dark:text-slate-300 font-semibold" id="ui-set-cutoff">يوم التقفيلة:</span>
+                                <input type="number" min="0" max="31" id="globalCutoffDay" onchange="saveGlobalSettings()" class="w-24 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-1.5 text-center font-bold" dir="ltr" value="23">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Backup & Restore JSON -->
+                    <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex gap-2">
+                        <button onclick="backupData()" class="flex-1 theme-soft-bg theme-text hover:opacity-90 py-2 px-3 rounded-xl font-bold text-xs transition flex justify-center items-center gap-1.5">
+                            <span>📥</span> <span id="ui-txt-backup">نسخ احتياطي</span>
+                        </button>
+                        <button onclick="document.getElementById('restoreInput').click()" class="flex-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 py-2 px-3 rounded-xl font-bold text-xs transition flex justify-center items-center gap-1.5">
+                            <span>📤</span> <span id="ui-txt-restore">استرجاع</span>
+                        </button>
+                        <input type="file" id="restoreInput" accept=".json" class="hidden" onchange="restoreData(event)">
+                    </div>
+                </div>
+
+                <!-- CARD 2 (Swipe 2 on Mobile | Right/End on Desktop): Expected Salary -->
+                <div data-dash-card="2" class="min-w-full lg:min-w-0 snap-center lg:order-3 bg-gradient-to-br from-emerald-50 via-white to-teal-50 dark:from-emerald-950/30 dark:via-slate-900 dark:to-teal-950/20 border border-emerald-200/70 dark:border-emerald-900/50 rounded-2xl shadow-sm p-5 flex flex-col justify-between">
+                    <div class="text-center">
+                        <h3 class="font-bold text-sm text-emerald-800 dark:text-emerald-300 mb-1" id="ui-salary-title">الراتب المتوقع (حسب التصفية)</h3>
+                        <div class="text-4xl sm:text-5xl font-extrabold text-emerald-600 dark:text-emerald-400 my-2 tracking-tight" dir="ltr" id="expectedSalary">0.00</div>
+                        <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400" id="salaryTargetName"></div>
+                    </div>
+
+                    <div class="space-y-2 text-sm border-t border-emerald-200/60 dark:border-emerald-900/50 pt-3 mt-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-600 dark:text-slate-300" id="ui-salary-hours">إجمالي الساعات:</span>
+                            <span id="monthTotalHours" class="font-extrabold text-slate-800 dark:text-white" dir="ltr">0:00</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-600 dark:text-slate-300" id="ui-salary-ot">صافي الإضافي:</span>
+                            <span id="monthTotalOt" class="font-extrabold text-slate-800 dark:text-white" dir="ltr">0:00</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-600 dark:text-slate-300" id="ui-salary-bonus">مكافآت - خصومات:</span>
+                            <span id="monthFinancials" class="font-extrabold text-slate-800 dark:text-white" dir="ltr">0.00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile Swipe Indicator Dots -->
+            <div class="flex lg:hidden items-center justify-center gap-2 pt-0.5">
+                <button onclick="scrollToDashCard(0)" id="dashDot0" class="w-6 h-1.5 rounded-full theme-bg transition-all" aria-label="Check In"></button>
+                <button onclick="scrollToDashCard(1)" id="dashDot1" class="w-2 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700 transition-all" aria-label="Settings"></button>
+                <button onclick="scrollToDashCard(2)" id="dashDot2" class="w-2 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700 transition-all" aria-label="Salary"></button>
+            </div>
+        </section>
+
+        <!-- ==================== MAIN LOGS TABLE CARD ==================== -->
+        <section class="print-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-sm p-4 sm:p-5 space-y-4">
+
+            <!-- Toolbar Row 1: Title, Add Manual, User Viewer -->
+            <div class="no-print flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <h2 class="text-lg sm:text-xl font-extrabold text-slate-800 dark:text-white flex items-center gap-2">
+                        <span>📋</span> <span id="ui-logs-title">سجل البصمات</span>
+                    </h2>
+                    <button onclick="openEditModal()" class="theme-bg text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+                        <span>➕</span> <span id="ui-txt-add">إضافة يدوي</span>
+                    </button>
+                </div>
+
+                <!-- View User Logs Selector -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="flex items-center gap-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5">
+                        <span class="text-xs font-bold text-slate-500 dark:text-slate-400" id="ui-view-user-lbl">عرض سجل:</span>
+                        <select id="viewUserSelect" onchange="renderTable()" class="bg-transparent text-xs sm:text-sm font-extrabold text-slate-800 dark:text-white focus:outline-none"></select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Toolbar Row 2: Filters (Regular Month vs Payroll Cycle) & Exports/Import -->
+            <div class="no-print flex flex-col xl:flex-row xl:items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+                <div class="flex flex-wrap items-center gap-2">
+                    <select id="filterType" onchange="toggleFilterInput()" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm font-bold">
+                        <option value="month" id="opt-month" selected>شهر محدد</option>
+                        <option value="all" id="opt-all">الكل</option>
+                        <option value="day" id="opt-day">يوم محدد</option>
+                    </select>
+
+                    <!-- Payroll vs Calendar Month Mode -->
+                    <div id="monthModeWrap" class="flex items-center rounded-xl bg-slate-100 dark:bg-slate-800 p-1 border border-slate-200 dark:border-slate-700">
+                        <button type="button" id="btnModePayroll" onclick="setMonthMode('payroll')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold transition theme-bg text-white">شهر الرواتب</button>
+                        <button type="button" id="btnModeCalendar" onclick="setMonthMode('calendar')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-300">الشهر العادي</button>
+                    </div>
+
+                    <input type="month" id="filterMonth" onchange="renderTable()" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs sm:text-sm font-bold" dir="ltr">
+                    <input type="date" id="filterDate" onchange="renderTable()" class="hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs sm:text-sm font-bold" dir="ltr">
+
+                    <span id="activeRangeBadge" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg theme-soft-bg theme-text text-xs font-bold" dir="ltr"></span>
+                </div>
+
+                <!-- Excel Template / Import / Export / PDF -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="downloadExcelTemplate()" class="px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 border border-amber-200 dark:border-amber-800 font-bold text-xs transition flex items-center gap-1.5">
+                        <span>📝</span> <span id="ui-btn-template">نموذج Excel</span>
+                    </button>
+                    <button onclick="document.getElementById('excelImportInput').click()" class="px-3 py-2 rounded-xl bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-900/50 border border-sky-200 dark:border-sky-800 font-bold text-xs transition flex items-center gap-1.5">
+                        <span>📤</span> <span id="ui-btn-import-excel">رفع Excel</span>
+                    </button>
+                    <input type="file" id="excelImportInput" accept=".csv,text/csv" class="hidden" onchange="importExcelCSV(event)">
+
+                    <button onclick="exportCSV()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition shadow-sm flex items-center gap-1.5">
+                        <span>📥</span> <span id="ui-btn-export-excel">تصدير Excel</span>
+                    </button>
+                    <button onclick="exportPDF()" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs transition shadow-sm flex items-center gap-1.5">
+                        <span>📄</span> <span id="ui-btn-pdf">PDF</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Logs Table -->
+            <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+                <table id="logsTableEl" class="text-xs sm:text-sm">
+                    <thead class="bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 font-bold border-b border-slate-200 dark:border-slate-700">
+                        <tr>
+                            <th id="th-emp" class="hidden">الموظف</th>
+                            <th id="th-day">اليوم</th>
+                            <th id="th-date">التاريخ</th>
+                            <th id="th-in">دخول</th>
+                            <th id="th-out">خروج</th>
+                            <th id="th-type">النوع</th>
+                            <th id="th-req">مطلوب</th>
+                            <th id="th-worked">ساعات</th>
+                            <th id="th-ot">إضافي</th>
+                            <th id="th-fin">ماليات</th>
+                            <th id="th-notes">ملاحظات</th>
+                            <th class="no-print text-center" id="th-action">الإجراء</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logsTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                </table>
+            </div>
+            <p class="no-print text-[11px] text-slate-400 dark:text-slate-500 text-center" id="ui-row-hint">💡 اضغط على أي سجل في الجدول لعرض تفاصيله الكاملة في بطاقة</p>
+        </section>
+    </div>
+
+    <!-- ==================== MODAL 1: ADD / EDIT RECORD ==================== -->
+    <div id="editModal" class="modal-backdrop" onclick="if(event.target === this) closeEditModal()">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5">
+            <div class="flex justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-3 mb-4">
+                <h3 class="text-lg font-extrabold text-slate-800 dark:text-white" id="modal-title">إضافة / تعديل سجل</h3>
+                <button onclick="closeEditModal()" class="text-slate-400 hover:text-slate-600 text-2xl leading-none font-bold px-2">&times;</button>
+            </div>
+
+            <input type="hidden" id="editId">
+
+            <div class="mb-3">
+                <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1" id="lbl-emp">الموظف</label>
+                <select id="editUserId" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-2.5 text-sm font-bold"></select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 mb-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1" id="lbl-date">التاريخ</label>
+                    <input type="date" id="editDate" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-2 text-sm font-semibold" dir="ltr">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1" id="lbl-type">نوع اليوم</label>
+                    <select id="editLeaveType" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-2 text-sm font-semibold">
+                        <option value="none">يوم عمل عادي</option>
+                        <option value="paid_leave">إجازة مدفوعة الأجر</option>
+                        <option value="unpaid_leave">إجازة غير مدفوعة</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 mb-3" id="timeInputsDiv">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1" id="lbl-in">وقت الدخول الفعلي</label>
+                    <input type="time" id="editIn" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 text-sm font-semibold" dir="ltr">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1" id="lbl-out">وقت الخروج</label>
+                    <input type="time" id="editOut" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 text-sm font-semibold" dir="ltr">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 mb-3 bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1" id="lbl-shift">موعد الحضور</label>
+                    <input type="time" id="editShiftStart" class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-1.5 text-xs font-bold" dir="ltr">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1" id="lbl-req">المطلوب</label>
+                    <input type="number" step="0.5" min="0" id="editReq" class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-1.5 text-xs font-bold" dir="ltr">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1" id="lbl-ot-rate">معدل الإضافي</label>
+                    <input type="number" step="0.1" min="0" id="editOtRate" class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-1.5 text-xs font-bold" dir="ltr">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 mb-3 bg-emerald-50/60 dark:bg-emerald-950/20 p-3 rounded-xl border border-emerald-200/70 dark:border-emerald-900/50">
+                <div>
+                    <label class="block text-xs font-bold text-emerald-700 dark:text-emerald-400 mb-1" id="lbl-bonus">مكافأة (+)</label>
+                    <input type="number" step="0.5" min="0" id="editBonus" class="w-full rounded-lg border border-emerald-200 dark:border-emerald-800 bg-white dark:bg-slate-900 p-1.5 text-sm font-bold text-emerald-700 dark:text-emerald-400" dir="ltr" placeholder="0">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-rose-700 dark:text-rose-400 mb-1" id="lbl-deduction">خصم (-)</label>
+                    <input type="number" step="0.5" min="0" id="editDeduction" class="w-full rounded-lg border border-rose-200 dark:border-rose-800 bg-white dark:bg-slate-900 p-1.5 text-sm font-bold text-rose-700 dark:text-rose-400" dir="ltr" placeholder="0">
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1" id="lbl-notes">ملاحظات</label>
+                <input type="text" id="editNotes" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-2.5 text-sm" placeholder="أسباب التأخير، تفاصيل الإجازة...">
+            </div>
+
+            <div class="flex gap-2.5">
+                <button onclick="saveEdit()" class="flex-1 theme-bg text-white py-2.5 rounded-xl font-bold text-sm shadow transition" id="btn-save">حفظ التعديلات</button>
+                <button onclick="closeEditModal()" class="flex-1 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 py-2.5 rounded-xl font-bold text-sm transition" id="btn-cancel">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 2: UNIFIED SETTINGS (COLORS + EMPLOYEES) ==================== -->
+    <div id="appSettingsModal" class="modal-backdrop" onclick="if(event.target === this) closeAppSettingsModal()">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5">
+            <div class="flex justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-3 mb-4">
+                <h3 class="text-lg font-extrabold text-slate-800 dark:text-white flex items-center gap-2">
+                    <span>⚙️</span> <span id="ui-app-settings-title">إعدادات وقتي</span>
+                </h3>
+                <button onclick="closeAppSettingsModal()" class="text-slate-400 hover:text-slate-600 text-2xl leading-none font-bold px-2">&times;</button>
+            </div>
+
+            <div class="flex gap-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 mb-4">
+                <button onclick="switchSettingsTab('theme')" id="settingsTabTheme" class="flex-1 py-2 rounded-lg text-xs sm:text-sm font-extrabold transition theme-bg text-white shadow-sm">
+                    🎨 <span id="ui-stab-theme">الألوان والمظهر</span>
+                </button>
+                <button onclick="switchSettingsTab('users')" id="settingsTabUsers" class="flex-1 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 dark:text-slate-300">
+                    👥 <span id="ui-stab-users">إدارة الموظفين</span>
+                </button>
+            </div>
+
+            <!-- TAB 1: COLOR THEMES -->
+            <div id="settingsPaneTheme" class="space-y-4">
+                <div>
+                    <h4 class="text-xs font-extrabold text-slate-500 dark:text-slate-400 mb-2.5" id="ui-pick-color-lbl">اختر لون البرنامج المفضل:</h4>
+                    <div id="themeSwatchesGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
+                </div>
+                <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                    <span class="text-sm font-bold text-slate-700 dark:text-slate-200" id="ui-dark-mode-lbl">الوضع الليلي (Dark Mode)</span>
+                    <button onclick="toggleDarkMode()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-extrabold transition border border-slate-200 dark:border-slate-700">
+                        تبديل 🌙 / ☀️
+                    </button>
+                </div>
+            </div>
+
+            <!-- TAB 2: MANAGE EMPLOYEES -->
+            <div id="settingsPaneUsers" class="hidden space-y-4">
+                <div id="adminAddUserBox" class="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl p-3.5 space-y-3">
+                    <h4 class="text-xs font-extrabold theme-text uppercase" id="ui-add-user-heading">إضافة موظف جديد</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <input type="text" id="newUserName" placeholder="اسم الموظف" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm font-semibold">
+                        <select id="newUserRole" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm font-semibold">
+                            <option value="employee">موظف (Employee)</option>
+                            <option value="admin">مدير (Admin)</option>
+                        </select>
+                        <input type="text" id="newUserPin" maxlength="6" placeholder="رمز PIN (اختياري مثلاً 1234)" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm font-semibold" dir="ltr">
+                        <input type="number" step="0.25" min="0" id="newUserRate" placeholder="أجر الساعة (اختياري)" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm font-semibold" dir="ltr">
+                    </div>
+                    <button onclick="addNewUser()" class="w-full theme-bg text-white py-2 rounded-xl font-bold text-sm transition" id="ui-btn-create-user">➕ إضافة الموظف</button>
+                </div>
+
+                <div id="nonAdminUsersNotice" class="hidden p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs font-bold text-amber-800 dark:text-amber-200 text-center" id="ui-non-admin-notice">
+                    إضافة أو حذف الموظفين متاح لحساب الأدمن فقط.
+                </div>
+
+                <div id="usersListContainer" class="space-y-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 3: SWITCH USER ==================== -->
+    <div id="switchUserModal" class="modal-backdrop" onclick="if(event.target === this) closeSwitchUserModal()">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl w-full max-w-md max-h-[85vh] overflow-y-auto p-5">
+            <div class="flex justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-3 mb-4">
+                <h3 class="text-lg font-extrabold text-slate-800 dark:text-white flex items-center gap-2">
+                    <span>🔄</span> <span id="ui-switch-title">تبديل الحساب</span>
+                </h3>
+                <button onclick="closeSwitchUserModal()" class="text-slate-400 hover:text-slate-600 text-2xl leading-none font-bold px-2">&times;</button>
+            </div>
+            <div id="switchUsersList" class="space-y-2"></div>
+            <div id="pinPromptBox" class="hidden mt-4 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-2.5">
+                <div class="text-xs font-bold text-slate-700 dark:text-slate-200" id="pinPromptLabel">أدخل رمز PIN للمتابعة:</div>
+                <input type="password" id="pinPromptInput" maxlength="6" class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 p-2 text-center font-bold tracking-widest" dir="ltr" placeholder="••••">
+                <div class="flex gap-2">
+                    <button onclick="confirmPinSwitch()" class="flex-1 theme-bg text-white py-2 rounded-xl font-bold text-xs">دخول</button>
+                    <button onclick="cancelPinSwitch()" class="flex-1 bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 py-2 rounded-xl font-bold text-xs">إلغاء</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 4: RECORD DETAIL CARD ==================== -->
+    <div id="recordDetailModal" class="modal-backdrop" onclick="if(event.target === this) closeRecordDetailModal()">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+            <div id="detailCardHeader" class="theme-grad text-white p-4 flex justify-between items-start">
+                <div>
+                    <div id="detailEmpName" class="text-xs font-bold opacity-90 mb-0.5"></div>
+                    <h3 id="detailDayDate" class="text-lg font-extrabold"></h3>
+                    <span id="detailTypeBadge" class="inline-block mt-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/20"></span>
+                </div>
+                <button onclick="closeRecordDetailModal()" class="text-white/80 hover:text-white text-2xl leading-none font-bold px-1">&times;</button>
+            </div>
+            <div class="p-5 space-y-3 text-sm">
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700 text-center">
+                        <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400" id="d-lbl-in">الدخول</div>
+                        <div id="detailIn" class="text-base font-extrabold text-slate-800 dark:text-white mt-0.5" dir="ltr">-</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700 text-center">
+                        <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400" id="d-lbl-out">الخروج</div>
+                        <div id="detailOut" class="text-base font-extrabold text-slate-800 dark:text-white mt-0.5" dir="ltr">-</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 text-center">
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400" id="d-lbl-worked">ساعات العمل</div>
+                        <div id="detailWorked" class="font-extrabold text-slate-800 dark:text-white mt-0.5" dir="ltr">0:00</div>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 text-center">
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400" id="d-lbl-ot">الإضافي</div>
+                        <div id="detailOt" class="font-extrabold mt-0.5" dir="ltr">0:00</div>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 text-center">
+                        <div class="text-[11px] text-emerald-700 dark:text-emerald-400" id="d-lbl-pay">أجر اليوم</div>
+                        <div id="detailPay" class="font-extrabold text-emerald-700 dark:text-emerald-300 mt-0.5" dir="ltr">0.00</div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs px-1 pt-1 text-slate-600 dark:text-slate-300">
+                    <span id="d-lbl-meta">الإعدادات:</span>
+                    <span id="detailMeta" class="font-bold" dir="ltr"></span>
+                </div>
+
+                <div id="detailFinRow" class="hidden flex justify-between items-center text-xs px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80">
+                    <span class="font-bold text-slate-500 dark:text-slate-400" id="d-lbl-fin">ماليات:</span>
+                    <div id="detailFin" class="font-bold" dir="ltr"></div>
+                </div>
+
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700">
+                    <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1" id="d-lbl-notes">ملاحظات</div>
+                    <div id="detailNotes" class="text-xs font-semibold text-slate-700 dark:text-slate-200">-</div>
+                </div>
+
+                <div id="detailActions" class="flex gap-2.5 pt-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 5: CUSTOM ALERT / CONFIRM ==================== -->
+    <div id="customMsgModal" class="modal-backdrop">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl w-full max-w-sm p-5 text-center">
+            <h3 class="text-lg font-extrabold text-slate-800 dark:text-white mb-2" id="msgTitle">تنبيه</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 mb-5 leading-relaxed" id="msgText"></p>
+            <div class="flex gap-2 justify-center" id="msgButtons"></div>
+        </div>
+    </div>
+
+    <!-- ==================== APPLICATION LOGIC (FIREBASE + OFFLINE) ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager,
+            collection, doc, setDoc, deleteDoc, onSnapshot
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ============================================================
+        // 1. FIREBASE CONFIGURATION (Your Project: wa2ty-ce3e0)
+        // ============================================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyCDzNhqZHkQAxqdEx_oJMB-ew5nJSRKot0",
+            authDomain: "wa2ty-ce3e0.firebaseapp.com",
+            projectId: "wa2ty-ce3e0",
+            storageBucket: "wa2ty-ce3e0.firebasestorage.app",
+            messagingSenderId: "455270560278",
+            appId: "1:455270560278:web:18fcc2f1e6c2c36172bb37"
+        };
+        const APP_ID = "wa2ty-app";
+
+        // ============================================================
+        // 2. TRANSLATIONS (ARABIC / ENGLISH)
+        // ============================================================
+        const i18n = {
+            ar: {
+                appName: "وقتي",
+                btnAppSettings: "الإعدادات",
+                appSettingsTitle: "إعدادات وقتي",
+                stabTheme: "الألوان والمظهر",
+                stabUsers: "إدارة الموظفين",
+                pickColorLbl: "اختر لون البرنامج المفضل:",
+                darkModeLbl: "الوضع الليلي (Dark Mode)",
+                tabPunch: "تسجيل الدخول",
+                tabSettings: "الإعدادات العامة",
+                tabSalary: "الراتب المتوقع",
+                settings: "الإعدادات العامة",
+                setReq: "ساعات العمل:",
+                setStart: "موعد الحضور:",
+                setOt: "معدل الإضافي:",
+                setRate: "أجر الساعة:",
+                setCutoff: "يوم التقفيلة:",
+                backup: "نسخ احتياطي",
+                restore: "استرجاع",
+                checkIn: "تسجيل دخول",
+                checkOut: "تسجيل خروج",
+                working: "قيد العمل",
+                outMsg: "في الخارج",
+                salTitle: "الراتب المتوقع (حسب التصفية)",
+                salHours: "إجمالي الساعات:",
+                salOt: "صافي الإضافي:",
+                salBonus: "مكافآت - خصومات:",
+                logsTitle: "سجل البصمات",
+                btnAdd: "إضافة يدوي",
+                viewUserLbl: "عرض سجل:",
+                allEmployees: "الجميع (كل الموظفين)",
+                fMonth: "شهر محدد",
+                fAll: "الكل",
+                fDay: "يوم محدد",
+                modePayroll: "شهر الرواتب",
+                modeCalendar: "الشهر العادي",
+                btnTemplate: "نموذج Excel",
+                btnImportExcel: "رفع Excel",
+                btnExportExcel: "تصدير Excel",
+                rowHint: "💡 اضغط على أي سجل في الجدول لعرض تفاصيله الكاملة في بطاقة",
+                tEmp: "الموظف", tDay: "اليوم", tDate: "التاريخ", tIn: "دخول", tOut: "خروج",
+                tType: "النوع", tReq: "مطلوب", tWorked: "ساعات", tOt: "إضافي", tFin: "ماليات", tNotes: "ملاحظات", tAction: "الإجراء",
+                mTitle: "إضافة / تعديل سجل", mEmp: "الموظف", mDate: "التاريخ", mType: "نوع اليوم",
+                mIn: "وقت الدخول الفعلي", mOut: "وقت الخروج", mShift: "موعد الحضور", mReq: "المطلوب",
+                mOtRate: "معدل الإضافي", mBonus: "مكافأة (+)", mDed: "خصم (-)", mNotes: "ملاحظات",
+                mSave: "حفظ التعديلات", mCancel: "إلغاء",
+                typeNone: "عمل عادي", typePaid: "إجازة مدفوعة", typeUnpaid: "إجازة غير مدفوعة",
+                roleAdmin: "أدمن", roleEmp: "موظف", switchHint: "تبديل الحساب",
+                addUserHeading: "إضافة موظف جديد", btnCreateUser: "➕ إضافة الموظف", switchTitle: "تبديل الحساب",
+                syncOnline: "متصل ومتزامن سحابياً", syncOffline: "يعمل أوفلاين (سيتزامن عند الاتصال)", syncLocal: "حفظ محلي على الجهاز",
+                confirmDelTitle: "تأكيد الحذف", confirmDel: "هل أنت متأكد من حذف هذا السجل نهائياً؟",
+                confirmDelUser: "هل أنت متأكد من حذف هذا الموظف؟ (ستبقى سجلاته السابقة محفوظة)",
+                autoCheckTitle: "تنبيه الإغلاق التلقائي", autoCheckMsg: "⚠️ تم إغلاق وردية يوم $1 تلقائياً لأنك نسيت تسجيل الخروج. يرجى مراجعتها وتعديلها إذا لزم الأمر.",
+                successTitle: "تم بنجاح", successRestore: "تم استرجاع ودمج البيانات بنجاح! تم عرض 'الكل' لمشاهدة السجلات.",
+                successImport: "تم استيراد وحساب $1 سجل بنجاح!",
+                errorTitle: "خطأ", errorRestore: "ملف النسخة الاحتياطية غير صالح أو تالف.",
+                errorImport: "لم يتم العثور على سجلات صالحة في ملف الإكسيل.",
+                errorPin: "رمز PIN غير صحيح!",
+                btnOk: "حسناً", btnConfirm: "تأكيد", btnClose: "إغلاق", btnEdit: "✏️ تعديل", btnDelete: "🗑️ حذف",
+                printTitle: "تقرير الحضور والرواتب - وقتي",
+                noLogs: "لا توجد سجلات في هذه الفترة.",
+                dPay: "أجر اليوم",
+                days: ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"]
+            },
+            en: {
+                appName: "Wa2ty",
+                btnAppSettings: "Settings",
+                appSettingsTitle: "Wa2ty Settings",
+                stabTheme: "Colors & Theme",
+                stabUsers: "Employees",
+                pickColorLbl: "Choose your app accent color:",
+                darkModeLbl: "Dark Mode",
+                tabPunch: "Check In",
+                tabSettings: "Settings",
+                tabSalary: "Salary",
+                settings: "General Settings",
+                setReq: "Required Hrs:",
+                setStart: "Shift Start:",
+                setOt: "OT Rate:",
+                setRate: "Hourly Rate:",
+                setCutoff: "Cutoff Day:",
+                backup: "Backup",
+                restore: "Restore",
+                checkIn: "Check In",
+                checkOut: "Check Out",
+                working: "Working",
+                outMsg: "Punched Out",
+                salTitle: "Expected Salary (Filtered)",
+                salHours: "Total Hours:",
+                salOt: "Net Overtime:",
+                salBonus: "Bonuses - Deductions:",
+                logsTitle: "Attendance Logs",
+                btnAdd: "Add Manual",
+                viewUserLbl: "View Logs:",
+                allEmployees: "All Employees",
+                fMonth: "Specific Month",
+                fAll: "All",
+                fDay: "Specific Day",
+                modePayroll: "Payroll Cycle",
+                modeCalendar: "Regular Month",
+                btnTemplate: "Excel Template",
+                btnImportExcel: "Import Excel",
+                btnExportExcel: "Export Excel",
+                rowHint: "💡 Tap any row in the table to view full details in a card",
+                tEmp: "Employee", tDay: "Day", tDate: "Date", tIn: "In", tOut: "Out",
+                tType: "Type", tReq: "Req.", tWorked: "Worked", tOt: "Overtime", tFin: "Financials", tNotes: "Notes", tAction: "Action",
+                mTitle: "Add / Edit Record", mEmp: "Employee", mDate: "Date", mType: "Day Type",
+                mIn: "Actual Time In", mOut: "Time Out", mShift: "Shift Start", mReq: "Required",
+                mOtRate: "OT Rate", mBonus: "Bonus (+)", mDed: "Deduction (-)", mNotes: "Notes",
+                mSave: "Save Changes", mCancel: "Cancel",
+                typeNone: "Normal Day", typePaid: "Paid Leave", typeUnpaid: "Unpaid Leave",
+                roleAdmin: "Admin", roleEmp: "Employee", switchHint: "Switch Account",
+                addUserHeading: "Add New Employee", btnCreateUser: "➕ Add Employee", switchTitle: "Switch Account",
+                syncOnline: "Online & Cloud Synced", syncOffline: "Offline (Will sync when online)", syncLocal: "Local Device Storage",
+                confirmDelTitle: "Confirm Deletion", confirmDel: "Are you sure you want to permanently delete this record?",
+                confirmDelUser: "Are you sure you want to remove this employee? (Past logs remain saved)",
+                autoCheckTitle: "Auto-Checkout Alert", autoCheckMsg: "⚠️ Shift for $1 was auto-closed because you forgot to check out. Please review if needed.",
+                successTitle: "Success", successRestore: "Data restored and merged! Filter switched to 'All'.",
+                successImport: "Successfully imported & calculated $1 records!",
+                errorTitle: "Error", errorRestore: "Invalid or corrupted backup file.",
+                errorImport: "No valid records found in the Excel/CSV file.",
+                errorPin: "Incorrect PIN!",
+                btnOk: "OK", btnConfirm: "Confirm", btnClose: "Close", btnEdit: "✏️ Edit", btnDelete: "🗑️ Delete",
+                printTitle: "Attendance & Payroll Report - Wa2ty",
+                noLogs: "No records found for this period.",
+                dPay: "Day Pay",
+                days: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+            }
+        };
+
+        // ============================================================
+        // 3. STATE, THEMES & LOCAL CACHE
+        // ============================================================
+        const LOCAL_KEY = "wa2ty_v53_state";
+        const DEFAULT_ADMIN = { id: "admin_main", name: "المدير (Admin)", role: "admin", pin: "", hourlyRate: null };
+
+        let currentLang = localStorage.getItem("wa2ty_lang") || "ar";
+        let isDarkMode = localStorage.getItem("wa2ty_dark") === "true";
+        let currentThemeId = localStorage.getItem("wa2ty_theme") || "indigo";
+        let activeUserId = localStorage.getItem("wa2ty_active_user") || DEFAULT_ADMIN.id;
+        let monthMode = localStorage.getItem("wa2ty_month_mode") || "payroll";
+
+        let settings = { reqHours: 9, shiftStart: "09:00", otRate: 1.5, hourlyRate: 0, cutoffDay: 23 };
+        let users = [DEFAULT_ADMIN];
+        let logs = [];
+
+        let db = null;
+        let firebaseReady = false;
+        let timerInterval = null;
+        let pendingPinUserId = null;
+
+        const COLOR_THEMES = [
+            { id: 'indigo',  ar: 'نيلي',     en: 'Indigo',  accent: '#4f46e5', hover: '#4338ca', soft: '#eef2ff', softDark: 'rgba(79,70,229,0.22)',  text: '#4338ca', textDark: '#a5b4fc', border: '#c7d2fe', borderDark: 'rgba(99,102,241,0.45)',  from: '#4f46e5', to: '#2563eb' },
+            { id: 'blue',    ar: 'أزرق',     en: 'Blue',    accent: '#2563eb', hover: '#1d4ed8', soft: '#eff6ff', softDark: 'rgba(37,99,235,0.22)',  text: '#1d4ed8', textDark: '#93c5fd', border: '#bfdbfe', borderDark: 'rgba(59,130,246,0.45)',  from: '#2563eb', to: '#0ea5e9' },
+            { id: 'emerald', ar: 'زمردي',    en: 'Emerald', accent: '#059669', hover: '#047857', soft: '#ecfdf5', softDark: 'rgba(5,150,105,0.22)',  text: '#047857', textDark: '#6ee7b7', border: '#a7f3d0', borderDark: 'rgba(16,185,129,0.45)',  from: '#059669', to: '#14b8a6' },
+            { id: 'teal',    ar: 'فيروزي',   en: 'Teal',    accent: '#0d9488', hover: '#0f766e', soft: '#f0fdfa', softDark: 'rgba(13,148,136,0.22)', text: '#0f766e', textDark: '#5eead4', border: '#99f6e4', borderDark: 'rgba(20,184,166,0.45)',  from: '#0d9488', to: '#06b6d4' },
+            { id: 'purple',  ar: 'بنفسجي',   en: 'Purple',  accent: '#7c3aed', hover: '#6d28d9', soft: '#f5f3ff', softDark: 'rgba(124,58,237,0.22)', text: '#6d28d9', textDark: '#c4b5fd', border: '#ddd6fe', borderDark: 'rgba(139,92,246,0.45)',  from: '#7c3aed', to: '#a855f7' },
+            { id: 'fuchsia', ar: 'أرجواني',  en: 'Fuchsia', accent: '#c026d3', hover: '#a21caf', soft: '#fdf4ff', softDark: 'rgba(192,38,211,0.22)', text: '#a21caf', textDark: '#f0abfc', border: '#f5d0fe', borderDark: 'rgba(217,70,239,0.45)',  from: '#c026d3', to: '#ec4899' },
+            { id: 'rose',    ar: 'قرمزي',    en: 'Rose',    accent: '#e11d48', hover: '#be123c', soft: '#fff1f2', softDark: 'rgba(225,29,72,0.22)',  text: '#be123c', textDark: '#fda4af', border: '#fecdd3', borderDark: 'rgba(244,63,94,0.45)',   from: '#e11d48', to: '#f43f5e' },
+            { id: 'amber',   ar: 'ذهبي',     en: 'Amber',   accent: '#d97706', hover: '#b45309', soft: '#fffbeb', softDark: 'rgba(217,119,6,0.22)',  text: '#b45309', textDark: '#fcd34d', border: '#fde68a', borderDark: 'rgba(245,158,11,0.45)',  from: '#d97706', to: '#f59e0b' },
+            { id: 'orange',  ar: 'برتقالي',  en: 'Orange',  accent: '#ea580c', hover: '#c2410c', soft: '#fff7ed', softDark: 'rgba(234,88,12,0.22)',  text: '#c2410c', textDark: '#fdba74', border: '#fed7aa', borderDark: 'rgba(249,115,22,0.45)',  from: '#ea580c', to: '#f97316' },
+            { id: 'slate',   ar: 'جرافيتي',  en: 'Slate',   accent: '#334155', hover: '#1e293b', soft: '#f1f5f9', softDark: 'rgba(100,116,139,0.28)',text: '#334155', textDark: '#cbd5e1', border: '#cbd5e1', borderDark: 'rgba(148,163,184,0.45)', from: '#334155', to: '#0f172a' }
+        ];
+
+        function loadLocalState() {
+            try {
+                const raw = localStorage.getItem(LOCAL_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed.logs)) logs = parsed.logs;
+                    if (Array.isArray(parsed.users) && parsed.users.length > 0) users = parsed.users;
+                    if (parsed.settings) settings = { ...settings, ...parsed.settings };
+                }
+            } catch (e) { console.warn("Local load error", e); }
+            if (!users.some(u => u.id === DEFAULT_ADMIN.id)) users.unshift(DEFAULT_ADMIN);
+        }
+
+        function saveLocalState() {
+            try {
+                localStorage.setItem(LOCAL_KEY, JSON.stringify({ logs, users, settings }));
+            } catch (e) { console.warn("Local save error", e); }
+        }
+
+        // ============================================================
+        // 4. FIREBASE CLOUD SYNC & OFFLINE PERSISTENCE
+        // ============================================================
+        function getDocRef(colName, docId) {
+            return doc(db, "artifacts", APP_ID, "public", "data", colName, docId);
+        }
+        function getColRef(colName) {
+            return collection(db, "artifacts", APP_ID, "public", "data", colName);
+        }
+
+        function updateSyncBadge(status) {
+            const dot = document.getElementById("syncDot");
+            const txt = document.getElementById("syncText");
+            const t = i18n[currentLang];
+            if (!dot || !txt) return;
+            if (status === "online") {
+                dot.className = "w-2 h-2 rounded-full bg-emerald-500";
+                txt.innerText = t.syncOnline;
+            } else if (status === "offline") {
+                dot.className = "w-2 h-2 rounded-full bg-amber-400";
+                txt.innerText = t.syncOffline;
+            } else {
+                dot.className = "w-2 h-2 rounded-full bg-slate-400";
+                txt.innerText = t.syncLocal;
+            }
+        }
+
+        async function initFirebase() {
+            try {
+                const app = initializeApp(firebaseConfig);
+                try {
+                    db = initializeFirestore(app, {
+                        localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+                    });
+                } catch (cacheErr) {
+                    db = getFirestore(app);
+                }
+                const auth = getAuth(app);
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        firebaseReady = true;
+                        updateSyncBadge(navigator.onLine ? "online" : "offline");
+                        attachRealtimeListeners();
+                    }
+                });
+                await signInAnonymously(auth);
+            } catch (err) {
+                console.warn("Firebase init fallback to local:", err);
+                firebaseReady = false;
+                updateSyncBadge("local");
+            }
+        }
+
+        function attachRealtimeListeners() {
+            // Settings listener
+            onSnapshot(getDocRef("settings", "global"), (snap) => {
+                if (snap.exists()) {
+                    settings = { ...settings, ...snap.data() };
+                    saveLocalState();
+                    syncSettingsInputs();
+                    renderTable();
+                } else {
+                    persistSettingsCloud();
+                }
+            }, () => updateSyncBadge("local"));
+
+            // Users listener
+            onSnapshot(getColRef("users"), (snap) => {
+                if (!snap.empty) {
+                    const cloudUsers = [];
+                    snap.forEach(d => cloudUsers.push(d.data()));
+                    if (!cloudUsers.some(u => u.id === DEFAULT_ADMIN.id)) cloudUsers.unshift(DEFAULT_ADMIN);
+                    users = cloudUsers;
+                    saveLocalState();
+                    refreshUserUI();
+                    renderTable();
+                } else {
+                    persistUserCloud(DEFAULT_ADMIN);
+                }
+            }, () => {});
+
+            // Logs listener
+            onSnapshot(getColRef("logs"), (snap) => {
+                const cloudLogs = [];
+                snap.forEach(d => cloudLogs.push(d.data()));
+                if (cloudLogs.length > 0 || logs.length === 0) {
+                    logs = sortLogsList(cloudLogs);
+                    saveLocalState();
+                    updateDashboard();
+                }
+            }, () => {});
+        }
+
+        function persistSettingsCloud() {
+            saveLocalState();
+            if (firebaseReady && db) {
+                setDoc(getDocRef("settings", "global"), settings, { merge: true }).catch(() => {});
+            }
+        }
+
+        function persistUserCloud(userObj) {
+            saveLocalState();
+            if (firebaseReady && db) {
+                setDoc(getDocRef("users", userObj.id), userObj, { merge: true }).catch(() => {});
+            }
+        }
+
+        function deleteUserCloud(userId) {
+            saveLocalState();
+            if (firebaseReady && db) {
+                deleteDoc(getDocRef("users", userId)).catch(() => {});
+            }
+        }
+
+        function persistLogCloud(logObj) {
+            saveLocalState();
+            if (firebaseReady && db) {
+                setDoc(getDocRef("logs", logObj.id), logObj, { merge: true }).catch(() => {});
+            }
+        }
+
+        function deleteLogCloud(logId) {
+            saveLocalState();
+            if (firebaseReady && db) {
+                deleteDoc(getDocRef("logs", logId)).catch(() => {});
+            }
+        }
+
+        window.addEventListener("online", () => updateSyncBadge(firebaseReady ? "online" : "local"));
+        window.addEventListener("offline", () => updateSyncBadge(firebaseReady ? "offline" : "local"));
+
+        // ============================================================
+        // 5. HELPERS & CALCULATIONS
+        // ============================================================
+        function getTodayStr() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function getDayName(dateStr) {
+            if (!dateStr) return "-";
+            const parts = dateStr.split('-').map(Number);
+            if (parts.length !== 3) return "-";
+            const d = new Date(parts[0], parts[1] - 1, parts[2]);
+            return i18n[currentLang].days[d.getDay()] || "-";
+        }
+
+        function parseTimeStr(timeStr, baseDateStr) {
+            if (!timeStr || !baseDateStr) return null;
+            const dateParts = baseDateStr.split('-').map(Number);
+            if (dateParts.length !== 3) return null;
+
+            let clean = String(timeStr).trim().toUpperCase();
+            let isPM = clean.includes('PM');
+            let isAM = clean.includes('AM');
+            clean = clean.replace(/AM|PM/g, '').trim();
+
+            const tParts = clean.split(':').map(Number);
+            if (tParts.length < 2 || isNaN(tParts[0]) || isNaN(tParts[1])) return null;
+            let h = tParts[0], m = tParts[1], s = tParts[2] || 0;
+            if (isPM && h < 12) h += 12;
+            if (isAM && h === 12) h = 0;
+
+            const d = new Date(dateParts[0], dateParts[1] - 1, dateParts[2], h, m, s, 0);
+            return d.getTime();
+        }
+
+        function formatMinutesToTime(totalMinutes, showPlus = false) {
+            const rounded = Math.round(totalMinutes);
+            const sign = rounded < 0 ? "-" : (showPlus && rounded > 0 ? "+" : "");
+            const abs = Math.abs(rounded);
+            const h = Math.floor(abs / 60);
+            const m = String(abs % 60).padStart(2, '0');
+            return `${sign}${h}:${m}`;
+        }
+
+        function sortLogsList(arr) {
+            return [...arr].sort((a, b) => {
+                if (a.dateStr !== b.dateStr) return a.dateStr.localeCompare(b.dateStr);
+                return (a.inTime || 0) - (b.inTime || 0);
+            });
+        }
+
+        function getActiveUser() {
+            return users.find(u => u.id === activeUserId) || users[0] || DEFAULT_ADMIN;
+        }
+
+        function getUserById(uid) {
+            return users.find(u => u.id === uid) || DEFAULT_ADMIN;
+        }
+
+        function getEffectiveHourlyRate(uid) {
+            const u = getUserById(uid);
+            if (u && u.hourlyRate !== null && u.hourlyRate !== undefined && u.hourlyRate !== "" && !isNaN(Number(u.hourlyRate))) {
+                return Number(u.hourlyRate);
+            }
+            return Number(settings.hourlyRate) || 0;
+        }
+
+        function calculateLogHours(log) {
+            const req = Number(log.reqHours ?? settings.reqHours ?? 9);
+            if (log.leaveType === 'paid_leave') {
+                return { worked: req, ot: 0 };
+            }
+            if (log.leaveType === 'unpaid_leave') {
+                return { worked: 0, ot: 0 };
+            }
+            if (!log.inTime) return { worked: 0, ot: 0 };
+
+            const outT = log.outTime || Date.now();
+            const shiftStartMs = parseTimeStr(log.shiftStart || settings.shiftStart, log.dateStr);
+            const effectiveIn = (shiftStartMs && log.inTime < shiftStartMs) ? shiftStartMs : log.inTime;
+            if (outT <= effectiveIn) return { worked: 0, ot: -req };
+
+            const workedHours = (outT - effectiveIn) / 3600000;
+            const otHours = workedHours - req;
+            return { worked: workedHours, ot: otHours };
+        }
+
+        function calculateDayPay(log, calc) {
+            const rate = getEffectiveHourlyRate(log.userId || DEFAULT_ADMIN.id);
+            const req = Number(log.reqHours ?? settings.reqHours ?? 9);
+            const otRate = (log.otRate !== undefined && log.otRate !== null && log.otRate !== "") ? Number(log.otRate) : Number(settings.otRate || 0);
+            const bonus = Number(log.bonus) || 0;
+            const deduction = Number(log.deduction) || 0;
+
+            const regularHours = calc.ot > 0 ? req : calc.worked;
+            let pay = regularHours * rate;
+            if (calc.ot > 0 && otRate > 0) {
+                pay += calc.ot * rate * otRate;
+            }
+            return pay + bonus - deduction;
+        }
+
+        // ============================================================
+        // 6. THEMES, DARK MODE & MOBILE SWIPE CAROUSEL
+        // ============================================================
+        window.applyColorTheme = function(themeId) {
+            const theme = COLOR_THEMES.find(t => t.id === themeId) || COLOR_THEMES[0];
+            currentThemeId = theme.id;
+            localStorage.setItem('wa2ty_theme', theme.id);
+            const root = document.documentElement.style;
+            root.setProperty('--accent', theme.accent);
+            root.setProperty('--accent-hover', theme.hover);
+            root.setProperty('--accent-soft', theme.soft);
+            root.setProperty('--accent-soft-dark', theme.softDark);
+            root.setProperty('--accent-text', theme.text);
+            root.setProperty('--accent-text-dark', theme.textDark);
+            root.setProperty('--accent-border', theme.border);
+            root.setProperty('--accent-border-dark', theme.borderDark);
+            root.setProperty('--accent-grad-from', theme.from);
+            root.setProperty('--accent-grad-to', theme.to);
+            renderThemeSwatches();
+        };
+
+        function renderThemeSwatches() {
+            const grid = document.getElementById('themeSwatchesGrid');
+            if (!grid) return;
+            grid.innerHTML = "";
+            COLOR_THEMES.forEach(theme => {
+                const isSelected = theme.id === currentThemeId;
+                const btn = document.createElement('button');
+                btn.className = `flex flex-col items-center gap-1.5 p-2.5 rounded-xl border transition ${
+                    isSelected
+                        ? 'border-slate-800 dark:border-white bg-slate-50 dark:bg-slate-800 ring-2 ring-offset-1 ring-slate-400 dark:ring-slate-500'
+                        : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/70'
+                }`;
+                btn.onclick = () => applyColorTheme(theme.id);
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-full shadow-inner flex items-center justify-center text-white text-xs font-bold" style="background: linear-gradient(135deg, ${theme.from}, ${theme.to})">
+                        ${isSelected ? '✓' : ''}
+                    </span>
+                    <span class="text-[11px] font-bold text-slate-700 dark:text-slate-200">${currentLang === 'ar' ? theme.ar : theme.en}</span>
+                `;
+                grid.appendChild(btn);
+            });
+        }
+
+        window.toggleDarkMode = function() {
+            isDarkMode = !isDarkMode;
+            localStorage.setItem('wa2ty_dark', isDarkMode);
+            applyDarkMode();
+        };
+
+        function applyDarkMode() {
+            const html = document.getElementById('htmlTag');
+            const btn = document.getElementById('darkBtn');
+            html.classList.toggle('dark', isDarkMode);
+            if (btn) btn.innerText = isDarkMode ? '☀️' : '🌙';
+        }
+
+        window.scrollToDashCard = function(index) {
+            const carousel = document.getElementById('dashCarousel');
+            if (!carousel) return;
+            const cards = carousel.querySelectorAll('[data-dash-card]');
+            if (cards[index]) {
+                cards[index].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            }
+            updateDashIndicators(index);
+        };
+
+        window.handleDashScroll = function() {
+            const carousel = document.getElementById('dashCarousel');
+            if (!carousel || window.innerWidth >= 1024) return;
+            const width = carousel.clientWidth || 1;
+            const idx = Math.min(2, Math.max(0, Math.round(Math.abs(carousel.scrollLeft) / width)));
+            updateDashIndicators(idx);
+        };
+
+        function updateDashIndicators(activeIdx) {
+            for (let i = 0; i < 3; i++) {
+                const tab = document.getElementById(`dashTab${i}`);
+                const dot = document.getElementById(`dashDot${i}`);
+                if (!tab || !dot) continue;
+                if (i === activeIdx) {
+                    tab.className = "flex-1 py-2 px-2.5 rounded-xl text-xs font-extrabold transition theme-bg text-white shadow-sm";
+                    dot.className = "w-6 h-1.5 rounded-full theme-bg transition-all";
+                } else {
+                    tab.className = "flex-1 py-2 px-2.5 rounded-xl text-xs font-bold transition text-slate-600 dark:text-slate-300";
+                    dot.className = "w-2 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700 transition-all";
+                }
+            }
+        }
+
+        // ============================================================
+        // 7. SETTINGS, USERS & AUTH SWITCHING
+        // ============================================================
+        function syncSettingsInputs() {
+            document.getElementById('globalReqHours').value = settings.reqHours;
+            document.getElementById('globalShiftStart').value = settings.shiftStart;
+            document.getElementById('globalOtRate').value = settings.otRate;
+            document.getElementById('globalHourlyRate').value = settings.hourlyRate;
+            document.getElementById('globalCutoffDay').value = settings.cutoffDay;
+        }
+
+        window.saveGlobalSettings = function() {
+            if (getActiveUser().role !== 'admin') {
+                syncSettingsInputs();
+                return;
+            }
+            settings.reqHours = parseFloat(document.getElementById('globalReqHours').value) || 0;
+            settings.shiftStart = document.getElementById('globalShiftStart').value || "09:00";
+            settings.otRate = parseFloat(document.getElementById('globalOtRate').value);
+            if (isNaN(settings.otRate)) settings.otRate = 0;
+            settings.hourlyRate = parseFloat(document.getElementById('globalHourlyRate').value) || 0;
+            settings.cutoffDay = parseInt(document.getElementById('globalCutoffDay').value, 10) || 0;
+            persistSettingsCloud();
+            renderTable();
+        };
+
+        function refreshUserUI() {
+            const activeUser = getActiveUser();
+            const isAdmin = activeUser.role === 'admin';
+            const t = i18n[currentLang];
+
+            document.getElementById('activeUserIcon').innerText = isAdmin ? "👑" : "👤";
+            document.getElementById('activeUserName').innerText = activeUser.name;
+            document.getElementById('activeUserRole').innerText = `${isAdmin ? t.roleAdmin : t.roleEmp} • ${t.switchHint}`;
+
+            document.getElementById('timerUserIcon').innerText = isAdmin ? "👑" : "👤";
+            document.getElementById('timerUserLabel').innerText = activeUser.name;
+
+            ['globalReqHours', 'globalShiftStart', 'globalOtRate', 'globalHourlyRate', 'globalCutoffDay'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.disabled = !isAdmin;
+            });
+            document.getElementById('settingsLockBadge').classList.toggle('hidden', isAdmin);
+
+            // Populate View User Selector
+            const viewSel = document.getElementById('viewUserSelect');
+            const prevView = viewSel.value || activeUser.id;
+            viewSel.innerHTML = `<option value="ALL">${t.allEmployees}</option>`;
+            users.forEach(u => {
+                const opt = document.createElement('option');
+                opt.value = u.id;
+                opt.text = `${u.role === 'admin' ? '👑' : '👤'} ${u.name}`;
+                viewSel.appendChild(opt);
+            });
+            viewSel.value = (prevView === "ALL" || users.some(u => u.id === prevView)) ? prevView : activeUser.id;
+
+            // Populate Edit Modal User Selector
+            const editSel = document.getElementById('editUserId');
+            editSel.innerHTML = "";
+            users.forEach(u => {
+                const opt = document.createElement('option');
+                opt.value = u.id;
+                opt.text = u.name;
+                editSel.appendChild(opt);
+            });
+            editSel.disabled = !isAdmin;
+        }
+
+        window.openAppSettingsModal = function(initialTab = 'theme') {
+            renderThemeSwatches();
+            renderUsersList();
+            const isAdmin = getActiveUser().role === 'admin';
+            document.getElementById('adminAddUserBox').classList.toggle('hidden', !isAdmin);
+            document.getElementById('nonAdminUsersNotice').classList.toggle('hidden', isAdmin);
+            switchSettingsTab(initialTab);
+            document.getElementById('appSettingsModal').classList.add('active');
+        };
+
+        window.closeAppSettingsModal = function() {
+            document.getElementById('appSettingsModal').classList.remove('active');
+        };
+
+        window.switchSettingsTab = function(tab) {
+            const isTheme = tab === 'theme';
+            document.getElementById('settingsPaneTheme').classList.toggle('hidden', !isTheme);
+            document.getElementById('settingsPaneUsers').classList.toggle('hidden', isTheme);
+            const tBtn = document.getElementById('settingsTabTheme');
+            const uBtn = document.getElementById('settingsTabUsers');
+            if (isTheme) {
+                tBtn.className = "flex-1 py-2 rounded-lg text-xs sm:text-sm font-extrabold transition theme-bg text-white shadow-sm";
+                uBtn.className = "flex-1 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 dark:text-slate-300";
+            } else {
+                uBtn.className = "flex-1 py-2 rounded-lg text-xs sm:text-sm font-extrabold transition theme-bg text-white shadow-sm";
+                tBtn.className = "flex-1 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 dark:text-slate-300";
+            }
+        };
+
+        function renderUsersList() {
+            const container = document.getElementById('usersListContainer');
+            const t = i18n[currentLang];
+            const isAdmin = getActiveUser().role === 'admin';
+            container.innerHTML = "";
+            users.forEach(u => {
+                const isMainAdmin = u.id === DEFAULT_ADMIN.id;
+                const rateTxt = (u.hourlyRate !== null && u.hourlyRate !== undefined && u.hourlyRate !== "") ? `${u.hourlyRate}/hr` : (currentLang === 'ar' ? 'الأجر الافتراضي' : 'Default Rate');
+                const div = document.createElement('div');
+                div.className = "flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700";
+                div.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-xl">${u.role === 'admin' ? '👑' : '👤'}</span>
+                        <div>
+                            <div class="font-bold text-sm text-slate-800 dark:text-slate-100">${u.name}</div>
+                            <div class="text-[11px] text-slate-500 dark:text-slate-400">
+                                ${u.role === 'admin' ? t.roleAdmin : t.roleEmp} • ${rateTxt} ${u.pin ? '• 🔒 PIN' : ''}
+                            </div>
+                        </div>
+                    </div>
+                    ${(!isMainAdmin && isAdmin) ? `<button onclick="removeUser('${u.id}')" class="text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/40 p-2 rounded-lg text-sm font-bold transition">🗑️</button>` : (isMainAdmin ? `<span class="text-[11px] font-bold theme-text px-2">أساسي</span>` : '')}
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        window.addNewUser = function() {
+            if (getActiveUser().role !== 'admin') return;
+            const name = document.getElementById('newUserName').value.trim();
+            if (!name) return;
+            const role = document.getElementById('newUserRole').value;
+            const pin = document.getElementById('newUserPin').value.trim();
+            const rateVal = document.getElementById('newUserRate').value;
+            const newUser = {
+                id: 'usr_' + Date.now(),
+                name,
+                role,
+                pin,
+                hourlyRate: rateVal !== "" ? parseFloat(rateVal) : null
+            };
+            users.push(newUser);
+            persistUserCloud(newUser);
+            document.getElementById('newUserName').value = "";
+            document.getElementById('newUserPin').value = "";
+            document.getElementById('newUserRate').value = "";
+            renderUsersList();
+            refreshUserUI();
+        };
+
+        window.removeUser = function(uid) {
+            if (uid === DEFAULT_ADMIN.id || getActiveUser().role !== 'admin') return;
+            const t = i18n[currentLang];
+            showMsg(t.confirmDelTitle, t.confirmDelUser, 'confirm', () => {
+                users = users.filter(u => u.id !== uid);
+                if (activeUserId === uid) {
+                    activeUserId = DEFAULT_ADMIN.id;
+                    localStorage.setItem('wa2ty_active_user', activeUserId);
+                }
+                deleteUserCloud(uid);
+                renderUsersList();
+                refreshUserUI();
+                updateDashboard();
+            });
+        };
+
+        window.openSwitchUserModal = function() {
+            const list = document.getElementById('switchUsersList');
+            const t = i18n[currentLang];
+            list.innerHTML = "";
+            document.getElementById('pinPromptBox').classList.add('hidden');
+            pendingPinUserId = null;
+
+            users.forEach(u => {
+                const isCurrent = u.id === activeUserId;
+                const btn = document.createElement('button');
+                btn.className = `w-full flex items-center justify-between p-3 rounded-xl border transition text-right ${
+                    isCurrent
+                        ? 'theme-soft-bg theme-border'
+                        : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
+                }`;
+                btn.onclick = () => selectUserToSwitch(u.id);
+                btn.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-xl">${u.role === 'admin' ? '👑' : '👤'}</span>
+                        <div>
+                            <div class="font-bold text-sm text-slate-800 dark:text-white">${u.name}</div>
+                            <div class="text-[11px] text-slate-500 dark:text-slate-400">${u.role === 'admin' ? t.roleAdmin : t.roleEmp} ${u.pin ? '• 🔒 PIN' : ''}</div>
+                        </div>
+                    </div>
+                    ${isCurrent ? `<span class="text-xs font-extrabold theme-text">✓</span>` : ''}
+                `;
+                list.appendChild(btn);
+            });
+            document.getElementById('switchUserModal').classList.add('active');
+        };
+
+        window.closeSwitchUserModal = function() {
+            document.getElementById('switchUserModal').classList.remove('active');
+        };
+
+        function selectUserToSwitch(uid) {
+            const target = getUserById(uid);
+            if (target.pin && target.id !== activeUserId) {
+                pendingPinUserId = uid;
+                document.getElementById('pinPromptInput').value = "";
+                document.getElementById('pinPromptBox').classList.remove('hidden');
+                document.getElementById('pinPromptInput').focus();
+                return;
+            }
+            completeUserSwitch(uid);
+        }
+
+        window.confirmPinSwitch = function() {
+            const target = getUserById(pendingPinUserId);
+            const entered = document.getElementById('pinPromptInput').value.trim();
+            if (entered !== target.pin) {
+                showMsg(i18n[currentLang].errorTitle, i18n[currentLang].errorPin, 'info');
+                return;
+            }
+            completeUserSwitch(pendingPinUserId);
+        };
+
+        window.cancelPinSwitch = function() {
+            pendingPinUserId = null;
+            document.getElementById('pinPromptBox').classList.add('hidden');
+        };
+
+        function completeUserSwitch(uid) {
+            activeUserId = uid;
+            localStorage.setItem('wa2ty_active_user', uid);
+            closeSwitchUserModal();
+            refreshUserUI();
+            document.getElementById('viewUserSelect').value = uid;
+            triggerAutoCheckoutIfNeeded();
+            updateDashboard();
+        }
+
+        // ============================================================
+        // 8. PUNCH CLOCK, AUTO-CHECKOUT & LIVE TIMER
+        // ============================================================
+        function getUserOpenLog(uid) {
+            const todayStr = getTodayStr();
+            return logs.find(l => (l.userId || DEFAULT_ADMIN.id) === uid && !l.outTime && l.leaveType === 'none' && l.dateStr === todayStr);
+        }
+
+        function triggerAutoCheckoutIfNeeded() {
+            const todayStr = getTodayStr();
+            const uid = activeUserId;
+            const stale = logs.find(l => (l.userId || DEFAULT_ADMIN.id) === uid && !l.outTime && l.leaveType === 'none' && l.dateStr < todayStr);
+            if (stale) {
+                const shiftMs = parseTimeStr(stale.shiftStart || settings.shiftStart, stale.dateStr) || stale.inTime;
+                const req = Number(stale.reqHours ?? settings.reqHours ?? 9);
+                stale.outTime = shiftMs + (req * 3600000);
+                persistLogCloud(stale);
+                const msg = i18n[currentLang].autoCheckMsg.replace('$1', stale.dateStr);
+                showMsg(i18n[currentLang].autoCheckTitle, msg, 'info');
+            }
+        }
+
+        window.toggleAction = function() {
+            triggerAutoCheckoutIfNeeded();
+            const openLog = getUserOpenLog(activeUserId);
+            if (openLog) {
+                openLog.outTime = Date.now();
+                persistLogCloud(openLog);
+            } else {
+                const newLog = {
+                    id: 'log_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                    userId: activeUserId,
+                    dateStr: getTodayStr(),
+                    inTime: Date.now(),
+                    outTime: null,
+                    reqHours: Number(settings.reqHours ?? 9),
+                    shiftStart: settings.shiftStart || "09:00",
+                    otRate: Number(settings.otRate ?? 1.5),
+                    leaveType: 'none',
+                    bonus: 0,
+                    deduction: 0,
+                    notes: ""
+                };
+                logs.push(newLog);
+                logs = sortLogsList(logs);
+                persistLogCloud(newLog);
+            }
+            updateDashboard();
+        };
+
+        function updateDashboard() {
+            const openLog = getUserOpenLog(activeUserId);
+            const btn = document.getElementById('mainBtn');
+            const badge = document.getElementById('statusBadge');
+            const hint = document.getElementById('timerHint');
+            const t = i18n[currentLang];
+
+            if (openLog) {
+                btn.className = "w-full max-w-xs py-3.5 px-6 rounded-2xl text-lg font-extrabold text-white shadow-lg shadow-rose-500/20 transform transition active:scale-95 bg-gradient-to-r from-rose-500 to-red-600 hover:from-rose-600 hover:to-red-700";
+                btn.innerText = t.checkOut;
+                badge.innerText = t.working;
+                badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300";
+
+                const shiftMs = parseTimeStr(openLog.shiftStart, openLog.dateStr);
+                const effectiveIn = (shiftMs && openLog.inTime < shiftMs) ? shiftMs : openLog.inTime;
+                const inFormatted = new Date(openLog.inTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                hint.innerText = `${t.tIn}: ${inFormatted}`;
+                startTimer(effectiveIn);
+            } else {
+                btn.className = "w-full max-w-xs py-3.5 px-6 rounded-2xl text-lg font-extrabold text-white shadow-lg shadow-emerald-500/20 transform transition active:scale-95 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700";
+                btn.innerText = t.checkIn;
+                badge.innerText = t.outMsg;
+                badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300";
+                hint.innerText = "";
+                clearInterval(timerInterval);
+                document.getElementById('liveTimer').innerText = "00:00:00";
+            }
+            renderTable();
+        }
+
+        function startTimer(effectiveStartMs) {
+            clearInterval(timerInterval);
+            const tick = () => {
+                let diff = Math.floor((Date.now() - effectiveStartMs) / 1000);
+                if (diff < 0) diff = 0;
+                const h = String(Math.floor(diff / 3600)).padStart(2, '0');
+                const m = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
+                const s = String(diff % 60).padStart(2, '0');
+                document.getElementById('liveTimer').innerText = `${h}:${m}:${s}`;
+            };
+            tick();
+            timerInterval = setInterval(tick, 1000);
+        }
+
+        // ============================================================
+        // 9. FILTERING, TABLE RENDERING & RECORD DETAIL CARD
+        // ============================================================
+        window.setMonthMode = function(mode) {
+            monthMode = mode;
+            localStorage.setItem('wa2ty_month_mode', mode);
+            updateMonthModeButtons();
+            renderTable();
+        };
+
+        function updateMonthModeButtons() {
+            const pBtn = document.getElementById('btnModePayroll');
+            const cBtn = document.getElementById('btnModeCalendar');
+            if (monthMode === 'payroll') {
+                pBtn.className = "px-2.5 py-1 rounded-lg text-xs font-extrabold transition theme-bg text-white";
+                cBtn.className = "px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-300";
+            } else {
+                cBtn.className = "px-2.5 py-1 rounded-lg text-xs font-extrabold transition theme-bg text-white";
+                pBtn.className = "px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-300";
+            }
+        }
+
+        window.toggleFilterInput = function() {
+            const type = document.getElementById('filterType').value;
+            document.getElementById('filterMonth').classList.toggle('hidden', type !== 'month');
+            document.getElementById('monthModeWrap').classList.toggle('hidden', type !== 'month');
+            document.getElementById('filterDate').classList.toggle('hidden', type !== 'day');
+            renderTable();
+        };
+
+        function getFilteredLogsAndRange() {
+            const filterType = document.getElementById('filterType').value;
+            const filterDateStr = document.getElementById('filterDate').value;
+            const filterMonthStr = document.getElementById('filterMonth').value;
+            const viewUser = document.getElementById('viewUserSelect').value || activeUserId;
+            const cutoffDay = parseInt(settings.cutoffDay, 10) || 0;
+
+            let rangeLabel = "";
+            let startStr = "", endStr = "";
+
+            if (filterType === 'month' && filterMonthStr) {
+                const [y, m] = filterMonthStr.split('-').map(Number);
+                if (monthMode === 'payroll' && cutoffDay > 0 && cutoffDay <= 31) {
+                    const endDate = new Date(y, m - 1, cutoffDay);
+                    const startDate = new Date(y, m - 2, cutoffDay + 1);
+                    startStr = `${startDate.getFullYear()}-${String(startDate.getMonth() + 1).padStart(2, '0')}-${String(startDate.getDate()).padStart(2, '0')}`;
+                    endStr = `${endDate.getFullYear()}-${String(endDate.getMonth() + 1).padStart(2, '0')}-${String(endDate.getDate()).padStart(2, '0')}`;
+                    rangeLabel = `${startStr} → ${endStr}`;
+                } else {
+                    const lastDay = new Date(y, m, 0).getDate();
+                    startStr = `${y}-${String(m).padStart(2, '0')}-01`;
+                    endStr = `${y}-${String(m).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
+                    rangeLabel = `${startStr} → ${endStr}`;
+                }
+            } else if (filterType === 'day') {
+                rangeLabel = filterDateStr;
+            } else {
+                rangeLabel = i18n[currentLang].fAll;
+            }
+
+            const filtered = logs.filter(log => {
+                const logUid = log.userId || DEFAULT_ADMIN.id;
+                if (viewUser !== "ALL" && logUid !== viewUser) return false;
+                if (filterType === 'all') return true;
+                if (filterType === 'day') return log.dateStr === filterDateStr;
+                if (filterType === 'month' && startStr && endStr) {
+                    return log.dateStr >= startStr && log.dateStr <= endStr;
+                }
+                return true;
+            });
+
+            return { filtered, rangeLabel, viewUser };
+        }
+
+        window.renderTable = function() {
+            const tbody = document.getElementById('logsTableBody');
+            tbody.innerHTML = "";
+            const t = i18n[currentLang];
+            const activeUser = getActiveUser();
+            const { filtered, rangeLabel, viewUser } = getFilteredLogsAndRange();
+
+            const showEmpCol = viewUser === "ALL";
+            document.getElementById('th-emp').classList.toggle('hidden', !showEmpCol);
+            document.getElementById('activeRangeBadge').innerText = rangeLabel;
+            document.getElementById('salaryTargetName').innerText = showEmpCol ? t.allEmployees : getUserById(viewUser).name;
+
+            let totalSalary = 0, sumWorkedMins = 0, sumOtMins = 0, sumBonus = 0, sumDed = 0;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="${showEmpCol ? 12 : 11}" class="text-center py-8 text-slate-400 font-semibold">${t.noLogs}</td></tr>`;
+            } else {
+                [...filtered].reverse().forEach(log => {
+                    const calc = calculateLogHours(log);
+                    const workedMins = calc.worked * 60;
+                    const otMins = calc.ot * 60;
+                    const dayPay = calculateDayPay(log, calc);
+
+                    sumWorkedMins += workedMins;
+                    sumOtMins += otMins;
+                    sumBonus += Number(log.bonus) || 0;
+                    sumDed += Number(log.deduction) || 0;
+                    totalSalary += dayPay;
+
+                    const logUid = log.userId || DEFAULT_ADMIN.id;
+                    const empName = getUserById(logUid).name;
+                    const canModify = activeUser.role === 'admin' || logUid === activeUser.id;
+
+                    const inStr = log.inTime ? new Date(log.inTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "-";
+                    const outStr = log.outTime ? new Date(log.outTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : (log.leaveType === 'none' ? "⏳..." : "-");
+                    const otColor = calc.ot >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400";
+
+                    let typeStr = t.typeNone, typeClass = "text-slate-600 dark:text-slate-300";
+                    if (log.leaveType === 'paid_leave') { typeStr = t.typePaid; typeClass = "text-sky-600 dark:text-sky-400 font-bold"; }
+                    if (log.leaveType === 'unpaid_leave') { typeStr = t.typeUnpaid; typeClass = "text-amber-600 dark:text-amber-400 font-bold"; }
+
+                    let finHtml = "";
+                    if (Number(log.bonus) > 0) finHtml += `<span class="text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-1.5 py-0.5 rounded font-bold text-[11px]">+${log.bonus}</span> `;
+                    if (Number(log.deduction) > 0) finHtml += `<span class="text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 px-1.5 py-0.5 rounded font-bold text-[11px]">-${log.deduction}</span>`;
+                    if (!finHtml) finHtml = `<span class="text-slate-400">-</span>`;
+
+                    const tr = document.createElement('tr');
+                    tr.className = "hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer transition";
+                    tr.onclick = () => openRecordDetailModal(log.id);
+                    tr.innerHTML = `
+                        ${showEmpCol ? `<td class="font-bold text-slate-800 dark:text-slate-100">${empName}</td>` : ''}
+                        <td class="font-bold theme-text">${getDayName(log.dateStr)}</td>
+                        <td dir="ltr" class="font-semibold text-slate-700 dark:text-slate-200">${log.dateStr}</td>
+                        <td dir="ltr" class="text-slate-600 dark:text-slate-300">${inStr}</td>
+                        <td dir="ltr" class="${!log.outTime && log.leaveType === 'none' ? 'theme-text font-extrabold animate-pulse' : 'text-slate-600 dark:text-slate-300'}">${outStr}</td>
+                        <td class="${typeClass}">${typeStr}</td>
+                        <td dir="ltr" class="text-slate-600 dark:text-slate-300">${log.reqHours}</td>
+                        <td dir="ltr" class="font-extrabold text-slate-800 dark:text-white">${formatMinutesToTime(workedMins)}</td>
+                        <td dir="ltr" class="font-extrabold ${otColor}">${formatMinutesToTime(otMins, true)}</td>
+                        <td dir="ltr">${finHtml}</td>
+                        <td class="text-slate-500 dark:text-slate-400 truncate max-w-[130px]" title="${log.notes || ''}">${log.notes || '-'}</td>
+                        <td class="no-print text-center" onclick="event.stopPropagation()">
+                            ${canModify ? `
+                                <button onclick="openEditModal('${log.id}')" class="hover:bg-slate-200 dark:hover:bg-slate-700 p-1.5 rounded-lg transition" title="${t.btnEdit}">✏️</button>
+                                <button onclick="deleteLog('${log.id}')" class="hover:bg-rose-100 dark:hover:bg-rose-900/40 p-1.5 rounded-lg transition" title="${t.btnDelete}">🗑️</button>
+                            ` : `<span class="text-[11px] text-slate-400">👁️</span>`}
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            const finNet = sumBonus - sumDed;
+            document.getElementById('expectedSalary').innerText = totalSalary.toFixed(2);
+            document.getElementById('monthTotalHours').innerText = formatMinutesToTime(sumWorkedMins);
+            const otEl = document.getElementById('monthTotalOt');
+            otEl.innerText = formatMinutesToTime(sumOtMins, true);
+            otEl.className = `font-extrabold ${sumOtMins >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
+
+            const finEl = document.getElementById('monthFinancials');
+            finEl.innerText = (finNet >= 0 ? "+" : "") + finNet.toFixed(2);
+            finEl.className = `font-extrabold ${finNet >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
+
+            // Sync Print Summary
+            document.getElementById('p-val-salary').innerText = totalSalary.toFixed(2);
+            document.getElementById('p-val-hours').innerText = formatMinutesToTime(sumWorkedMins);
+            document.getElementById('p-val-ot').innerText = formatMinutesToTime(sumOtMins, true);
+            document.getElementById('p-val-fin').innerText = (finNet >= 0 ? "+" : "") + finNet.toFixed(2);
+        };
+
+        window.openRecordDetailModal = function(logId) {
+            const log = logs.find(l => l.id === logId);
+            if (!log) return;
+            const t = i18n[currentLang];
+            const calc = calculateLogHours(log);
+            const dayPay = calculateDayPay(log, calc);
+            const logUid = log.userId || DEFAULT_ADMIN.id;
+            const emp = getUserById(logUid);
+            const activeUser = getActiveUser();
+            const canModify = activeUser.role === 'admin' || logUid === activeUser.id;
+
+            document.getElementById('detailEmpName').innerText = `${emp.role === 'admin' ? '👑' : '👤'} ${emp.name}`;
+            document.getElementById('detailDayDate').innerText = `${getDayName(log.dateStr)} • ${log.dateStr}`;
+
+            let typeStr = t.typeNone;
+            if (log.leaveType === 'paid_leave') typeStr = t.typePaid;
+            if (log.leaveType === 'unpaid_leave') typeStr = t.typeUnpaid;
+            document.getElementById('detailTypeBadge').innerText = typeStr;
+
+            document.getElementById('detailIn').innerText = log.inTime ? new Date(log.inTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "-";
+            document.getElementById('detailOut').innerText = log.outTime ? new Date(log.outTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : (log.leaveType === 'none' ? "⏳..." : "-");
+            document.getElementById('detailWorked').innerText = formatMinutesToTime(calc.worked * 60);
+
+            const otEl = document.getElementById('detailOt');
+            otEl.innerText = formatMinutesToTime(calc.ot * 60, true);
+            otEl.className = `font-extrabold mt-0.5 ${calc.ot >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
+
+            document.getElementById('detailPay').innerText = dayPay.toFixed(2);
+            document.getElementById('detailMeta').innerText = `${log.shiftStart || settings.shiftStart} | ${log.reqHours}h | OT×${log.otRate}`;
+            document.getElementById('detailNotes').innerText = log.notes || "-";
+
+            const finRow = document.getElementById('detailFinRow');
+            if (Number(log.bonus) > 0 || Number(log.deduction) > 0) {
+                finRow.classList.remove('hidden');
+                document.getElementById('detailFin').innerHTML = `${Number(log.bonus) > 0 ? `<span class="text-emerald-600">+${log.bonus}</span> ` : ''}${Number(log.deduction) > 0 ? `<span class="text-rose-600">-${log.deduction}</span>` : ''}`;
+            } else {
+                finRow.classList.add('hidden');
+            }
+
+            const actions = document.getElementById('detailActions');
+            if (canModify) {
+                actions.innerHTML = `
+                    <button onclick="closeRecordDetailModal(); openEditModal('${log.id}')" class="flex-1 theme-bg text-white py-2.5 rounded-xl font-bold text-xs transition">${t.btnEdit}</button>
+                    <button onclick="closeRecordDetailModal(); deleteLog('${log.id}')" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white py-2.5 rounded-xl font-bold text-xs transition">${t.btnDelete}</button>
+                `;
+            } else {
+                actions.innerHTML = `<button onclick="closeRecordDetailModal()" class="w-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 py-2.5 rounded-xl font-bold text-xs">${t.btnClose}</button>`;
+            }
+            document.getElementById('recordDetailModal').classList.add('active');
+        };
+
+        window.closeRecordDetailModal = function() {
+            document.getElementById('recordDetailModal').classList.remove('active');
+        };
+
+        // ============================================================
+        // 10. ADD / EDIT / DELETE LOG MODAL
+        // ============================================================
+        window.openEditModal = function(id = null) {
+            const t = i18n[currentLang];
+            const activeUser = getActiveUser();
+            const leaveSel = document.getElementById('editLeaveType');
+
+            leaveSel.onchange = function() {
+                const isLeave = this.value !== 'none';
+                document.getElementById('timeInputsDiv').style.opacity = isLeave ? "0.35" : "1";
+                document.getElementById('editIn').disabled = isLeave;
+                document.getElementById('editOut').disabled = isLeave;
+            };
+
+            if (id) {
+                const log = logs.find(l => l.id === id);
+                if (!log) return;
+                document.getElementById('modal-title').innerText = t.mTitle;
+                document.getElementById('editId').value = log.id;
+                document.getElementById('editUserId').value = log.userId || DEFAULT_ADMIN.id;
+                document.getElementById('editDate').value = log.dateStr;
+                leaveSel.value = log.leaveType || 'none';
+                document.getElementById('editIn').value = log.inTime ? new Date(log.inTime).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : "";
+                document.getElementById('editOut').value = log.outTime ? new Date(log.outTime).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : "";
+                document.getElementById('editShiftStart').value = log.shiftStart || settings.shiftStart;
+                document.getElementById('editReq').value = log.reqHours;
+                document.getElementById('editOtRate').value = log.otRate;
+                document.getElementById('editBonus').value = log.bonus || 0;
+                document.getElementById('editDeduction').value = log.deduction || 0;
+                document.getElementById('editNotes').value = log.notes || "";
+            } else {
+                const viewVal = document.getElementById('viewUserSelect').value;
+                document.getElementById('modal-title').innerText = t.btnAdd;
+                document.getElementById('editId').value = "";
+                document.getElementById('editUserId').value = (activeUser.role === 'admin' && viewVal !== 'ALL') ? viewVal : activeUser.id;
+                document.getElementById('editDate').value = getTodayStr();
+                leaveSel.value = 'none';
+                document.getElementById('editIn').value = "";
+                document.getElementById('editOut').value = "";
+                document.getElementById('editShiftStart').value = settings.shiftStart;
+                document.getElementById('editReq').value = settings.reqHours;
+                document.getElementById('editOtRate').value = settings.otRate;
+                document.getElementById('editBonus').value = "0";
+                document.getElementById('editDeduction').value = "0";
+                document.getElementById('editNotes').value = "";
+            }
+            leaveSel.dispatchEvent(new Event('change'));
+            document.getElementById('editModal').classList.add('active');
+        };
+
+        window.closeEditModal = function() {
+            document.getElementById('editModal').classList.remove('active');
+        };
+
+        window.saveEdit = function() {
+            const id = document.getElementById('editId').value;
+            const dateStr = document.getElementById('editDate').value;
+            if (!dateStr) return;
+
+            const leaveType = document.getElementById('editLeaveType').value;
+            const inStr = document.getElementById('editIn').value;
+            const outStr = document.getElementById('editOut').value;
+
+            let inTimeMs = (leaveType === 'none' && inStr) ? parseTimeStr(inStr, dateStr) : null;
+            let outTimeMs = (leaveType === 'none' && outStr) ? parseTimeStr(outStr, dateStr) : null;
+            if (inTimeMs && outTimeMs && outTimeMs < inTimeMs) outTimeMs += 86400000;
+
+            const otParsed = parseFloat(document.getElementById('editOtRate').value);
+            const logObj = {
+                id: id || ('log_' + Date.now() + '_' + Math.floor(Math.random() * 1000)),
+                userId: document.getElementById('editUserId').value || activeUserId,
+                dateStr,
+                inTime: inTimeMs,
+                outTime: outTimeMs,
+                leaveType,
+                shiftStart: document.getElementById('editShiftStart').value || settings.shiftStart,
+                reqHours: parseFloat(document.getElementById('editReq').value) || 0,
+                otRate: isNaN(otParsed) ? 0 : otParsed,
+                bonus: parseFloat(document.getElementById('editBonus').value) || 0,
+                deduction: parseFloat(document.getElementById('editDeduction').value) || 0,
+                notes: document.getElementById('editNotes').value.trim()
+            };
+
+            const idx = logs.findIndex(l => l.id === logObj.id);
+            if (idx >= 0) logs[idx] = logObj;
+            else logs.push(logObj);
+
+            logs = sortLogsList(logs);
+            persistLogCloud(logObj);
+            closeEditModal();
+            updateDashboard();
+        };
+
+        window.deleteLog = function(id) {
+            const t = i18n[currentLang];
+            showMsg(t.confirmDelTitle, t.confirmDel, 'confirm', () => {
+                logs = logs.filter(l => l.id !== id);
+                deleteLogCloud(id);
+                updateDashboard();
+            });
+        };
+
+        // ============================================================
+        // 11. BACKUP / RESTORE (JSON) & EXCEL (TEMPLATE / IMPORT / EXPORT)
+        // ============================================================
+        window.backupData = async function() {
+            const payload = { logs, users, settings };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+            const fileName = `Wa2ty_Backup_${getTodayStr()}.json`;
+            const file = new File([blob], fileName, { type: "application/json" });
+
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                try {
+                    await navigator.share({ files: [file], title: "Wa2ty Backup", text: "Wa2ty Database Backup" });
+                    return;
+                } catch (err) { /* fallback */ }
+            }
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = fileName;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        };
+
+        window.restoreData = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (!Array.isArray(parsed.logs)) throw new Error("Invalid");
+
+                    if (Array.isArray(parsed.users)) {
+                        const uMap = new Map();
+                        users.forEach(u => uMap.set(u.id, u));
+                        parsed.users.forEach(u => uMap.set(u.id, u));
+                        users = Array.from(uMap.values());
+                        users.forEach(u => persistUserCloud(u));
+                    }
+
+                    const lMap = new Map();
+                    parsed.logs.forEach(l => lMap.set(l.id, { userId: DEFAULT_ADMIN.id, ...l }));
+                    logs.forEach(l => lMap.set(l.id, l));
+                    logs = sortLogsList(Array.from(lMap.values()));
+                    logs.forEach(l => persistLogCloud(l));
+
+                    if (parsed.settings) {
+                        const s = parsed.settings;
+                        if (s.req !== undefined) settings.reqHours = Number(s.req);
+                        if (s.reqHours !== undefined) settings.reqHours = Number(s.reqHours);
+                        if (s.start !== undefined) settings.shiftStart = s.start;
+                        if (s.shiftStart !== undefined) settings.shiftStart = s.shiftStart;
+                        if (s.ot !== undefined) settings.otRate = Number(s.ot);
+                        if (s.otRate !== undefined) settings.otRate = Number(s.otRate);
+                        if (s.rate !== undefined) settings.hourlyRate = Number(s.rate);
+                        if (s.hourlyRate !== undefined) settings.hourlyRate = Number(s.hourlyRate);
+                        if (s.cutoff !== undefined) settings.cutoffDay = Number(s.cutoff);
+                        if (s.cutoffDay !== undefined) settings.cutoffDay = Number(s.cutoffDay);
+                        persistSettingsCloud();
+                        syncSettingsInputs();
+                    }
+
+                    document.getElementById('filterType').value = 'all';
+                    toggleFilterInput();
+                    refreshUserUI();
+                    updateDashboard();
+                    showMsg(i18n[currentLang].successTitle, i18n[currentLang].successRestore, 'info');
+                } catch (err) {
+                    showMsg(i18n[currentLang].errorTitle, i18n[currentLang].errorRestore, 'info');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = "";
+        };
+
+        // Parse MM/DD/YYYY (and M/D/YY or YYYY-MM-DD)
+        function normalizeImportDate(rawDate) {
+            if (!rawDate) return null;
+            const s = String(rawDate).trim();
+            if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(s)) {
+                const [y, m, d] = s.split('-').map(Number);
+                return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            }
+            const mdy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+            if (mdy) {
+                const m = parseInt(mdy[1], 10);
+                const d = parseInt(mdy[2], 10);
+                let y = parseInt(mdy[3], 10);
+                if (y < 100) y += 2000;
+                if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+                    return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                }
+            }
+            return null;
+        }
+
+        window.downloadExcelTemplate = function() {
+            const csv = "\uFEFFDate(MM/DD/YYYY),In,Out,Type,Required,OT_Rate,Bonus,Deduction,Notes\n11/30/2026,09:00,18:30,Work,9,1.5,0,0,مثال يوم عمل\n";
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = "Wa2ty_Template.csv";
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        };
+
+        window.importExcelCSV = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const text = e.target.result.replace(/^\uFEFF/, '');
+                const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+                if (lines.length < 2) {
+                    showMsg(i18n[currentLang].errorTitle, i18n[currentLang].errorImport, 'info');
+                    return;
+                }
+
+                const header = lines[0].toLowerCase().split(',').map(h => h.trim());
+                const idxDate = header.findIndex(h => h.includes('date') || h.includes('تاريخ'));
+                const idxIn = header.findIndex(h => h === 'in' || h.includes('دخول'));
+                const idxOut = header.findIndex(h => h === 'out' || h.includes('خروج'));
+                const idxType = header.findIndex(h => h.includes('type') || h.includes('نوع'));
+                const idxReq = header.findIndex(h => h.includes('req') || h.includes('مطلوب'));
+                const idxOtRate = header.findIndex(h => h.includes('ot_rate') || h.includes('معدل'));
+                const idxBonus = header.findIndex(h => h.includes('bonus') || h.includes('مكافأ'));
+                const idxDed = header.findIndex(h => h.includes('deduct') || h.includes('خصم'));
+                const idxNotes = header.findIndex(h => h.includes('note') || h.includes('ملاحظ'));
+
+                const viewSelVal = document.getElementById('viewUserSelect').value;
+                const targetUid = (getActiveUser().role === 'admin' && viewSelVal !== 'ALL') ? viewSelVal : activeUserId;
+                let count = 0;
+
+                for (let i = 1; i < lines.length; i++) {
+                    const cols = lines[i].split(',').map(c => c.trim().replace(/^"|"$/g, ''));
+                    const rawDate = cols[idxDate >= 0 ? idxDate : 0];
+                    const dateStr = normalizeImportDate(rawDate);
+                    if (!dateStr) continue;
+
+                    const inStr = idxIn >= 0 ? cols[idxIn] : cols[1];
+                    const outStr = idxOut >= 0 ? cols[idxOut] : cols[2];
+                    const rawType = (idxType >= 0 ? cols[idxType] : cols[3] || '').toLowerCase();
+
+                    let leaveType = 'none';
+                    if (rawType.includes('paid_leave') || rawType.includes('مدفوعة')) leaveType = 'paid_leave';
+                    else if (rawType.includes('unpaid') || rawType.includes('غير مدفوعة')) leaveType = 'unpaid_leave';
+
+                    let inTimeMs = (leaveType === 'none' && inStr) ? parseTimeStr(inStr, dateStr) : null;
+                    let outTimeMs = (leaveType === 'none' && outStr) ? parseTimeStr(outStr, dateStr) : null;
+                    if (inTimeMs && outTimeMs && outTimeMs < inTimeMs) outTimeMs += 86400000;
+
+                    const reqVal = idxReq >= 0 && cols[idxReq] !== "" ? parseFloat(cols[idxReq]) : Number(settings.reqHours);
+                    const otRateVal = idxOtRate >= 0 && cols[idxOtRate] !== "" ? parseFloat(cols[idxOtRate]) : Number(settings.otRate);
+                    const bonusVal = idxBonus >= 0 && cols[idxBonus] !== "" ? parseFloat(cols[idxBonus]) : 0;
+                    const dedVal = idxDed >= 0 && cols[idxDed] !== "" ? parseFloat(cols[idxDed]) : 0;
+                    const notesVal = idxNotes >= 0 ? (cols[idxNotes] || "") : "";
+
+                    const newLog = {
+                        id: `imp_${dateStr}_${targetUid}_${i}_${Date.now()}`,
+                        userId: targetUid,
+                        dateStr,
+                        inTime: inTimeMs,
+                        outTime: outTimeMs,
+                        leaveType,
+                        shiftStart: settings.shiftStart,
+                        reqHours: isNaN(reqVal) ? Number(settings.reqHours) : reqVal,
+                        otRate: isNaN(otRateVal) ? Number(settings.otRate) : otRateVal,
+                        bonus: isNaN(bonusVal) ? 0 : bonusVal,
+                        deduction: isNaN(dedVal) ? 0 : dedVal,
+                        notes: notesVal
+                    };
+                    logs.push(newLog);
+                    persistLogCloud(newLog);
+                    count++;
+                }
+
+                if (count > 0) {
+                    logs = sortLogsList(logs);
+                    document.getElementById('filterType').value = 'all';
+                    toggleFilterInput();
+                    updateDashboard();
+                    showMsg(i18n[currentLang].successTitle, i18n[currentLang].successImport.replace('$1', count), 'info');
+                } else {
+                    showMsg(i18n[currentLang].errorTitle, i18n[currentLang].errorImport, 'info');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = "";
+        };
+
+        window.exportCSV = function() {
+            const { filtered } = getFilteredLogsAndRange();
+            let csv = "\uFEFFEmployee,Day,Date(MM/DD/YYYY),In,Out,Type,Required,Worked,OT,OT_Rate,Bonus,Deduction,DayPay,Notes\n";
+            filtered.forEach(log => {
+                const emp = getUserById(log.userId || DEFAULT_ADMIN.id).name;
+                const [y, m, d] = log.dateStr.split('-');
+                const mdy = `${m}/${d}/${y}`;
+                const inStr = log.inTime ? new Date(log.inTime).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : "";
+                const outStr = log.outTime ? new Date(log.outTime).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : "";
+                const calc = calculateLogHours(log);
+                const pay = calculateDayPay(log, calc);
+                const type = log.leaveType === 'none' ? 'Work' : log.leaveType;
+                const safeNotes = (log.notes || "").replace(/,/g, " ");
+                csv += `${emp},${getDayName(log.dateStr)},${mdy},${inStr},${outStr},${type},${log.reqHours},${calc.worked.toFixed(2)},${calc.ot.toFixed(2)},${log.otRate},${log.bonus || 0},${log.deduction || 0},${pay.toFixed(2)},${safeNotes}\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = `Wa2ty_Excel_${getTodayStr()}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        };
+
+        window.exportPDF = function() {
+            const { rangeLabel, viewUser } = getFilteredLogsAndRange();
+            const t = i18n[currentLang];
+            document.getElementById('print-title').innerText = t.printTitle;
+            document.getElementById('print-subtitle').innerText = viewUser === "ALL" ? t.allEmployees : getUserById(viewUser).name;
+            document.getElementById('print-date').innerText = new Date().toLocaleDateString('en-GB');
+            document.getElementById('print-range').innerText = rangeLabel;
+            window.print();
+        };
+
+        // ============================================================
+        // 12. CUSTOM MESSAGE MODAL & LANGUAGE SWITCH
+        // ============================================================
+        function showMsg(title, text, type = 'info', onConfirm = null) {
+            document.getElementById('msgTitle').innerText = title;
+            document.getElementById('msgText').innerText = text;
+            const btns = document.getElementById('msgButtons');
+            const t = i18n[currentLang];
+            btns.innerHTML = "";
+            if (type === 'confirm') {
+                const cBtn = document.createElement('button');
+                cBtn.className = "flex-1 bg-rose-600 hover:bg-rose-700 text-white py-2 rounded-xl font-bold text-sm transition";
+                cBtn.innerText = t.btnConfirm;
+                cBtn.onclick = () => { closeMsg(); if (onConfirm) onConfirm(); };
+                const xBtn = document.createElement('button');
+                xBtn.className = "flex-1 bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 py-2 rounded-xl font-bold text-sm transition";
+                xBtn.innerText = t.btnClose;
+                xBtn.onclick = closeMsg;
+                btns.append(cBtn, xBtn);
+            } else {
+                const okBtn = document.createElement('button');
+                okBtn.className = "w-full theme-bg text-white py-2 rounded-xl font-bold text-sm transition";
+                okBtn.innerText = t.btnOk;
+                okBtn.onclick = closeMsg;
+                btns.appendChild(okBtn);
+            }
+            document.getElementById('customMsgModal').classList.add('active');
+        }
+
+        function closeMsg() {
+            document.getElementById('customMsgModal').classList.remove('active');
+        }
+
+        window.toggleLang = function() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            localStorage.setItem('wa2ty_lang', currentLang);
+            applyLanguage();
+        };
+
+        function applyLanguage() {
+            const t = i18n[currentLang];
+            document.getElementById('htmlTag').lang = currentLang;
+            document.getElementById('htmlTag').dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            document.getElementById('langBtn').innerText = currentLang === 'ar' ? 'English' : 'عربي';
+
+            const map = {
+                'ui-app-name': t.appName,
+                'ui-btn-app-settings': t.btnAppSettings,
+                'ui-app-settings-title': t.appSettingsTitle,
+                'ui-stab-theme': t.stabTheme,
+                'ui-stab-users': t.stabUsers,
+                'ui-pick-color-lbl': t.pickColorLbl,
+                'ui-dark-mode-lbl': t.darkModeLbl,
+                'ui-tab-punch': t.tabPunch,
+                'ui-tab-settings': t.tabSettings,
+                'ui-tab-salary': t.tabSalary,
+                'ui-settings-title': t.settings,
+                'ui-set-req': t.setReq,
+                'ui-set-start': t.setStart,
+                'ui-set-ot': t.setOt,
+                'ui-set-rate': t.setRate,
+                'ui-set-cutoff': t.setCutoff,
+                'ui-txt-backup': t.backup,
+                'ui-txt-restore': t.restore,
+                'ui-salary-title': t.salTitle,
+                'ui-salary-hours': t.salHours,
+                'ui-salary-ot': t.salOt,
+                'ui-salary-bonus': t.salBonus,
+                'ui-logs-title': t.logsTitle,
+                'ui-txt-add': t.btnAdd,
+                'ui-view-user-lbl': t.viewUserLbl,
+                'opt-month': t.fMonth,
+                'opt-all': t.fAll,
+                'opt-day': t.fDay,
+                'btnModePayroll': t.modePayroll,
+                'btnModeCalendar': t.modeCalendar,
+                'ui-btn-template': t.btnTemplate,
+                'ui-btn-import-excel': t.btnImportExcel,
+                'ui-btn-export-excel': t.btnExportExcel,
+                'ui-row-hint': t.rowHint,
+                'th-emp': t.tEmp, 'th-day': t.tDay, 'th-date': t.tDate, 'th-in': t.tIn, 'th-out': t.tOut,
+                'th-type': t.tType, 'th-req': t.tReq, 'th-worked': t.tWorked, 'th-ot': t.tOt, 'th-fin': t.tFin, 'th-notes': t.tNotes, 'th-action': t.tAction,
+                'lbl-emp': t.mEmp, 'lbl-date': t.mDate, 'lbl-type': t.mType, 'lbl-in': t.mIn, 'lbl-out': t.mOut,
+                'lbl-shift': t.mShift, 'lbl-req': t.mReq, 'lbl-ot-rate': t.mOtRate, 'lbl-bonus': t.mBonus, 'lbl-deduction': t.mDed, 'lbl-notes': t.mNotes,
+                'btn-save': t.mSave, 'btn-cancel': t.mCancel,
+                'ui-add-user-heading': t.addUserHeading, 'ui-btn-create-user': t.btnCreateUser, 'ui-switch-title': t.switchTitle,
+                'd-lbl-in': t.tIn, 'd-lbl-out': t.tOut, 'd-lbl-worked': t.tWorked, 'd-lbl-ot': t.tOt, 'd-lbl-pay': t.dPay, 'd-lbl-fin': t.tFin, 'd-lbl-notes': t.tNotes,
+                'p-lbl-salary': t.salTitle, 'p-lbl-hours': t.salHours, 'p-lbl-ot': t.salOt, 'p-lbl-fin': t.salBonus
+            };
+            Object.entries(map).forEach(([id, val]) => {
+                const el = document.getElementById(id);
+                if (el) el.innerText = val;
+            });
+
+            const leaveSel = document.getElementById('editLeaveType');
+            leaveSel.options[0].text = t.typeNone;
+            leaveSel.options[1].text = t.typePaid;
+            leaveSel.options[2].text = t.typeUnpaid;
+
+            updateSyncBadge(firebaseReady ? (navigator.onLine ? "online" : "offline") : "local");
+            renderThemeSwatches();
+            refreshUserUI();
+            updateMonthModeButtons();
+            updateDashboard();
+        }
+
+        // ============================================================
+        // 13. BOOTSTRAP
+        // ============================================================
+        function bootstrap() {
+            loadLocalState();
+            const now = new Date();
+            document.getElementById('filterDate').value = getTodayStr();
+            document.getElementById('filterMonth').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            applyDarkMode();
+            applyColorTheme(currentThemeId);
+            syncSettingsInputs();
+            applyLanguage();
+            toggleFilterInput();
+            triggerAutoCheckoutIfNeeded();
+            initFirebase();
+        }
+
+        bootstrap();
+    </script>
+</body>
+</html>
