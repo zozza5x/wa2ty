@@ -1,12 +1,13 @@
 {
-  "hosting": {
-    "public": ".",
-    "ignore": [
-      "firebase.json",
-      ".github/**",
-      "README.md",
-      "**/.*",
-      "**/node_modules/**"
-    ]
-  }
+"hosting": {
+"site": "wa2tena",
+"public": ".",
+"ignore": [
+"firebase.json",
+".github/",
+"README.md",
+"/.*",
+"/node_modules/"
+]
+}
 }
