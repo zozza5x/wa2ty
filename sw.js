@@ -1,0 +1,1 @@
+{ "name": "وقتي - Wa2ty", "short_name": "وقتي", "description": "نظام إدارة الحضور والانصراف والرواتب مع العمل أوفلاين والمزامنة السحابية", "start_url": "./index.html", "scope": "./", "display": "standalone", "orientation": "portrait-primary", "background_color": "#0f172a", "theme_color": "#4f46e5", "dir": "rtl", "lang": "ar" }
