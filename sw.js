@@ -1,15 +1,13 @@
-// ============================================================
-// Wa2ty v5.5 Service Worker - Instant Offline Boot & Cache
-// ============================================================
-const CACHE_NAME = 'wa2ty-cache-v56';
+// Wa2ty v6.0 Service Worker - Instant Offline Boot & Cache (includes SheetJS)
+const CACHE_NAME = 'wa2ty-cache-v60';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  'https://cdn.tailwindcss.com'
+  'https://cdn.tailwindcss.com',
+  'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js'
 ];
 
-// Install: pre-cache core application shell
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS).catch(() => {}))
@@ -17,7 +15,6 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
 
-// Activate: remove old caches cleanly
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
@@ -27,11 +24,9 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Fetch: Stale-While-Revalidate (instant offline load, background update when online)
 self.addEventListener('fetch', (event) => {
   const url = event.request.url;
 
-  // Never intercept Firestore or Firebase Auth API calls
   if (
     event.request.method !== 'GET' ||
     url.includes('firestore.googleapis.com') ||
