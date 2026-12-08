@@ -789,7 +789,14 @@
                 console.warn("Firebase offline/fallback to local:", err);
                 firebaseReady = false;
                 firebaseLoading = false;
-                updateSyncBadge(navigator.onLine ? "local" : "offline");
+                const txt = document.getElementById("syncText");
+                const dot = document.getElementById("syncDot");
+                if (err && err.code === "auth/unauthorized-domain" && txt && dot) {
+                    dot.className = "w-2 h-2 rounded-full bg-rose-500";
+                    txt.innerText = currentLang === "ar" ? "أضف الدومين في Firebase Auth" : "Add domain in Firebase Auth";
+                } else {
+                    updateSyncBadge(navigator.onLine ? "local" : "offline");
+                }
             }
         }
 
@@ -816,7 +823,7 @@
                     const pendingUserIds = new Set(syncQueue.filter(q => q.col === "users").map(q => q.id));
                     const merged = new Map();
                     snap.forEach(d => {
-                        const u = normalizeUser(d.data());
+                        const u = normalizeUser({ id: d.id, ...d.data() });
                         if (!pendingUserIds.has(u.id)) merged.set(u.id, u);
                     });
                     users.forEach(u => {
@@ -840,7 +847,7 @@
                 const merged = new Map();
 
                 snap.forEach(d => {
-                    const item = d.data();
+                    const item = { id: d.id, ...d.data() };
                     if (!pendingMap.has(item.id)) merged.set(item.id, item);
                 });
                 pendingOps.forEach(op => {
