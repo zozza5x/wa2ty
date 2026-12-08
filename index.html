@@ -8,8 +8,9 @@
     <meta name="apple-mobile-web-app-title" content="وقتي - Wa2ty">
     <meta name="theme-color" content="#2563eb">
     <link rel="manifest" href="./manifest.json">
-    <title>وقتي - Wa2ty</title>
+    <title>وقتي - Wa2ty v6.0</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -27,9 +28,22 @@
             --theme-primary: #2563eb;
             --theme-primary-hover: #1d4ed8;
             --theme-soft: #eff6ff;
-            --theme-soft-dark: rgba(37, 99, 235, 0.18);
+            --theme-soft-dark: rgba(37, 99, 235, 0.2);
             --theme-border: #bfdbfe;
+            --ring-pct: 0%;
         }
+
+        body {
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        .num-en {
+            font-variant-numeric: tabular-nums;
+            direction: ltr;
+            display: inline-block;
+        }
+
         .theme-bg { background-color: var(--theme-primary); }
         .theme-bg:hover { background-color: var(--theme-primary-hover); }
         .theme-text { color: var(--theme-primary); }
@@ -38,64 +52,104 @@
         .theme-border { border-color: var(--theme-border); }
         .theme-ring:focus { outline: none; box-shadow: 0 0 0 3px var(--theme-border); }
 
-        body { -webkit-tap-highlight-color: transparent; }
-
-        .dash-card {
-            transition: opacity 0.2s ease, transform 0.2s ease;
+        /* ==================== LAYOUT 1: BENTO ==================== */
+        body.layout-bento { background-color: #f3f5f9; }
+        .dark body.layout-bento, html.dark body.layout-bento { background-color: #0b1120; }
+        .ring-progress {
+            background: conic-gradient(var(--theme-primary) 0% var(--ring-pct), rgba(148, 163, 184, 0.22) var(--ring-pct) 100%);
         }
 
+        /* ==================== LAYOUT 2: FINTECH GLASS ==================== */
+        body.layout-fintech {
+            background: radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.14), transparent 35%),
+                        radial-gradient(circle at 85% 20%, rgba(99, 102, 241, 0.16), transparent 40%),
+                        #090d16 !important;
+            color: #f1f5f9 !important;
+        }
+        body.layout-fintech .app-card {
+            background: rgba(17, 24, 39, 0.78) !important;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-color: rgba(148, 163, 184, 0.16) !important;
+            color: #f1f5f9 !important;
+        }
+        body.layout-fintech .app-subcard {
+            background: rgba(15, 23, 42, 0.75) !important;
+            border-color: rgba(148, 163, 184, 0.14) !important;
+            color: #e2e8f0 !important;
+        }
+        body.layout-fintech .app-input {
+            background: rgba(15, 23, 42, 0.9) !important;
+            border-color: rgba(148, 163, 184, 0.24) !important;
+            color: #f8fafc !important;
+        }
+        body.layout-fintech .app-muted { color: #94a3b8 !important; }
+        body.layout-fintech .app-table-head {
+            background: rgba(15, 23, 42, 0.92) !important;
+            color: #94a3b8 !important;
+            border-color: rgba(148, 163, 184, 0.16) !important;
+        }
+        body.layout-fintech .app-table-row:hover {
+            background: rgba(30, 41, 59, 0.55) !important;
+        }
+        body.layout-fintech .app-divider {
+            border-color: rgba(148, 163, 184, 0.14) !important;
+        }
+
+        /* ==================== LAYOUT 3: HR PRO SPLIT ==================== */
+        body.layout-hrpro { background-color: #f6f5f1; }
+        html.dark body.layout-hrpro { background-color: #111318; }
+
+        /* Smooth transitions & scrollbars */
+        .dash-card { transition: opacity 0.2s ease, transform 0.2s ease; }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+        .dark ::-webkit-scrollbar-thumb, body.layout-fintech ::-webkit-scrollbar-thumb { background: #475569; }
 
         @media print {
             .no-print { display: none !important; }
             .print-only { display: block !important; }
             body { background: #ffffff !important; color: #000000 !important; }
-            #dashCard2 { display: block !important; break-inside: avoid; box-shadow: none !important; border: 1px solid #cbd5e1 !important; margin-bottom: 16px !important; }
+            .app-card { background: #ffffff !important; color: #000000 !important; box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+            #dashCard2 { display: block !important; break-inside: avoid; margin-bottom: 14px !important; }
             #dashCard0, #dashCard1 { display: none !important; }
             .table-wrapper { overflow: visible !important; }
             table { font-size: 11px !important; width: 100% !important; border-collapse: collapse !important; }
-            th, td { border: 1px solid #cbd5e1 !important; padding: 5px 6px !important; }
+            th, td { border: 1px solid #cbd5e1 !important; padding: 5px 6px !important; color: #000 !important; }
         }
     </style>
 </head>
-<body class="bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-100 min-h-screen transition-colors duration-200 pb-10">
+<body class="layout-bento text-slate-800 dark:text-slate-100 min-h-screen pb-14">
 
-    <div class="max-w-5xl mx-auto px-3 sm:px-4 pt-4">
-        <!-- ==================== CLASSIC HEADER ==================== -->
-        <header class="flex flex-wrap items-center justify-between gap-2 mb-4 no-print">
-            <div class="flex items-center gap-2.5">
-                <div class="w-10 h-10 rounded-xl theme-bg text-white flex items-center justify-center text-xl shadow">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 pt-4">
+        <!-- ==================== HEADER ==================== -->
+        <header id="appHeader" class="app-card flex flex-wrap items-center justify-between gap-3 mb-4 bg-white dark:bg-slate-800 px-4 py-3 rounded-3xl shadow-sm border border-slate-200/75 dark:border-slate-700/75 no-print">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl theme-bg text-white flex items-center justify-center text-2xl shadow-sm">
                     ⏱️
                 </div>
                 <div>
-                    <div class="flex items-center gap-1.5">
-                        <h1 class="text-2xl font-extrabold text-gray-800 dark:text-white leading-none" id="ui-app-name">وقتي</h1>
-                        <span class="text-xs font-semibold text-gray-400">v5.6</span>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-xl font-black tracking-tight leading-none" id="ui-app-name">وقتي</h1>
+                        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full theme-soft-bg theme-text num-en">v6.0</span>
                     </div>
-                    <div class="flex items-center gap-1.5 text-[11px] font-medium mt-1">
+                    <div class="flex items-center gap-1.5 text-[11px] font-semibold mt-1">
                         <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-                        <span id="syncText" class="text-gray-500 dark:text-gray-400">جاري التجهيز...</span>
+                        <span id="syncText" class="app-muted text-slate-500 dark:text-slate-400">جاري التجهيز...</span>
                     </div>
                 </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-1.5">
-                <button onclick="openSwitchUserModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 text-xs font-bold transition">
-                    <span id="headerUserIcon">👑</span>
-                    <span id="headerUserName" class="max-w-[90px] truncate">المدير</span>
-                    <span class="text-gray-400">▾</span>
-                </button>
-                <button onclick="openUnifiedSettingsModal('theme')" class="flex items-center gap-1 px-3 py-1.5 rounded-xl theme-bg text-white shadow-sm text-xs font-bold transition">
+                <button onclick="openUnifiedSettingsModal('theme')" class="flex items-center gap-1.5 px-3.5 py-2 rounded-2xl theme-bg text-white shadow-sm text-xs font-extrabold transition active:scale-95">
                     <span>⚙️</span>
                     <span id="ui-btn-settings">الإعدادات</span>
                 </button>
-                <button onclick="toggleDarkMode()" id="btnDarkMode" class="w-8 h-8 rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-sm flex items-center justify-center text-sm transition" title="الوضع الليلي">
+                <button onclick="toggleDarkMode()" id="btnDarkMode" class="app-subcard w-9 h-9 rounded-2xl bg-slate-100 dark:bg-slate-700 hover:opacity-90 border border-slate-200/60 dark:border-slate-600 flex items-center justify-center text-sm transition" title="الوضع الليلي">
                     🌙
                 </button>
-                <button onclick="toggleLanguage()" id="btnLang" class="px-2.5 h-8 rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-sm text-xs font-bold transition">
+                <button onclick="toggleLanguage()" id="btnLang" class="app-subcard px-3 h-9 rounded-2xl bg-slate-100 dark:bg-slate-700 hover:opacity-90 border border-slate-200/60 dark:border-slate-600 text-xs font-black transition">
                     EN
                 </button>
             </div>
@@ -106,254 +160,320 @@
             <div class="flex justify-between items-center">
                 <div>
                     <h1 class="text-2xl font-bold" id="printTitle">تقرير الحضور والرواتب - وقتي</h1>
-                    <p class="text-sm text-gray-600" id="printSubTitle"></p>
+                    <p class="text-sm text-slate-600" id="printSubTitle"></p>
                 </div>
-                <div class="text-xs text-gray-500" id="printDate"></div>
+                <div class="text-xs text-slate-500 num-en" id="printDate"></div>
             </div>
         </div>
 
-        <!-- ==================== MOBILE SWIPE CONTROLS ==================== -->
-        <div class="md:hidden flex items-center justify-between gap-2 mb-3 no-print">
-            <button onclick="stepDashCard(-1)" class="w-8 h-8 rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 flex items-center justify-center font-bold shadow-sm active:scale-95">
+        <!-- ==================== MOBILE INFINITE SWIPE NAV ==================== -->
+        <div class="lg:hidden flex items-center justify-between gap-2 mb-3 no-print">
+            <button onclick="stepDashCard(-1)" class="app-card w-9 h-9 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center font-black shadow-xs active:scale-95">
                 ‹
             </button>
-            <div class="flex-1 flex items-center justify-center gap-1 bg-white dark:bg-gray-800 p-1 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
-                <button onclick="goToDashCard(0)" id="navTab0" class="flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition">البصمة</button>
-                <button onclick="goToDashCard(1)" id="navTab1" class="flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition">الإعدادات</button>
-                <button onclick="goToDashCard(2)" id="navTab2" class="flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition">الراتب</button>
+            <div class="app-card flex-1 flex items-center justify-center gap-1 bg-white dark:bg-slate-800 p-1 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs">
+                <button onclick="goToDashCard(0)" id="navTab0" class="flex-1 py-1.5 px-2 rounded-xl text-xs font-extrabold transition">البصمة</button>
+                <button onclick="goToDashCard(1)" id="navTab1" class="flex-1 py-1.5 px-2 rounded-xl text-xs font-extrabold transition">الإعدادات</button>
+                <button onclick="goToDashCard(2)" id="navTab2" class="flex-1 py-1.5 px-2 rounded-xl text-xs font-extrabold transition">الراتب</button>
             </div>
-            <button onclick="stepDashCard(1)" class="w-8 h-8 rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 flex items-center justify-center font-bold shadow-sm active:scale-95">
+            <button onclick="stepDashCard(1)" class="app-card w-9 h-9 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center font-black shadow-xs active:scale-95">
                 ›
             </button>
         </div>
 
-        <!-- ==================== TOP 3 CARDS ==================== -->
-        <section id="dashCarousel" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-            <!-- CARD 0: PUNCH IN/OUT -->
-            <div id="dashCard0" class="dash-card bg-white dark:bg-gray-800 rounded-2xl p-5 shadow border border-gray-200/80 dark:border-gray-700 flex flex-col justify-between no-print">
-                <!-- Prominent User Banner -->
-                <button onclick="openSwitchUserModal()" class="w-full mb-3 p-3 rounded-xl theme-soft-bg border theme-border flex items-center justify-between hover:opacity-95 transition">
-                    <div class="flex items-center gap-3">
-                        <span id="punchUserIcon" class="text-3xl leading-none">👑</span>
-                        <div class="text-start">
-                            <div class="text-[11px] font-semibold text-gray-500 dark:text-gray-400" id="ui-active-account">الحساب النشط</div>
-                            <div id="punchUserName" class="text-xl font-extrabold text-gray-900 dark:text-white leading-tight">المدير</div>
+        <!-- ==================== MAIN WORKSPACE WRAPPER ==================== -->
+        <div id="workspaceGrid" class="space-y-4">
+            <!-- TOP 3 DASHBOARD CARDS (Adapts dynamically to Bento / Fintech / HR Pro) -->
+            <section id="dashCarousel" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+                <!-- CARD 0: PUNCH IN / OUT (BIG CENTERED USER + GAUGE + PERMISSIONS) -->
+                <div id="dashCard0" class="dash-card app-card lg:col-span-5 bg-white dark:bg-slate-800 rounded-[28px] p-5 shadow-sm border border-slate-200/75 dark:border-slate-700/75 flex flex-col justify-between no-print">
+                    <!-- BIG CENTERED USER SWITCHER ABOVE PUNCH -->
+                    <div class="flex justify-center mb-3">
+                        <button onclick="openSwitchUserModal()" class="w-full py-3 px-4 rounded-2xl theme-soft-bg border theme-border flex items-center justify-center gap-3 hover:opacity-95 active:scale-[0.99] transition shadow-xs">
+                            <span id="punchUserIcon" class="text-3xl leading-none">👑</span>
+                            <span id="punchUserName" class="text-2xl font-black tracking-wide truncate max-w-[180px]">zoz</span>
+                            <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-white/90 dark:bg-slate-900/70 theme-text shadow-xs" id="ui-switch-badge">تبديل ▾</span>
+                        </button>
+                    </div>
+
+                    <!-- TIMER AREA: RING GAUGE (Bento) / LINEAR BAR (Fintech & HR Pro) -->
+                    <div class="flex flex-col items-center my-2">
+                        <!-- Bento Ring -->
+                        <div id="bentoRingBox" class="w-40 h-40 rounded-full ring-progress p-2.5 flex items-center justify-center shadow-inner mb-2">
+                            <div class="app-card w-full h-full rounded-full bg-white dark:bg-slate-800 flex flex-col items-center justify-center text-center shadow-xs px-2">
+                                <span id="statusBadgeRing" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 mb-1">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                                    <span id="statusTextRing">في الخارج</span>
+                                </span>
+                                <div id="liveTimerRing" class="text-2xl font-black font-mono num-en">00:00:00</div>
+                                <div id="ringSubText" class="text-[10px] font-bold app-muted text-slate-400 mt-0.5 num-en">0% of 9h</div>
+                            </div>
+                        </div>
+
+                        <!-- Classic/Fintech/HR Linear Timer Box -->
+                        <div id="linearTimerBox" class="hidden w-full app-subcard p-4 rounded-2xl bg-slate-50 dark:bg-slate-700/50 border border-slate-200/60 dark:border-slate-700 text-center mb-2">
+                            <span id="statusBadgeLin" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold bg-slate-200/70 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+                                <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+                                <span id="statusTextLin">في الخارج</span>
+                            </span>
+                            <div id="liveTimerLin" class="text-4xl font-black font-mono tracking-wider mt-2.5 num-en">00:00:00</div>
+                            <div class="w-full h-2 bg-slate-200 dark:bg-slate-600 rounded-full overflow-hidden mt-3">
+                                <div id="linearProgressBar" class="h-full theme-bg rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <div id="punchHint" class="text-xs font-bold app-muted text-slate-500 dark:text-slate-400 text-center min-h-[18px]"></div>
+                    </div>
+
+                    <!-- QUICK PERMISSION SELECTOR (AM 2h / PM 2h) + PUNCH BUTTON (NO MANUAL BUTTON HERE) -->
+                    <div class="mt-3 space-y-2.5">
+                        <div class="grid grid-cols-3 gap-1.5 text-[11px] font-extrabold">
+                            <button type="button" onclick="setQuickPermission('none')" id="permBtn_none" class="py-2 rounded-xl transition">بدون إذن</button>
+                            <button type="button" onclick="setQuickPermission('am2')" id="permBtn_am2" class="py-2 rounded-xl transition">🌅 إذن 2س AM</button>
+                            <button type="button" onclick="setQuickPermission('pm2')" id="permBtn_pm2" class="py-2 rounded-xl transition">🌇 إذن 2س PM</button>
+                        </div>
+                        <button id="btnPunch" onclick="handlePunch()" class="w-full py-3.5 rounded-2xl text-white font-black text-base shadow-md active:scale-[0.98] transition bg-emerald-600 hover:bg-emerald-700">
+                            🟢 تسجيل دخول
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CARD 1: ACCOUNT SETTINGS -->
+                <div id="dashCard1" class="dash-card app-card lg:col-span-4 bg-white dark:bg-slate-800 rounded-[28px] p-5 shadow-sm border border-slate-200/75 dark:border-slate-700/75 flex flex-col justify-between no-print">
+                    <div>
+                        <div class="flex items-center justify-between mb-3 pb-2 border-b app-divider border-slate-100 dark:border-slate-700">
+                            <h2 class="font-extrabold text-sm flex items-center gap-1.5">
+                                <span>🛠️</span>
+                                <span id="ui-set-title">إعدادات الحساب</span>
+                            </h2>
+                            <span id="settingsOwnerTag" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full theme-soft-bg theme-text">zoz</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <label class="block">
+                                <span class="app-muted text-slate-500 dark:text-slate-400 font-bold block mb-1" id="ui-set-req">ساعات العمل:</span>
+                                <input type="number" step="0.5" min="1" max="24" id="setReqHours" onchange="saveActiveUserSettings()" class="app-input w-full px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 font-extrabold text-center num-en theme-ring">
+                            </label>
+                            <label class="block">
+                                <span class="app-muted text-slate-500 dark:text-slate-400 font-bold block mb-1" id="ui-set-start">موعد الحضور:</span>
+                                <input type="time" id="setShiftStart" onchange="saveActiveUserSettings()" class="app-input w-full px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 font-extrabold text-center num-en theme-ring">
+                            </label>
+                            <label class="block">
+                                <span class="app-muted text-slate-500 dark:text-slate-400 font-bold block mb-1" id="ui-set-grace">سماح (دقيقة):</span>
+                                <input type="number" min="0" max="60" id="setGraceMins" onchange="saveActiveUserSettings()" class="app-input w-full px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 font-extrabold text-center num-en theme-ring">
+                            </label>
+                            <label class="block">
+                                <span class="app-muted text-slate-500 dark:text-slate-400 font-bold block mb-1" id="ui-set-flex">مرونة (دقيقة):</span>
+                                <input type="number" min="0" max="180" id="setFlexMins" onchange="saveActiveUserSettings()" class="app-input w-full px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 font-extrabold text-center num-en theme-ring">
+                            </label>
+                            <label class="block">
+                                <span class="app-muted text-slate-500 dark:text-slate-400 font-bold block mb-1" id="ui-set-ot">معدل الإضافي:</span>
+                                <input type="number" step="0.25" min="0" max="5" id="setOtRate" onchange="saveActiveUserSettings()" class="app-input w-full px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 font-extrabold text-center num-en theme-ring">
+                            </label>
+                            <label class="block">
+                                <span class="app-muted text-slate-500 dark:text-slate-400 font-bold block mb-1" id="ui-set-rate">أجر الساعة:</span>
+                                <input type="number" step="0.5" min="0" id="setHourlyRate" onchange="saveActiveUserSettings()" class="app-input w-full px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 font-extrabold text-center num-en theme-ring">
+                            </label>
+                            <label class="block col-span-2">
+                                <span class="app-muted text-slate-500 dark:text-slate-400 font-bold block mb-1" id="ui-set-cutoff">يوم التقفيلة (0 = آخر الشهر):</span>
+                                <input type="number" min="0" max="31" id="setCutoffDay" onchange="saveActiveUserSettings()" class="app-input w-full px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 font-extrabold text-center num-en theme-ring">
+                            </label>
                         </div>
                     </div>
-                    <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white dark:bg-gray-800 theme-text shadow-sm" id="ui-switch-badge">تبديل</span>
-                </button>
 
-                <!-- Status & Live Timer -->
-                <div class="text-center my-2">
-                    <span id="statusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300">
-                        <span class="w-2 h-2 rounded-full bg-gray-400"></span>
-                        <span id="statusText">في الخارج</span>
-                    </span>
-                    <div id="liveTimer" dir="ltr" class="text-4xl font-black tracking-wider mt-3 mb-1 font-mono text-gray-800 dark:text-white">
-                        00:00:00
+                    <div class="grid grid-cols-2 gap-2 mt-3 pt-3 border-t app-divider border-slate-100 dark:border-slate-700">
+                        <button onclick="backupData()" class="app-subcard py-2 rounded-xl bg-slate-100 dark:bg-slate-700 hover:opacity-90 text-xs font-extrabold transition">
+                            💾 <span id="ui-txt-backup">نسخ احتياطي</span>
+                        </button>
+                        <label class="app-subcard py-2 rounded-xl bg-slate-100 dark:bg-slate-700 hover:opacity-90 text-xs font-extrabold text-center cursor-pointer transition">
+                            📂 <span id="ui-txt-restore">استرجاع</span>
+                            <input type="file" accept=".json" onchange="restoreData(event)" class="hidden">
+                        </label>
                     </div>
-                    <div id="punchHint" class="text-xs text-gray-500 dark:text-gray-400 min-h-[18px]"></div>
                 </div>
 
-                <!-- Action Buttons -->
-                <div class="mt-4 space-y-2">
-                    <button id="btnPunch" onclick="handlePunch()" class="w-full py-3.5 rounded-xl text-white font-extrabold text-base shadow-md active:scale-[0.98] transition bg-green-600 hover:bg-green-700">
-                        🟢 تسجيل دخول
-                    </button>
-                    <button onclick="openLogModal()" class="w-full py-2 rounded-xl bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-xs font-bold text-gray-700 dark:text-gray-200 transition">
-                        ➕ <span id="ui-btn-manual">إضافة سجل يدوي / إجازة</span>
-                    </button>
+                <!-- CARD 2: EXPECTED SALARY SUMMARY -->
+                <div id="dashCard2" class="dash-card app-card lg:col-span-3 bg-white dark:bg-slate-800 rounded-[28px] p-5 shadow-sm border border-slate-200/75 dark:border-slate-700/75 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3 pb-2 border-b app-divider border-slate-100 dark:border-slate-700">
+                            <h2 class="font-extrabold text-sm flex items-center gap-1.5">
+                                <span>💰</span>
+                                <span id="ui-sal-title">الراتب المتوقع</span>
+                            </h2>
+                            <span id="summaryDaysCount" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 num-en">0d</span>
+                        </div>
+
+                        <div class="p-4 rounded-2xl theme-bg text-white text-center mb-3 shadow-sm">
+                            <div class="text-[11px] opacity-90 font-bold" id="ui-sal-expected">صافي الراتب المستحق</div>
+                            <div id="sumSalary" class="text-3xl font-black mt-1 tracking-tight num-en">0.00</div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="app-subcard p-2.5 rounded-xl bg-slate-50 dark:bg-slate-700/60 border border-slate-100 dark:border-slate-700">
+                                <div class="app-muted text-slate-500 font-bold text-[10px]" id="ui-sal-hours">ساعات العمل</div>
+                                <div id="sumHours" class="font-black text-sm mt-0.5 num-en">0:00</div>
+                            </div>
+                            <div class="app-subcard p-2.5 rounded-xl bg-slate-50 dark:bg-slate-700/60 border border-slate-100 dark:border-slate-700">
+                                <div class="app-muted text-slate-500 font-bold text-[10px]" id="ui-sal-ot">صافي الإضافي</div>
+                                <div id="sumOt" class="font-black text-sm mt-0.5 text-emerald-600 dark:text-emerald-400 num-en">0:00</div>
+                            </div>
+                            <div class="app-subcard p-2.5 rounded-xl bg-slate-50 dark:bg-slate-700/60 border border-slate-100 dark:border-slate-700">
+                                <div class="app-muted text-slate-500 font-bold text-[10px]" id="ui-sal-penalty">خصم التأخير</div>
+                                <div id="sumPenalty" class="font-black text-sm mt-0.5 text-rose-600 dark:text-rose-400 num-en">0.00</div>
+                            </div>
+                            <div class="app-subcard p-2.5 rounded-xl bg-slate-50 dark:bg-slate-700/60 border border-slate-100 dark:border-slate-700">
+                                <div class="app-muted text-slate-500 font-bold text-[10px]" id="ui-sal-fin">مكافآت - خصم</div>
+                                <div id="sumFin" class="font-black text-sm mt-0.5 text-sky-600 dark:text-sky-400 num-en">0.00</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-3 pt-2 border-t app-divider border-slate-100 dark:border-slate-700 text-[10px] font-bold app-muted text-slate-500 text-center">
+                        <span id="ui-rule-note">سماح 15د • مرونة 60د • إضافي بعد 9س فعلية</span>
+                    </div>
                 </div>
+            </section>
+
+            <!-- Mobile Dots -->
+            <div class="lg:hidden flex justify-center gap-2 no-print">
+                <button onclick="goToDashCard(0)" id="dot0" class="w-2.5 h-2.5 rounded-full theme-bg transition"></button>
+                <button onclick="goToDashCard(1)" id="dot1" class="w-2.5 h-2.5 rounded-full bg-slate-300 dark:bg-slate-600 transition"></button>
+                <button onclick="goToDashCard(2)" id="dot2" class="w-2.5 h-2.5 rounded-full bg-slate-300 dark:bg-slate-600 transition"></button>
             </div>
 
-            <!-- CARD 1: ACCOUNT SETTINGS -->
-            <div id="dashCard1" class="dash-card bg-white dark:bg-gray-800 rounded-2xl p-5 shadow border border-gray-200/80 dark:border-gray-700 flex flex-col justify-between no-print">
-                <div>
-                    <div class="flex items-center justify-between mb-3 pb-2 border-b border-gray-100 dark:border-gray-700">
-                        <h2 class="font-bold text-sm flex items-center gap-1.5 text-gray-700 dark:text-gray-200">
-                            <span>🛠️</span>
-                            <span id="ui-set-title">إعدادات الحساب</span>
-                        </h2>
-                        <span id="settingsOwnerTag" class="text-[11px] font-bold px-2 py-0.5 rounded-md theme-soft-bg theme-text">المدير</span>
+            <!-- ==================== STATISTICS KPI STRIP (LIKE SCREENSHOT + PERMISSIONS) ==================== -->
+            <section id="statsSection" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
+                <div class="app-card bg-white dark:bg-slate-800 rounded-2xl p-3.5 shadow-xs border border-slate-200/75 dark:border-slate-700/75 text-center border-t-2 border-t-emerald-500">
+                    <div id="statWorkDays" class="text-2xl font-black text-emerald-600 dark:text-emerald-400 num-en">0</div>
+                    <div class="text-[11px] font-bold app-muted text-slate-500 mt-0.5" id="ui-st-work">يوم حضور</div>
+                </div>
+                <div class="app-card bg-white dark:bg-slate-800 rounded-2xl p-3.5 shadow-xs border border-slate-200/75 dark:border-slate-700/75 text-center border-t-2 border-t-amber-500">
+                    <div id="statLateDays" class="text-2xl font-black text-amber-500 num-en">0</div>
+                    <div class="text-[11px] font-bold app-muted text-slate-500 mt-0.5" id="ui-st-latedays">يوم بتأخير</div>
+                </div>
+                <div class="app-card bg-white dark:bg-slate-800 rounded-2xl p-3.5 shadow-xs border border-slate-200/75 dark:border-slate-700/75 text-center border-t-2 border-t-slate-500">
+                    <div id="statLateMins" class="text-2xl font-black num-en">0</div>
+                    <div class="text-[11px] font-bold app-muted text-slate-500 mt-0.5" id="ui-st-latemins">دقائق التأخير</div>
+                </div>
+                <div class="app-card bg-white dark:bg-slate-800 rounded-2xl p-3.5 shadow-xs border border-slate-200/75 dark:border-slate-700/75 text-center border-t-2 border-t-indigo-500">
+                    <div id="statPerms" class="text-2xl font-black text-indigo-600 dark:text-indigo-400 num-en">0</div>
+                    <div class="text-[11px] font-bold app-muted text-slate-500 mt-0.5" id="ui-st-perms">الأذونات</div>
+                    <div id="statPermsDetail" class="text-[10px] font-bold text-indigo-400 num-en">0 AM • 0 PM</div>
+                </div>
+                <div class="app-card bg-white dark:bg-slate-800 rounded-2xl p-3.5 shadow-xs border border-slate-200/75 dark:border-slate-700/75 text-center border-t-2 border-t-purple-500">
+                    <div id="statLeaveDays" class="text-2xl font-black text-purple-600 dark:text-purple-400 num-en">0</div>
+                    <div class="text-[11px] font-bold app-muted text-slate-500 mt-0.5" id="ui-st-leaves">يوم إجازة</div>
+                </div>
+                <div class="app-card bg-white dark:bg-slate-800 rounded-2xl p-3.5 shadow-xs border border-slate-200/75 dark:border-slate-700/75 text-center border-t-2 border-t-teal-500">
+                    <div id="statNetOt" class="text-2xl font-black text-emerald-600 dark:text-emerald-400 num-en">0:00</div>
+                    <div class="text-[11px] font-bold app-muted text-slate-500 mt-0.5" id="ui-st-ot">صافي الإضافي</div>
+                </div>
+                <div class="app-card bg-white dark:bg-slate-800 rounded-2xl p-3.5 shadow-xs border border-slate-200/75 dark:border-slate-700/75 text-center border-t-2 border-t-blue-500 col-span-2 sm:col-span-2 lg:col-span-1">
+                    <div id="statTotalHrs" class="text-2xl font-black text-blue-600 dark:text-blue-400 num-en">0:00</div>
+                    <div class="text-[11px] font-bold app-muted text-slate-500 mt-0.5" id="ui-st-hours">ساعات العمل</div>
+                </div>
+            </section>
+
+            <!-- ==================== FILTERS, MANUAL ADD & EXCEL (.xlsx) TOOLBAR ==================== -->
+            <section class="app-card bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-sm border border-slate-200/75 dark:border-slate-700/75 no-print">
+                <div class="flex flex-wrap items-center justify-between gap-2.5">
+                    <!-- Left: Manual Add + User View + Filters -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="openLogModal()" class="px-3.5 py-2 rounded-xl theme-bg text-white text-xs font-extrabold shadow-xs active:scale-95 transition">
+                            ➕ <span id="ui-btn-manual">إضافة سجل يدوي</span>
+                        </button>
+
+                        <div class="app-subcard flex items-center gap-1.5 bg-slate-100 dark:bg-slate-700 px-2.5 py-1.5 rounded-xl text-xs">
+                            <span class="app-muted font-bold text-slate-500" id="ui-view-user">عرض:</span>
+                            <select id="viewUserSelect" onchange="changeViewedUser()" class="bg-transparent font-extrabold focus:outline-none"></select>
+                        </div>
+
+                        <select id="filterType" onchange="toggleFilterInput()" class="app-input px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-extrabold focus:outline-none">
+                            <option value="month" id="opt-month">شهر محدد</option>
+                            <option value="day" id="opt-day">يوم محدد</option>
+                            <option value="all" id="opt-all">الكل</option>
+                        </select>
+
+                        <input type="month" id="filterMonth" onchange="renderTable()" class="app-input px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-extrabold num-en focus:outline-none">
+                        <input type="date" id="filterDate" onchange="renderTable()" class="hidden app-input px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-extrabold num-en focus:outline-none">
+
+                        <select id="monthMode" onchange="renderTable()" class="px-2.5 py-1.5 rounded-xl theme-soft-bg theme-text text-xs font-extrabold focus:outline-none">
+                            <option value="payroll" id="opt-payroll">شهر الرواتب (التقفيلة)</option>
+                            <option value="calendar" id="opt-calendar">الشهر العادي (1 - 30)</option>
+                        </select>
                     </div>
 
-                    <div class="space-y-2 text-xs">
-                        <div class="flex justify-between items-center">
-                            <span class="text-gray-600 dark:text-gray-300 font-semibold" id="ui-set-req">ساعات العمل:</span>
-                            <input type="number" step="0.5" min="1" max="24" id="setReqHours" onchange="saveActiveUserSettings()" class="w-24 px-2 py-1 rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 font-bold text-center theme-ring">
-                        </div>
-                        <div class="flex justify-between items-center">
-                            <span class="text-gray-600 dark:text-gray-300 font-semibold" id="ui-set-start">موعد الحضور:</span>
-                            <input type="time" id="setShiftStart" onchange="saveActiveUserSettings()" class="w-24 px-2 py-1 rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 font-bold text-center theme-ring">
-                        </div>
-                        <div class="flex justify-between items-center">
-                            <span class="text-gray-600 dark:text-gray-300 font-semibold" id="ui-set-grace">سماح (دقيقة):</span>
-                            <input type="number" min="0" max="60" id="setGraceMins" onchange="saveActiveUserSettings()" class="w-24 px-2 py-1 rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 font-bold text-center theme-ring">
-                        </div>
-                        <div class="flex justify-between items-center">
-                            <span class="text-gray-600 dark:text-gray-300 font-semibold" id="ui-set-flex">مرونة (دقيقة):</span>
-                            <input type="number" min="0" max="180" id="setFlexMins" onchange="saveActiveUserSettings()" class="w-24 px-2 py-1 rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 font-bold text-center theme-ring">
-                        </div>
-                        <div class="flex justify-between items-center">
-                            <span class="text-gray-600 dark:text-gray-300 font-semibold" id="ui-set-ot">معدل الإضافي:</span>
-                            <input type="number" step="0.25" min="0" max="5" id="setOtRate" onchange="saveActiveUserSettings()" class="w-24 px-2 py-1 rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 font-bold text-center theme-ring">
-                        </div>
-                        <div class="flex justify-between items-center">
-                            <span class="text-gray-600 dark:text-gray-300 font-semibold" id="ui-set-rate">أجر الساعة:</span>
-                            <input type="number" step="0.5" min="0" id="setHourlyRate" onchange="saveActiveUserSettings()" class="w-24 px-2 py-1 rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 font-bold text-center theme-ring">
-                        </div>
-                        <div class="flex justify-between items-center">
-                            <span class="text-gray-600 dark:text-gray-300 font-semibold" id="ui-set-cutoff">يوم التقفيلة:</span>
-                            <input type="number" min="0" max="31" id="setCutoffDay" onchange="saveActiveUserSettings()" class="w-24 px-2 py-1 rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 font-bold text-center theme-ring" title="0 = آخر الشهر العادي">
-                        </div>
+                    <!-- Right: View Toggle (Cards/Table) + Excel (.xlsx) + PDF -->
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button onclick="toggleListMode()" id="btnListMode" class="app-subcard px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-extrabold transition" title="تبديل العرض">
+                            🗂️ بطاقات
+                        </button>
+                        <button onclick="downloadExcelTemplate()" class="px-2.5 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 text-xs font-extrabold hover:opacity-90 transition">
+                            📝 <span id="ui-btn-template">نموذج .xlsx</span>
+                        </button>
+                        <label class="px-2.5 py-1.5 rounded-xl bg-sky-50 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300 text-xs font-extrabold cursor-pointer hover:opacity-90 transition">
+                            📤 <span id="ui-btn-import">رفع .xlsx</span>
+                            <input type="file" accept=".xlsx,.xls,.csv,.txt" onchange="handleExcelImportFile(event)" class="hidden">
+                        </label>
+                        <button onclick="exportExcelXLSX()" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold hover:opacity-90 transition">
+                            📊 <span id="ui-btn-export">تصدير .xlsx</span>
+                        </button>
+                        <button onclick="printReport()" class="px-2.5 py-1.5 rounded-xl bg-slate-900 dark:bg-slate-600 text-white text-xs font-extrabold hover:opacity-90 transition">
+                            🖨️ <span id="ui-btn-print">PDF</span>
+                        </button>
                     </div>
                 </div>
 
-                <!-- Backup & Restore -->
-                <div class="grid grid-cols-2 gap-2 mt-3 pt-3 border-t border-gray-100 dark:border-gray-700">
-                    <button onclick="backupData()" class="py-1.5 rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-xs font-bold transition">
-                        💾 <span id="ui-txt-backup">نسخ احتياطي</span>
-                    </button>
-                    <label class="py-1.5 rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-xs font-bold text-center cursor-pointer transition">
-                        📂 <span id="ui-txt-restore">استرجاع</span>
-                        <input type="file" accept=".json" onchange="restoreData(event)" class="hidden">
-                    </label>
+                <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                    <div id="periodRangeBadge" class="font-extrabold theme-text theme-soft-bg px-3 py-1 rounded-xl num-en"></div>
+                    <div id="readonlyNotice" class="hidden font-extrabold text-amber-600 dark:text-amber-400">👁️ وضع العرض فقط (سجل موظف آخر)</div>
                 </div>
-            </div>
+            </section>
 
-            <!-- CARD 2: EXPECTED SALARY SUMMARY -->
-            <div id="dashCard2" class="dash-card bg-white dark:bg-gray-800 rounded-2xl p-5 shadow border border-gray-200/80 dark:border-gray-700 flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center justify-between mb-3 pb-2 border-b border-gray-100 dark:border-gray-700">
-                        <h2 class="font-bold text-sm flex items-center gap-1.5 text-gray-700 dark:text-gray-200">
-                            <span>💰</span>
-                            <span id="ui-sal-title">ملخص الراتب المتوقع</span>
-                        </h2>
-                        <span id="summaryDaysCount" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300">0 يوم</span>
-                    </div>
-
-                    <div class="p-4 rounded-xl theme-bg text-white text-center mb-3 shadow-sm">
-                        <div class="text-xs opacity-90 font-semibold" id="ui-sal-expected">صافي الراتب المستحق</div>
-                        <div id="sumSalary" dir="ltr" class="text-3xl font-black mt-1">0.00</div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-2 text-xs">
-                        <div class="p-2.5 rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800/40">
-                            <div class="text-blue-600 dark:text-blue-300 font-semibold" id="ui-sal-hours">إجمالي الساعات</div>
-                            <div id="sumHours" dir="ltr" class="font-extrabold text-sm mt-0.5 text-gray-800 dark:text-white">0:00</div>
-                        </div>
-                        <div class="p-2.5 rounded-xl bg-green-50 dark:bg-green-900/20 border border-green-100 dark:border-green-800/40">
-                            <div class="text-green-600 dark:text-green-300 font-semibold" id="ui-sal-ot">صافي الإضافي</div>
-                            <div id="sumOt" dir="ltr" class="font-extrabold text-sm mt-0.5 text-green-700 dark:text-green-400">0:00</div>
-                        </div>
-                        <div class="p-2.5 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-800/40">
-                            <div class="text-red-600 dark:text-red-300 font-semibold" id="ui-sal-penalty">خصم التأخير</div>
-                            <div id="sumPenalty" dir="ltr" class="font-extrabold text-sm mt-0.5 text-red-600 dark:text-red-400">0.00</div>
-                        </div>
-                        <div class="p-2.5 rounded-xl bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800/40">
-                            <div class="text-purple-600 dark:text-purple-300 font-semibold" id="ui-sal-fin">مكافآت - خصومات</div>
-                            <div id="sumFin" dir="ltr" class="font-extrabold text-sm mt-0.5 text-purple-700 dark:text-purple-300">0.00</div>
-                        </div>
-                    </div>
+            <!-- ==================== LOGS TABLE VIEW ==================== -->
+            <section id="logsTableWrapper" class="app-card bg-white dark:bg-slate-800 rounded-3xl shadow-sm border border-slate-200/75 dark:border-slate-700/75 overflow-hidden">
+                <div class="table-wrapper overflow-x-auto">
+                    <table class="w-full text-xs text-center">
+                        <thead class="app-table-head bg-slate-50 dark:bg-slate-700/80 text-slate-600 dark:text-slate-200 font-extrabold border-b border-slate-200 dark:border-slate-700">
+                            <tr>
+                                <th class="py-3.5 px-2.5 whitespace-nowrap" id="th-day">اليوم</th>
+                                <th class="py-3.5 px-2.5 whitespace-nowrap" id="th-date">التاريخ</th>
+                                <th class="py-3.5 px-2.5 whitespace-nowrap" id="th-in">دخول</th>
+                                <th class="py-3.5 px-2.5 whitespace-nowrap" id="th-out">خروج</th>
+                                <th class="py-3.5 px-2.5 whitespace-nowrap" id="th-type">النوع / الإذن</th>
+                                <th class="py-3.5 px-2.5 whitespace-nowrap" id="th-worked">ساعات</th>
+                                <th class="py-3.5 px-2.5 whitespace-nowrap" id="th-ot">إضافي</th>
+                                <th class="py-3.5 px-2.5 whitespace-nowrap" id="th-penalty">تأخير</th>
+                                <th class="py-3.5 px-2.5 whitespace-nowrap" id="th-fin">ماليات</th>
+                                <th class="py-3.5 px-2.5" id="th-notes">ملاحظات</th>
+                                <th class="py-3.5 px-2.5 no-print" id="th-actions">إجراء</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logsTableBody" class="divide-y app-divider divide-slate-100 dark:divide-slate-700/60"></tbody>
+                    </table>
                 </div>
-                <div class="mt-3 pt-2 border-t border-gray-100 dark:border-gray-700 text-[11px] text-gray-500 dark:text-gray-400 text-center">
-                    <span id="ui-rule-note">سماح 15د • مرونة 60د • تأخير 1.5x / 2x</span>
-                </div>
-            </div>
-        </section>
+            </section>
 
-        <!-- Mobile Indicator Dots -->
-        <div class="md:hidden flex justify-center gap-2 mb-4 no-print">
-            <button onclick="goToDashCard(0)" id="dot0" class="w-2.5 h-2.5 rounded-full theme-bg transition"></button>
-            <button onclick="goToDashCard(1)" id="dot1" class="w-2.5 h-2.5 rounded-full bg-gray-300 dark:bg-gray-600 transition"></button>
-            <button onclick="goToDashCard(2)" id="dot2" class="w-2.5 h-2.5 rounded-full bg-gray-300 dark:bg-gray-600 transition"></button>
-        </div>
+            <!-- ==================== LOGS CARDS VIEW (BENTO STYLE) ==================== -->
+            <section id="logsCardsWrapper" class="hidden space-y-2.5 no-print"></section>
 
-        <!-- ==================== FILTERS & EXPORT BAR ==================== -->
-        <section class="bg-white dark:bg-gray-800 rounded-2xl p-3.5 shadow border border-gray-200/80 dark:border-gray-700 mb-4 no-print">
-            <div class="flex flex-wrap items-center justify-between gap-2.5">
-                <div class="flex flex-wrap items-center gap-2">
-                    <div class="flex items-center gap-1.5 bg-gray-100 dark:bg-gray-700 px-2.5 py-1.5 rounded-lg text-xs">
-                        <span class="font-bold text-gray-500 dark:text-gray-300" id="ui-view-user">عرض سجل:</span>
-                        <select id="viewUserSelect" onchange="changeViewedUser()" class="bg-transparent font-extrabold text-gray-800 dark:text-white focus:outline-none"></select>
-                    </div>
-
-                    <select id="filterType" onchange="toggleFilterInput()" class="px-2.5 py-1.5 rounded-lg bg-gray-100 dark:bg-gray-700 text-xs font-bold focus:outline-none">
-                        <option value="month" id="opt-month">شهر محدد</option>
-                        <option value="day" id="opt-day">يوم محدد</option>
-                        <option value="all" id="opt-all">الكل</option>
-                    </select>
-
-                    <input type="month" id="filterMonth" onchange="renderTable()" class="px-2.5 py-1.5 rounded-lg bg-gray-100 dark:bg-gray-700 text-xs font-bold focus:outline-none">
-                    <input type="date" id="filterDate" onchange="renderTable()" class="hidden px-2.5 py-1.5 rounded-lg bg-gray-100 dark:bg-gray-700 text-xs font-bold focus:outline-none">
-
-                    <select id="monthMode" onchange="renderTable()" class="px-2.5 py-1.5 rounded-lg theme-soft-bg theme-text text-xs font-bold focus:outline-none">
-                        <option value="payroll" id="opt-payroll">شهر الرواتب (التقفيلة)</option>
-                        <option value="calendar" id="opt-calendar">الشهر العادي (1 - 30)</option>
-                    </select>
-                </div>
-
-                <div class="flex flex-wrap items-center gap-1.5">
-                    <button onclick="downloadExcelTemplate()" class="px-2.5 py-1.5 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 hover:opacity-90 text-xs font-bold transition">
-                        📝 <span id="ui-btn-template">نموذج Excel</span>
-                    </button>
-                    <label class="px-2.5 py-1.5 rounded-lg bg-blue-100 dark:bg-blue-900/40 text-blue-800 dark:text-blue-200 hover:opacity-90 text-xs font-bold cursor-pointer transition">
-                        📤 <span id="ui-btn-import">رفع Excel</span>
-                        <input type="file" accept=".csv,.txt" onchange="importExcelCSV(event)" class="hidden">
-                    </label>
-                    <button onclick="exportExcelCSV()" class="px-2.5 py-1.5 rounded-lg bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-200 hover:opacity-90 text-xs font-bold transition">
-                        📊 <span id="ui-btn-export">تصدير Excel</span>
-                    </button>
-                    <button onclick="printReport()" class="px-2.5 py-1.5 rounded-lg bg-gray-800 dark:bg-gray-600 text-white hover:opacity-90 text-xs font-bold transition">
-                        🖨️ <span id="ui-btn-print">PDF</span>
-                    </button>
-                </div>
-            </div>
-
-            <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                <div id="periodRangeBadge" class="font-bold theme-text theme-soft-bg px-2.5 py-1 rounded-md"></div>
-                <div id="readonlyNotice" class="hidden font-bold text-amber-600 dark:text-amber-400">👁️ وضع العرض فقط (سجل موظف آخر)</div>
-            </div>
-        </section>
-
-        <!-- ==================== LOGS TABLE ==================== -->
-        <section class="bg-white dark:bg-gray-800 rounded-2xl shadow border border-gray-200/80 dark:border-gray-700 overflow-hidden">
-            <div class="table-wrapper overflow-x-auto">
-                <table class="w-full text-xs text-center">
-                    <thead class="bg-gray-50 dark:bg-gray-700 text-gray-600 dark:text-gray-200 font-bold border-b border-gray-200 dark:border-gray-600">
-                        <tr>
-                            <th class="py-3 px-2" id="th-day">اليوم</th>
-                            <th class="py-3 px-2" id="th-date">التاريخ</th>
-                            <th class="py-3 px-2" id="th-in">دخول</th>
-                            <th class="py-3 px-2" id="th-out">خروج</th>
-                            <th class="py-3 px-2" id="th-type">النوع</th>
-                            <th class="py-3 px-2" id="th-worked">ساعات</th>
-                            <th class="py-3 px-2" id="th-ot">إضافي</th>
-                            <th class="py-3 px-2" id="th-penalty">خصم تأخير</th>
-                            <th class="py-3 px-2" id="th-fin">ماليات</th>
-                            <th class="py-3 px-2" id="th-notes">ملاحظات</th>
-                            <th class="py-3 px-2 no-print" id="th-actions">إجراء</th>
-                        </tr>
-                    </thead>
-                    <tbody id="logsTableBody" class="divide-y divide-gray-100 dark:divide-gray-700"></tbody>
-                </table>
-            </div>
-            <div id="emptyState" class="hidden py-10 text-center text-gray-400">
+            <!-- EMPTY STATE -->
+            <div id="emptyState" class="hidden app-card bg-white dark:bg-slate-800 rounded-3xl py-12 text-center app-muted text-slate-400 border border-slate-200/75 dark:border-slate-700/75">
                 <div class="text-4xl mb-2">📭</div>
-                <div class="font-bold text-sm" id="ui-empty-msg">لا توجد سجلات في هذه الفترة</div>
+                <div class="font-extrabold text-sm" id="ui-empty-msg">لا توجد سجلات في هذه الفترة</div>
             </div>
-        </section>
+        </div>
     </div>
 
     <!-- ==================== MODAL: RECORD DETAIL CARD ==================== -->
-    <div id="detailModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 no-print" onclick="if(event.target===this) closeModal('detailModal')">
-        <div class="bg-white dark:bg-gray-800 rounded-2xl max-w-md w-full p-5 shadow-2xl border border-gray-200 dark:border-gray-700">
+    <div id="detailModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 no-print" onclick="if(event.target===this) closeModal('detailModal')">
+        <div class="app-card bg-white dark:bg-slate-800 rounded-3xl max-w-md w-full p-5 shadow-2xl border border-slate-200 dark:border-slate-700">
             <div class="flex items-center justify-between mb-4">
                 <div>
-                    <div id="detDayName" class="text-xs font-bold theme-text"></div>
-                    <h3 id="detDateStr" class="text-xl font-black text-gray-800 dark:text-white"></h3>
+                    <div id="detDayName" class="text-xs font-extrabold theme-text"></div>
+                    <h3 id="detDateStr" class="text-xl font-black num-en"></h3>
                 </div>
-                <button onclick="closeModal('detailModal')" class="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center font-bold">✕</button>
+                <button onclick="closeModal('detailModal')" class="app-subcard w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center font-bold">✕</button>
             </div>
             <div id="detBody" class="space-y-2.5 text-xs"></div>
             <div id="detActions" class="grid grid-cols-2 gap-2 mt-5"></div>
@@ -361,129 +481,163 @@
     </div>
 
     <!-- ==================== MODAL: ADD / EDIT LOG ==================== -->
-    <div id="logModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 no-print" onclick="if(event.target===this) closeModal('logModal')">
-        <div class="bg-white dark:bg-gray-800 rounded-2xl max-w-md w-full p-5 shadow-2xl border border-gray-200 dark:border-gray-700 max-h-[90vh] overflow-y-auto">
+    <div id="logModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 no-print" onclick="if(event.target===this) closeModal('logModal')">
+        <div class="app-card bg-white dark:bg-slate-800 rounded-3xl max-w-md w-full p-5 shadow-2xl border border-slate-200 dark:border-slate-700 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-4">
                 <h3 id="logModalTitle" class="text-lg font-extrabold">إضافة / تعديل سجل</h3>
-                <button onclick="closeModal('logModal')" class="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center font-bold">✕</button>
+                <button onclick="closeModal('logModal')" class="app-subcard w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center font-bold">✕</button>
             </div>
             <input type="hidden" id="editLogId">
             <div class="space-y-3 text-xs">
                 <div class="grid grid-cols-2 gap-2.5">
                     <label class="block">
-                        <span class="font-bold text-gray-500 block mb-1" id="lbl-date">التاريخ:</span>
-                        <input type="date" id="mDate" class="w-full px-3 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 font-bold">
+                        <span class="font-bold app-muted text-slate-500 block mb-1">التاريخ:</span>
+                        <input type="date" id="mDate" class="app-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 font-bold num-en">
                     </label>
                     <label class="block">
-                        <span class="font-bold text-gray-500 block mb-1" id="lbl-type">نوع اليوم:</span>
-                        <select id="mLeaveType" onchange="toggleModalTimeInputs()" class="w-full px-3 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 font-bold">
-                            <option value="work" id="opt-work">يوم عمل عادي</option>
-                            <option value="paid" id="opt-paid">إجازة مدفوعة</option>
-                            <option value="unpaid" id="opt-unpaid">إجازة غير مدفوعة</option>
+                        <span class="font-bold app-muted text-slate-500 block mb-1">نوع اليوم:</span>
+                        <select id="mLeaveType" onchange="toggleModalTimeInputs()" class="app-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 font-bold">
+                            <option value="work">يوم عمل عادي</option>
+                            <option value="paid">إجازة مدفوعة</option>
+                            <option value="unpaid">إجازة غير مدفوعة</option>
                         </select>
                     </label>
                 </div>
 
+                <label class="block" id="mPermGroup">
+                    <span class="font-bold text-indigo-600 dark:text-indigo-400 block mb-1">الإذن (ساعتان):</span>
+                    <select id="mPermission" class="app-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 font-extrabold">
+                        <option value="none">بدون إذن</option>
+                        <option value="am2">🌅 إذن ساعتان صباحي (AM)</option>
+                        <option value="pm2">🌇 إذن ساعتان مسائي (PM)</option>
+                    </select>
+                </label>
+
                 <div class="grid grid-cols-2 gap-2.5" id="mTimeGroup">
                     <label class="block">
-                        <span class="font-bold text-gray-500 block mb-1" id="lbl-in">وقت الدخول:</span>
-                        <input type="time" id="mInTime" class="w-full px-3 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 font-bold">
+                        <span class="font-bold app-muted text-slate-500 block mb-1">وقت الدخول:</span>
+                        <input type="time" id="mInTime" class="app-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 font-bold num-en">
                     </label>
                     <label class="block">
-                        <span class="font-bold text-gray-500 block mb-1" id="lbl-out">وقت الخروج:</span>
-                        <input type="time" id="mOutTime" class="w-full px-3 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 font-bold">
+                        <span class="font-bold app-muted text-slate-500 block mb-1">وقت الخروج:</span>
+                        <input type="time" id="mOutTime" class="app-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 font-bold num-en">
                     </label>
                 </div>
 
                 <div class="grid grid-cols-3 gap-2">
                     <label class="block">
-                        <span class="font-bold text-gray-500 block mb-1" id="lbl-req">المطلوب (س):</span>
-                        <input type="number" step="0.5" id="mReqHours" class="w-full px-2 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 font-bold text-center">
+                        <span class="font-bold app-muted text-slate-500 block mb-1">المطلوب (س):</span>
+                        <input type="number" step="0.5" id="mReqHours" class="app-input w-full px-2 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 font-bold text-center num-en">
                     </label>
                     <label class="block">
-                        <span class="font-bold text-gray-500 block mb-1" id="lbl-shift">موعد الحضور:</span>
-                        <input type="time" id="mShiftStart" class="w-full px-2 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 font-bold text-center">
+                        <span class="font-bold app-muted text-slate-500 block mb-1">موعد الحضور:</span>
+                        <input type="time" id="mShiftStart" class="app-input w-full px-2 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 font-bold text-center num-en">
                     </label>
                     <label class="block">
-                        <span class="font-bold text-gray-500 block mb-1" id="lbl-ot">معدل الإضافي:</span>
-                        <input type="number" step="0.25" min="0" id="mOtRate" class="w-full px-2 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 font-bold text-center">
+                        <span class="font-bold app-muted text-slate-500 block mb-1">معدل الإضافي:</span>
+                        <input type="number" step="0.25" min="0" id="mOtRate" class="app-input w-full px-2 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 font-bold text-center num-en">
                     </label>
                 </div>
 
                 <div class="grid grid-cols-2 gap-2.5">
                     <label class="block">
-                        <span class="font-bold text-green-600 block mb-1" id="lbl-bonus">مكافأة (+):</span>
-                        <input type="number" step="0.5" min="0" id="mBonus" value="0" class="w-full px-3 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 font-bold text-center">
+                        <span class="font-bold text-emerald-600 block mb-1">مكافأة (+):</span>
+                        <input type="number" step="0.5" min="0" id="mBonus" value="0" class="app-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 font-bold text-center num-en">
                     </label>
                     <label class="block">
-                        <span class="font-bold text-red-600 block mb-1" id="lbl-ded">خصم (-):</span>
-                        <input type="number" step="0.5" min="0" id="mDeduction" value="0" class="w-full px-3 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 font-bold text-center">
+                        <span class="font-bold text-rose-600 block mb-1">خصم (-):</span>
+                        <input type="number" step="0.5" min="0" id="mDeduction" value="0" class="app-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 font-bold text-center num-en">
                     </label>
                 </div>
 
                 <label class="block">
-                    <span class="font-bold text-gray-500 block mb-1" id="lbl-notes">ملاحظات:</span>
-                    <input type="text" id="mNotes" class="w-full px-3 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 font-bold" placeholder="...">
+                    <span class="font-bold app-muted text-slate-500 block mb-1">ملاحظات:</span>
+                    <input type="text" id="mNotes" class="app-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 font-bold" placeholder="...">
                 </label>
 
-                <button onclick="saveLogFromModal()" class="w-full py-3 rounded-xl theme-bg text-white font-extrabold text-sm shadow mt-2">
-                    💾 <span id="ui-btn-save-log">حفظ السجل</span>
+                <button onclick="saveLogFromModal()" class="w-full py-3 rounded-2xl theme-bg text-white font-black text-sm shadow-md mt-2">
+                    💾 حفظ السجل
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- ==================== MODAL: UNIFIED SETTINGS (COLORS + USERS) ==================== -->
-    <div id="unifiedSettingsModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 no-print" onclick="if(event.target===this) closeModal('unifiedSettingsModal')">
-        <div class="bg-white dark:bg-gray-800 rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-gray-200 dark:border-gray-700 max-h-[90vh] overflow-y-auto">
+    <!-- ==================== MODAL: UNIFIED SETTINGS (3 LAYOUTS + 10 COLORS + USERS) ==================== -->
+    <div id="unifiedSettingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 no-print" onclick="if(event.target===this) closeModal('unifiedSettingsModal')">
+        <div class="app-card bg-white dark:bg-slate-800 rounded-3xl max-w-lg w-full p-5 shadow-2xl border border-slate-200 dark:border-slate-700 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-4">
-                <h3 class="text-lg font-extrabold" id="ui-unified-title">⚙️ إعدادات وقتي</h3>
-                <button onclick="closeModal('unifiedSettingsModal')" class="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center font-bold">✕</button>
+                <h3 class="text-lg font-black">⚙️ إعدادات وقتي</h3>
+                <button onclick="closeModal('unifiedSettingsModal')" class="app-subcard w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center font-bold">✕</button>
             </div>
 
-            <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-gray-100 dark:bg-gray-700 mb-4 text-xs font-bold">
-                <button onclick="switchSettingsTab('theme')" id="tabBtnTheme" class="py-2 rounded-lg transition">🎨 الألوان والمظهر</button>
-                <button onclick="switchSettingsTab('users')" id="tabBtnUsers" class="py-2 rounded-lg transition">👥 إدارة الموظفين والمدير</button>
+            <div class="app-subcard grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-100 dark:bg-slate-700 mb-4 text-xs font-extrabold">
+                <button onclick="switchSettingsTab('theme')" id="tabBtnTheme" class="py-2 rounded-xl transition">🎨 الشكل والألوان</button>
+                <button onclick="switchSettingsTab('users')" id="tabBtnUsers" class="py-2 rounded-xl transition">👥 الموظفين والمدير</button>
             </div>
 
-            <!-- TAB 1: THEME -->
+            <!-- TAB 1: LAYOUTS + COLORS -->
             <div id="tabPanelTheme" class="space-y-4">
+                <!-- 3 MODERN LAYOUTS PICKER -->
                 <div>
-                    <div class="text-xs font-bold text-gray-500 dark:text-gray-400 mb-2">اختر لون التطبيق المفضل:</div>
-                    <div id="colorPaletteGrid" class="grid grid-cols-5 gap-2.5"></div>
+                    <div class="text-xs font-extrabold app-muted text-slate-500 mb-2">✨ اختر شكل وتصميم البرنامج (جرّبهم من الموبايل):</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                        <button onclick="applyAppLayout('bento')" id="layBtn_bento" class="p-3 rounded-2xl border-2 text-start transition">
+                            <div class="text-lg mb-1">🧩</div>
+                            <div class="font-black">1. البينتو العصري</div>
+                            <div class="text-[10px] app-muted text-slate-500 mt-0.5">عداد دائري وبطاقات يومية</div>
+                        </button>
+                        <button onclick="applyAppLayout('fintech')" id="layBtn_fintech" class="p-3 rounded-2xl border-2 text-start transition">
+                            <div class="text-lg mb-1">🌌</div>
+                            <div class="font-black">2. الفخم الداكن</div>
+                            <div class="text-[10px] app-muted text-slate-500 mt-0.5">بطاقات زجاجية داكنة مضيئة</div>
+                        </button>
+                        <button onclick="applyAppLayout('hrpro')" id="layBtn_hrpro" class="p-3 rounded-2xl border-2 text-start transition">
+                            <div class="text-lg mb-1">💼</div>
+                            <div class="font-black">3. مساحة HR Pro</div>
+                            <div class="text-[10px] app-muted text-slate-500 mt-0.5">تخطيط عملي نقي وهادئ</div>
+                        </button>
+                    </div>
                 </div>
-                <div class="flex items-center justify-between p-3 rounded-xl bg-gray-50 dark:bg-gray-700/60">
-                    <span class="text-xs font-bold">الوضع الليلي (Dark Mode)</span>
-                    <button onclick="toggleDarkMode()" class="px-4 py-1.5 rounded-lg theme-bg text-white text-xs font-bold">تبديل 🌙 / ☀️</button>
+
+                <!-- 10 COLOR PALETTE -->
+                <div>
+                    <div class="text-xs font-extrabold app-muted text-slate-500 mb-2">🎨 اختر اللون الرئيسي:</div>
+                    <div id="colorPaletteGrid" class="grid grid-cols-5 gap-2"></div>
+                </div>
+
+                <!-- DARK MODE TOGGLE -->
+                <div class="app-subcard flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-700/60">
+                    <span class="text-xs font-extrabold">الوضع الليلي (Dark Mode)</span>
+                    <button onclick="toggleDarkMode()" class="px-4 py-1.5 rounded-xl theme-bg text-white text-xs font-extrabold">تبديل 🌙 / ☀️</button>
                 </div>
             </div>
 
-            <!-- TAB 2: USERS -->
+            <!-- TAB 2: USERS MANAGEMENT -->
             <div id="tabPanelUsers" class="hidden space-y-4">
                 <div id="usersListContainer" class="space-y-2 max-h-52 overflow-y-auto"></div>
 
-                <div id="userFormBox" class="p-4 rounded-xl bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-600 space-y-3 text-xs">
+                <div id="userFormBox" class="app-subcard p-4 rounded-2xl bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 space-y-3 text-xs">
                     <div class="flex items-center justify-between">
-                        <h4 id="userFormHeading" class="font-extrabold text-sm">إضافة موظف جديد</h4>
-                        <button onclick="resetUserForm()" id="btnCancelUserEdit" class="hidden text-red-500 font-bold">إلغاء التعديل</button>
+                        <h4 id="userFormHeading" class="font-black text-sm">إضافة موظف جديد</h4>
+                        <button onclick="resetUserForm()" id="btnCancelUserEdit" class="hidden text-rose-500 font-bold">إلغاء التعديل</button>
                     </div>
                     <input type="hidden" id="editUserId">
                     <div class="grid grid-cols-2 gap-2">
-                        <input type="text" id="uName" placeholder="الاسم" class="px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 font-bold">
-                        <select id="uRole" class="px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 font-bold">
+                        <input type="text" id="uName" placeholder="الاسم" class="app-input px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 font-bold">
+                        <select id="uRole" class="app-input px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 font-bold">
                             <option value="employee">موظف</option>
                             <option value="admin">مدير (Admin)</option>
                         </select>
-                        <input type="password" id="uPin" placeholder="رمز PIN (اختياري)" class="px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 font-bold">
-                        <input type="number" step="0.5" id="uHourlyRate" placeholder="أجر الساعة" class="px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 font-bold">
+                        <input type="password" id="uPin" placeholder="رمز PIN (اختياري)" class="app-input px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 font-bold">
+                        <input type="number" step="0.5" id="uHourlyRate" placeholder="أجر الساعة" class="app-input px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 font-bold num-en">
                     </div>
 
                     <div>
-                        <div class="font-bold text-gray-500 mb-1.5">اختر الأيقونة:</div>
+                        <div class="font-bold app-muted text-slate-500 mb-1.5">اختر الأيقونة:</div>
                         <div id="iconPickerGrid" class="grid grid-cols-8 gap-1.5"></div>
                     </div>
 
-                    <button onclick="saveUserForm()" id="btnSaveUser" class="w-full py-2.5 rounded-xl theme-bg text-white font-extrabold">
+                    <button onclick="saveUserForm()" id="btnSaveUser" class="w-full py-2.5 rounded-xl theme-bg text-white font-black">
                         ➕ إضافة الموظف
                     </button>
                 </div>
@@ -492,36 +646,51 @@
     </div>
 
     <!-- ==================== MODAL: SWITCH USER ==================== -->
-    <div id="switchUserModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 no-print" onclick="if(event.target===this) closeModal('switchUserModal')">
-        <div class="bg-white dark:bg-gray-800 rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-gray-200 dark:border-gray-700">
+    <div id="switchUserModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 no-print" onclick="if(event.target===this) closeModal('switchUserModal')">
+        <div class="app-card bg-white dark:bg-slate-800 rounded-3xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 dark:border-slate-700">
             <div class="flex items-center justify-between mb-4">
-                <h3 class="text-lg font-extrabold" id="ui-switch-title">تبديل الحساب</h3>
-                <button onclick="closeModal('switchUserModal')" class="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center font-bold">✕</button>
+                <h3 class="text-lg font-black" id="ui-switch-title">تبديل الحساب</h3>
+                <button onclick="closeModal('switchUserModal')" class="app-subcard w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center font-bold">✕</button>
             </div>
             <div id="switchUserList" class="space-y-2 max-h-72 overflow-y-auto"></div>
-            <div id="pinPromptBox" class="hidden mt-4 pt-4 border-t border-gray-200 dark:border-gray-700 space-y-2">
-                <div class="text-xs font-bold text-gray-500" id="pinPromptLabel">أدخل رمز PIN:</div>
+            <div id="pinPromptBox" class="hidden mt-4 pt-4 border-t app-divider border-slate-200 dark:border-slate-700 space-y-2">
+                <div class="text-xs font-bold app-muted text-slate-500" id="pinPromptLabel">أدخل رمز PIN:</div>
                 <div class="flex gap-2">
-                    <input type="password" id="pinInput" class="flex-1 px-3 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 font-bold text-center" placeholder="****">
-                    <button onclick="verifyPinAndSwitch()" class="px-4 py-2 rounded-xl theme-bg text-white font-bold text-xs">دخول</button>
+                    <input type="password" id="pinInput" class="app-input flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 font-bold text-center" placeholder="****">
+                    <button onclick="verifyPinAndSwitch()" class="px-4 py-2 rounded-xl theme-bg text-white font-extrabold text-xs">دخول</button>
                 </div>
             </div>
         </div>
     </div>
 
+    <!-- ==================== MODAL: EXCEL IMPORT PREVIEW ==================== -->
+    <div id="importPreviewModal" class="hidden fixed inset-0 z-[55] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="app-card bg-white dark:bg-slate-800 rounded-3xl max-w-md w-full p-5 shadow-2xl border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base font-black">📤 معاينة ملف الإكسيل قبل الحفظ</h3>
+                <button onclick="closeModal('importPreviewModal')" class="app-subcard w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center font-bold">✕</button>
+            </div>
+            <div id="importPreviewSummary" class="space-y-2 text-xs mb-4"></div>
+            <div class="grid grid-cols-2 gap-2">
+                <button onclick="closeModal('importPreviewModal')" class="app-subcard py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 font-extrabold text-xs">إلغاء</button>
+                <button onclick="confirmExcelImport()" class="py-2.5 rounded-xl theme-bg text-white font-black text-xs">✅ حفظ ودمج السجلات</button>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== MODAL: ALERT / CONFIRM ==================== -->
-    <div id="dialogModal" class="hidden fixed inset-0 z-[60] bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 no-print">
-        <div class="bg-white dark:bg-gray-800 rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-gray-200 dark:border-gray-700 text-center">
+    <div id="dialogModal" class="hidden fixed inset-0 z-[60] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="app-card bg-white dark:bg-slate-800 rounded-3xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 dark:border-slate-700 text-center">
             <div id="dialogIcon" class="text-4xl mb-2">ℹ️</div>
-            <h3 id="dialogTitle" class="text-base font-extrabold mb-1">تنبيه</h3>
-            <p id="dialogMsg" class="text-xs text-gray-600 dark:text-gray-300 mb-5 leading-relaxed"></p>
+            <h3 id="dialogTitle" class="text-base font-black mb-1">وقتي</h3>
+            <p id="dialogMsg" class="text-xs app-muted text-slate-600 dark:text-slate-300 mb-5 leading-relaxed"></p>
             <div id="dialogBtns" class="flex gap-2 justify-center"></div>
         </div>
     </div>
 
-    <!-- ==================== APPLICATION LOGIC ==================== -->
+    <!-- ==================== APPLICATION LOGIC (WA2TY v6.0) ==================== -->
     <script type="module">
-        // 1. FIREBASE CONFIG (Dynamic background load for instant offline start)
+        // 1. FIREBASE CONFIG (wa2ty-ce3e0 — exact same path artifacts/wa2ty-app/public/data)
         const firebaseConfig = {
             apiKey: "AIzaSyCDzNhqZHkQAxqdEx_oJMB-ew5nJSRKot0",
             authDomain: "wa2ty-ce3e0.firebaseapp.com",
@@ -533,24 +702,27 @@
         const APP_ID = "wa2ty-app";
         const FB_SDK_VER = "11.6.1";
 
-        // 2. TRANSLATIONS
+        // 2. TRANSLATIONS (AR / EN — all digits remain English 0-9 via en-US)
         const i18n = {
             ar: {
-                appName: "وقتي", btnSettings: "الإعدادات", activeAccount: "الحساب النشط", switchBadge: "تبديل",
+                appName: "وقتي", btnSettings: "الإعدادات", switchBadge: "تبديل ▾",
                 statusOut: "في الخارج", statusIn: "قيد العمل الآن",
-                punchIn: "🟢 تسجيل دخول", punchOut: "🔴 تسجيل خروج", btnManual: "إضافة سجل يدوي / إجازة",
+                punchIn: "🟢 تسجيل دخول", punchOut: "🔴 تسجيل خروج", btnManual: "إضافة سجل يدوي",
                 setTitle: "إعدادات الحساب", setReq: "ساعات العمل:", setStart: "موعد الحضور:", setGrace: "سماح (دقيقة):",
-                setFlex: "مرونة (دقيقة):", setOt: "معدل الإضافي:", setRate: "أجر الساعة:", setCutoff: "يوم التقفيلة:",
+                setFlex: "مرونة (دقيقة):", setOt: "معدل الإضافي:", setRate: "أجر الساعة:", setCutoff: "يوم التقفيلة (0 = آخر الشهر):",
                 backup: "نسخ احتياطي", restore: "استرجاع",
-                salTitle: "ملخص الراتب المتوقع", salExpected: "صافي الراتب المستحق", salHours: "إجمالي الساعات",
-                salOt: "صافي الإضافي", salPenalty: "خصم التأخير", salFin: "مكافآت - خصومات",
-                viewUser: "عرض سجل:", optMonth: "شهر محدد", optDay: "يوم محدد", optAll: "الكل",
+                salTitle: "الراتب المتوقع", salExpected: "صافي الراتب المستحق", salHours: "ساعات العمل",
+                salOt: "صافي الإضافي", salPenalty: "خصم التأخير", salFin: "مكافآت - خصم",
+                stWork: "يوم حضور", stLateDays: "يوم بتأخير", stLateMins: "دقائق التأخير",
+                stPerms: "الأذونات", stLeaves: "يوم إجازة", stOt: "صافي الإضافي", stHours: "ساعات العمل",
+                viewUser: "عرض:", optMonth: "شهر محدد", optDay: "يوم محدد", optAll: "الكل",
                 optPayroll: "شهر الرواتب (التقفيلة)", optCalendar: "الشهر العادي (1 - 30)",
-                btnTemplate: "نموذج Excel", btnImport: "رفع Excel", btnExport: "تصدير Excel", btnPrint: "PDF",
-                thDay: "اليوم", thDate: "التاريخ", thIn: "دخول", thOut: "خروج", thType: "النوع",
-                thWorked: "ساعات", thOt: "إضافي", thPenalty: "خصم تأخير", thFin: "ماليات", thNotes: "ملاحظات", thActions: "إجراء",
+                btnTemplate: "نموذج .xlsx", btnImport: "رفع .xlsx", btnExport: "تصدير .xlsx", btnPrint: "PDF",
+                thDay: "اليوم", thDate: "التاريخ", thIn: "دخول", thOut: "خروج", thType: "النوع / الإذن",
+                thWorked: "ساعات", thOt: "إضافي", thPenalty: "تأخير", thFin: "ماليات", thNotes: "ملاحظات", thActions: "إجراء",
                 emptyMsg: "لا توجد سجلات في هذه الفترة",
                 work: "عمل", paid: "إجازة مدفوعة", unpaid: "غير مدفوعة",
+                permNone: "بدون إذن", permAm2: "🌅 إذن 2س AM", permPm2: "🌇 إذن 2س PM",
                 addUserHeading: "إضافة موظف جديد", editUserHeading: "تعديل بيانات الحساب",
                 btnCreateUser: "➕ إضافة الموظف", btnSaveUser: "💾 حفظ تعديلات الحساب", switchTitle: "تبديل الحساب",
                 syncOnline: "متصل ومتزامن سحابياً", syncSyncing: "جاري المزامنة...", syncOffline: "أوفلاين • جاهز للتسجيل",
@@ -561,26 +733,29 @@
                 navTabs: ["البصمة", "الإعدادات", "الراتب"]
             },
             en: {
-                appName: "Wa2ty", btnSettings: "Settings", activeAccount: "Active Account", switchBadge: "Switch",
+                appName: "Wa2ty", btnSettings: "Settings", switchBadge: "Switch ▾",
                 statusOut: "Clocked Out", statusIn: "Working Now",
-                punchIn: "🟢 Punch In", punchOut: "🔴 Punch Out", btnManual: "Manual Entry / Leave",
+                punchIn: "🟢 Punch In", punchOut: "🔴 Punch Out", btnManual: "Manual Entry",
                 setTitle: "Account Settings", setReq: "Req Hours:", setStart: "Shift Start:", setGrace: "Grace (mins):",
-                setFlex: "Flex (mins):", setOt: "OT Rate:", setRate: "Hourly Rate:", setCutoff: "Cutoff Day:",
+                setFlex: "Flex (mins):", setOt: "OT Rate:", setRate: "Hourly Rate:", setCutoff: "Cutoff Day (0 = End):",
                 backup: "Backup", restore: "Restore",
                 salTitle: "Expected Salary", salExpected: "Net Expected Salary", salHours: "Total Hours",
                 salOt: "Net Overtime", salPenalty: "Late Penalty", salFin: "Bonus - Ded.",
-                viewUser: "View Logs:", optMonth: "Specific Month", optDay: "Specific Day", optAll: "All",
+                stWork: "Work Days", stLateDays: "Late Days", stLateMins: "Late Mins",
+                stPerms: "Permissions", stLeaves: "Leave Days", stOt: "Net OT", stHours: "Total Hours",
+                viewUser: "View:", optMonth: "Specific Month", optDay: "Specific Day", optAll: "All",
                 optPayroll: "Payroll Cycle (Cutoff)", optCalendar: "Calendar Month (1 - 30)",
-                btnTemplate: "Excel Template", btnImport: "Import Excel", btnExport: "Export Excel", btnPrint: "PDF",
-                thDay: "Day", thDate: "Date", thIn: "In", thOut: "Out", thType: "Type",
-                thWorked: "Worked", thOt: "OT", thPenalty: "Penalty", thFin: "Fin.", thNotes: "Notes", thActions: "Act",
+                btnTemplate: "Template .xlsx", btnImport: "Import .xlsx", btnExport: "Export .xlsx", btnPrint: "PDF",
+                thDay: "Day", thDate: "Date", thIn: "In", thOut: "Out", thType: "Type / Perm",
+                thWorked: "Worked", thOt: "OT", thPenalty: "Late", thFin: "Fin.", thNotes: "Notes", thActions: "Act",
                 emptyMsg: "No logs found for this period",
                 work: "Work", paid: "Paid Leave", unpaid: "Unpaid",
+                permNone: "No Perm", permAm2: "🌅 2h AM", permPm2: "🌇 2h PM",
                 addUserHeading: "Add New Employee", editUserHeading: "Edit Account Details",
                 btnCreateUser: "➕ Add Employee", btnSaveUser: "💾 Save Account Changes", switchTitle: "Switch Account",
-                syncOnline: "Online & Cloud Synced", syncSyncing: "Syncing...", syncOffline: "Offline • Ready to record",
+                syncOnline: "Online & Cloud Synced", syncSyncing: "Syncing...", syncOffline: "Offline • Ready",
                 syncPending: "pending sync", syncLocal: "Local Device Storage",
-                confirmDelTitle: "Confirm Deletion", confirmDel: "Are you sure you want to permanently delete this record?",
+                confirmDelTitle: "Confirm Deletion", confirmDel: "Permanently delete this record?",
                 ok: "OK", cancel: "Cancel", delete: "Delete", edit: "Edit",
                 days: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
                 navTabs: ["Punch", "Settings", "Salary"]
@@ -592,15 +767,15 @@
         const SYNC_QUEUE_KEY = "wa2ty_v54_sync_queue";
         const AVAILABLE_ICONS = ["👑", "👨‍💼", "👩‍💼", "👨‍💻", "👩‍💻", "🧑‍🔧", "🧑‍🎨", "🦸‍♂️", "🦸‍♀️", "🦁", "🦅", "⭐", "🚀", "🎯", "💼", "👤"];
         const COLOR_THEMES = [
-            { id: "blue", name: "Blue", primary: "#2563eb", hover: "#1d4ed8", soft: "#eff6ff", softDark: "rgba(37,99,235,0.2)", border: "#bfdbfe" },
-            { id: "indigo", name: "Indigo", primary: "#4f46e5", hover: "#4338ca", soft: "#eef2ff", softDark: "rgba(79,70,229,0.2)", border: "#c7d2fe" },
-            { id: "emerald", name: "Emerald", primary: "#059669", hover: "#047857", soft: "#ecfdf5", softDark: "rgba(5,150,105,0.2)", border: "#a7f3d0" },
-            { id: "sky", name: "Sky", primary: "#0284c7", hover: "#0369a1", soft: "#f0f9ff", softDark: "rgba(2,132,199,0.2)", border: "#bae6fd" },
-            { id: "violet", name: "Violet", primary: "#7c3aed", hover: "#6d28d9", soft: "#f5f3ff", softDark: "rgba(124,58,237,0.2)", border: "#ddd6fe" },
-            { id: "rose", name: "Rose", primary: "#e11d48", hover: "#be123c", soft: "#fff1f2", softDark: "rgba(225,29,72,0.2)", border: "#fecdd3" },
-            { id: "amber", name: "Amber", primary: "#d97706", hover: "#b45309", soft: "#fffbeb", softDark: "rgba(217,119,6,0.2)", border: "#fde68a" },
-            { id: "teal", name: "Teal", primary: "#0d9488", hover: "#0f766e", soft: "#f0fdfa", softDark: "rgba(13,148,136,0.2)", border: "#99f6e4" },
-            { id: "orange", name: "Orange", primary: "#ea580c", hover: "#c2410c", soft: "#fff7ed", softDark: "rgba(234,88,12,0.2)", border: "#fed7aa" },
+            { id: "blue", name: "Blue", primary: "#2563eb", hover: "#1d4ed8", soft: "#eff6ff", softDark: "rgba(37,99,235,0.22)", border: "#bfdbfe" },
+            { id: "indigo", name: "Indigo", primary: "#4f46e5", hover: "#4338ca", soft: "#eef2ff", softDark: "rgba(79,70,229,0.22)", border: "#c7d2fe" },
+            { id: "emerald", name: "Emerald", primary: "#059669", hover: "#047857", soft: "#ecfdf5", softDark: "rgba(5,150,105,0.22)", border: "#a7f3d0" },
+            { id: "sky", name: "Sky", primary: "#0284c7", hover: "#0369a1", soft: "#f0f9ff", softDark: "rgba(2,132,199,0.22)", border: "#bae6fd" },
+            { id: "violet", name: "Violet", primary: "#7c3aed", hover: "#6d28d9", soft: "#f5f3ff", softDark: "rgba(124,58,237,0.22)", border: "#ddd6fe" },
+            { id: "rose", name: "Rose", primary: "#e11d48", hover: "#be123c", soft: "#fff1f2", softDark: "rgba(225,29,72,0.22)", border: "#fecdd3" },
+            { id: "amber", name: "Amber", primary: "#d97706", hover: "#b45309", soft: "#fffbeb", softDark: "rgba(217,119,6,0.22)", border: "#fde68a" },
+            { id: "teal", name: "Teal", primary: "#0d9488", hover: "#0f766e", soft: "#f0fdfa", softDark: "rgba(13,148,136,0.22)", border: "#99f6e4" },
+            { id: "orange", name: "Orange", primary: "#ea580c", hover: "#c2410c", soft: "#fff7ed", softDark: "rgba(234,88,12,0.22)", border: "#fed7aa" },
             { id: "slate", name: "Slate", primary: "#334155", hover: "#1e293b", soft: "#f1f5f9", softDark: "rgba(100,116,139,0.25)", border: "#cbd5e1" }
         ];
 
@@ -614,9 +789,9 @@
             cutoffDay: 23
         };
 
-        const DEFAULT_ADMIN = {
+        const FALLBACK_ADMIN = {
             id: "admin",
-            name: "المدير",
+            name: "zoz",
             role: "admin",
             icon: "👑",
             pin: "",
@@ -625,14 +800,18 @@
 
         let currentLang = localStorage.getItem("wa2ty_lang") || "ar";
         let currentThemeId = localStorage.getItem("wa2ty_theme") || "blue";
+        let currentLayout = localStorage.getItem("wa2ty_layout") || "bento";
+        let listViewMode = localStorage.getItem("wa2ty_list_mode") || (currentLayout === "bento" ? "cards" : "table");
         let isDarkMode = localStorage.getItem("wa2ty_dark") === "1";
-        let currentUserId = localStorage.getItem("wa2ty_active_user") || "admin";
-        let viewedUserId = currentUserId;
+        let currentUserId = localStorage.getItem("wa2ty_active_user") || "";
+        let viewedUserId = "";
         let currentDashCard = 0;
         let selectedUserIcon = "👨‍💼";
+        let quickPermission = "none";
+        let pendingImportLogs = [];
 
         let settings = { ...DEFAULT_USER_SETTINGS };
-        let users = [{ ...DEFAULT_ADMIN }];
+        let users = [];
         let logs = [];
         let syncQueue = [];
 
@@ -644,7 +823,7 @@
         let timerInterval = null;
         let pendingPinUserId = null;
 
-        // Compatibility helpers for old & new Firestore records
+        // Compatibility & Normalization Helpers
         function isWorkLog(log) {
             return log && log.leaveType !== "paid" && log.leaveType !== "unpaid";
         }
@@ -656,11 +835,13 @@
         }
         function normalizeLog(raw) {
             const lt = raw.leaveType === "paid" ? "paid" : (raw.leaveType === "unpaid" ? "unpaid" : "work");
+            const perm = ["am2", "pm2"].includes(raw.permission) ? raw.permission : "none";
             return {
                 ...raw,
                 id: raw.id || ("log_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
-                userId: raw.userId || "admin",
+                userId: raw.userId || getPrimaryAdminId(),
                 leaveType: lt,
+                permission: perm,
                 inTime: toMs(raw.inTime),
                 outTime: toMs(raw.outTime)
             };
@@ -675,6 +856,18 @@
                 settings: { ...DEFAULT_USER_SETTINGS, ...(u.settings || {}) }
             };
         }
+        function ensureAtLeastOneAdmin(list) {
+            // NEVER create a duplicate "المدير" if an admin (like zoz) already exists!
+            if (!list || list.length === 0) return [{ ...FALLBACK_ADMIN }];
+            if (!list.some(u => u.role === "admin")) {
+                list[0].role = "admin";
+            }
+            return list;
+        }
+        function getPrimaryAdminId() {
+            const adm = users.find(u => u.role === "admin") || users[0];
+            return adm ? adm.id : "admin";
+        }
         function sortLogsList(arr) {
             return arr.slice().sort((a, b) => (b.dateStr || "").localeCompare(a.dateStr || "") || (b.inTime || 0) - (a.inTime || 0));
         }
@@ -686,15 +879,16 @@
                     const parsed = JSON.parse(raw);
                     if (parsed.settings) settings = { ...DEFAULT_USER_SETTINGS, ...parsed.settings };
                     if (Array.isArray(parsed.users) && parsed.users.length > 0) {
-                        users = parsed.users.map(normalizeUser);
+                        users = ensureAtLeastOneAdmin(parsed.users.map(normalizeUser));
                     }
                     if (Array.isArray(parsed.logs)) {
                         logs = sortLogsList(parsed.logs.map(normalizeLog));
                     }
                 }
             } catch (e) { console.warn("Local load error", e); }
-            if (!users.some(u => u.id === DEFAULT_ADMIN.id)) users.unshift({ ...DEFAULT_ADMIN });
-            if (!users.some(u => u.id === currentUserId)) currentUserId = users[0].id;
+
+            users = ensureAtLeastOneAdmin(users);
+            if (!users.some(u => u.id === currentUserId)) currentUserId = getPrimaryAdminId();
             viewedUserId = currentUserId;
         }
 
@@ -703,20 +897,13 @@
                 localStorage.setItem(LOCAL_KEY, JSON.stringify({ logs, users, settings }));
             } catch (e) { console.warn("Local save error", e); }
         }
-
         function loadSyncQueue() {
-            try {
-                const raw = localStorage.getItem(SYNC_QUEUE_KEY);
-                syncQueue = raw ? JSON.parse(raw) : [];
-            } catch (e) { syncQueue = []; }
+            try { syncQueue = JSON.parse(localStorage.getItem(SYNC_QUEUE_KEY) || "[]"); }
+            catch (e) { syncQueue = []; }
         }
-
         function saveSyncQueue() {
-            try {
-                localStorage.setItem(SYNC_QUEUE_KEY, JSON.stringify(syncQueue));
-            } catch (e) { console.warn("Queue save error", e); }
+            try { localStorage.setItem(SYNC_QUEUE_KEY, JSON.stringify(syncQueue)); } catch (e) {}
         }
-
         function enqueueSync(op) {
             const idx = syncQueue.findIndex(item => item.col === op.col && item.id === op.id);
             if (idx >= 0) syncQueue[idx] = op;
@@ -740,26 +927,23 @@
             const pendingCount = syncQueue.length;
 
             if (status === "online" && pendingCount === 0) {
-                dot.className = "w-2 h-2 rounded-full bg-green-500";
+                dot.className = "w-2 h-2 rounded-full bg-emerald-500";
                 txt.innerText = t.syncOnline;
             } else if (status === "syncing") {
-                dot.className = "w-2 h-2 rounded-full bg-blue-500 animate-pulse";
+                dot.className = "w-2 h-2 rounded-full bg-sky-500 animate-pulse";
                 txt.innerText = pendingCount > 0 ? `${t.syncSyncing} (${pendingCount})` : t.syncSyncing;
             } else if (status === "offline" || !navigator.onLine) {
                 dot.className = "w-2 h-2 rounded-full bg-amber-400";
                 txt.innerText = pendingCount > 0 ? `${t.syncOffline} (${pendingCount} ${t.syncPending})` : t.syncOffline;
             } else {
-                dot.className = "w-2 h-2 rounded-full bg-gray-400";
+                dot.className = "w-2 h-2 rounded-full bg-slate-400";
                 txt.innerText = pendingCount > 0 ? `${t.syncLocal} (${pendingCount} ${t.syncPending})` : t.syncLocal;
             }
         }
 
         async function initFirebase() {
             if (firebaseReady || firebaseLoading) return;
-            if (!navigator.onLine) {
-                updateSyncBadge("offline");
-                return;
-            }
+            if (!navigator.onLine) { updateSyncBadge("offline"); return; }
             firebaseLoading = true;
             updateSyncBadge("syncing");
             try {
@@ -776,7 +960,7 @@
                             tabManager: firestoreMod.persistentMultipleTabManager()
                         })
                     });
-                } catch (cacheErr) {
+                } catch (e) {
                     db = firestoreMod.getFirestore(app);
                 }
                 const auth = authMod.getAuth(app);
@@ -794,14 +978,7 @@
                 console.warn("Firebase offline/fallback:", err);
                 firebaseReady = false;
                 firebaseLoading = false;
-                const txt = document.getElementById("syncText");
-                const dot = document.getElementById("syncDot");
-                if (err && err.code === "auth/unauthorized-domain" && txt && dot) {
-                    dot.className = "w-2 h-2 rounded-full bg-red-500";
-                    txt.innerText = currentLang === "ar" ? "أضف الدومين في Firebase Auth" : "Add domain in Firebase Auth";
-                } else {
-                    updateSyncBadge(navigator.onLine ? "local" : "offline");
-                }
+                updateSyncBadge(navigator.onLine ? "local" : "offline");
             }
         }
 
@@ -810,16 +987,11 @@
             listenersAttached = true;
 
             fsApi.onSnapshot(getDocRef("settings", "global"), (snap) => {
-                if (snap.exists()) {
-                    const hasPendingSettings = syncQueue.some(q => q.col === "settings");
-                    if (!hasPendingSettings) {
-                        settings = { ...DEFAULT_USER_SETTINGS, ...snap.data() };
-                        saveLocalState();
-                        syncActiveUserSettingsInputs();
-                        renderTable();
-                    }
-                } else {
-                    persistSettingsCloud();
+                if (snap.exists() && !syncQueue.some(q => q.col === "settings")) {
+                    settings = { ...DEFAULT_USER_SETTINGS, ...snap.data() };
+                    saveLocalState();
+                    syncActiveUserSettingsInputs();
+                    renderTable();
                 }
             }, () => updateSyncBadge(navigator.onLine ? "local" : "offline"));
 
@@ -834,13 +1006,14 @@
                     users.forEach(u => {
                         if (pendingUserIds.has(u.id)) merged.set(u.id, normalizeUser(u));
                     });
-                    const cloudUsers = Array.from(merged.values());
-                    if (!cloudUsers.some(u => u.id === DEFAULT_ADMIN.id)) cloudUsers.unshift({ ...DEFAULT_ADMIN });
-                    users = cloudUsers;
+                    // Do NOT force-insert a duplicate "admin" if zoz or another admin already exists!
+                    users = ensureAtLeastOneAdmin(Array.from(merged.values()));
+                    if (!users.some(u => u.id === currentUserId)) currentUserId = getPrimaryAdminId();
+                    if (!users.some(u => u.id === viewedUserId)) viewedUserId = currentUserId;
                     saveLocalState();
                     updateDashboard();
                 } else {
-                    persistUserCloud(getUserById(DEFAULT_ADMIN.id));
+                    persistUserCloud(users[0] || FALLBACK_ADMIN);
                 }
             }, () => {});
 
@@ -848,7 +1021,6 @@
                 const pendingOps = syncQueue.filter(q => q.col === "logs");
                 const pendingMap = new Map(pendingOps.map(q => [q.id, q]));
                 const merged = new Map();
-
                 snap.forEach(d => {
                     const item = normalizeLog({ id: d.id, ...d.data() });
                     if (!pendingMap.has(item.id)) merged.set(item.id, item);
@@ -856,7 +1028,6 @@
                 pendingOps.forEach(op => {
                     if (op.type === "set" && op.data) merged.set(op.id, normalizeLog(op.data));
                 });
-
                 if (merged.size > 0 || logs.length === 0) {
                     logs = sortLogsList(Array.from(merged.values()));
                     saveLocalState();
@@ -870,11 +1041,8 @@
             const op = { type, col, id, data };
             if (firebaseReady && db && fsApi && navigator.onLine) {
                 try {
-                    if (type === "set") {
-                        await fsApi.setDoc(getDocRef(col, id), data, { merge: true });
-                    } else {
-                        await fsApi.deleteDoc(getDocRef(col, id));
-                    }
+                    if (type === "set") await fsApi.setDoc(getDocRef(col, id), data, { merge: true });
+                    else await fsApi.deleteDoc(getDocRef(col, id));
                     updateSyncBadge("online");
                     return;
                 } catch (e) {}
@@ -890,21 +1058,15 @@
             const remaining = [];
             for (const op of syncQueue) {
                 try {
-                    if (op.type === "set") {
-                        await fsApi.setDoc(getDocRef(op.col, op.id), op.data, { merge: true });
-                    } else {
-                        await fsApi.deleteDoc(getDocRef(op.col, op.id));
-                    }
-                } catch (e) {
-                    remaining.push(op);
-                }
+                    if (op.type === "set") await fsApi.setDoc(getDocRef(op.col, op.id), op.data, { merge: true });
+                    else await fsApi.deleteDoc(getDocRef(op.col, op.id));
+                } catch (e) { remaining.push(op); }
             }
             syncQueue = remaining;
             saveSyncQueue();
             updateSyncBadge(navigator.onLine ? "online" : "offline");
         }
 
-        function persistSettingsCloud() { queueOrSync("set", "settings", "global", settings); }
         function persistUserCloud(userObj) { queueOrSync("set", "users", userObj.id, userObj); }
         function deleteUserCloud(userId) { queueOrSync("delete", "users", userId); }
         function persistLogCloud(logObj) { queueOrSync("set", "logs", logObj.id, logObj); }
@@ -915,19 +1077,15 @@
                 navigator.serviceWorker.register("./sw.js").catch(() => {});
             }
         }
-
         window.addEventListener("online", () => {
-            if (firebaseReady) {
-                flushSyncQueue().then(() => updateSyncBadge("online"));
-            } else {
-                initFirebase();
-            }
+            if (firebaseReady) flushSyncQueue().then(() => updateSyncBadge("online"));
+            else initFirebase();
         });
         window.addEventListener("offline", () => updateSyncBadge("offline"));
 
-        // 5. HELPERS & CALCULATIONS
+        // 5. HELPERS & ACCURATE v6.0 CALCULATION ENGINE
         function getUserById(id) {
-            return users.find(u => u.id === id) || users[0] || DEFAULT_ADMIN;
+            return users.find(u => u.id === id) || users[0] || FALLBACK_ADMIN;
         }
         function getActiveUser() { return getUserById(currentUserId); }
         function getViewedUser() { return getUserById(viewedUserId); }
@@ -935,33 +1093,34 @@
             const active = getActiveUser();
             return active.role === "admin" || active.id === viewedUserId;
         }
-
         function getTodayStr() {
             const d = new Date();
             return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
         }
-
+        function getDateStrFromMs(ms) {
+            const d = new Date(ms);
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        }
         function getDayName(dateStr) {
             if (!dateStr) return "-";
             const [y, m, d] = dateStr.split("-").map(Number);
-            const dt = new Date(y, m - 1, d);
-            return i18n[currentLang].days[dt.getDay()] || "-";
+            return i18n[currentLang].days[new Date(y, m - 1, d).getDay()] || "-";
         }
-
-        function formatTimeHHMM(ts) {
+        function formatTimeEn(ts) {
             const ms = toMs(ts);
             if (!ms) return "-";
-            const d = new Date(ms);
-            return d.toLocaleTimeString(currentLang === "ar" ? "ar-EG" : "en-US", { hour: "2-digit", minute: "2-digit" });
+            return new Date(ms).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true });
         }
-
+        function isNextDayCheckout(log) {
+            if (!log.inTime || !log.outTime) return false;
+            return getDateStrFromMs(log.outTime) > log.dateStr;
+        }
         function formatTimeInput(ts) {
             const ms = toMs(ts);
             if (!ms) return "";
             const d = new Date(ms);
             return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
         }
-
         function formatMinutesToTime(totalMins, showSign = false) {
             const sign = totalMins < 0 ? "-" : (showSign && totalMins > 0 ? "+" : "");
             const abs = Math.round(Math.abs(totalMins));
@@ -969,7 +1128,6 @@
             const m = abs % 60;
             return `${sign}${h}:${String(m).padStart(2, "0")}`;
         }
-
         function buildTimestamp(dateStr, timeStr) {
             const [y, m, d] = dateStr.split("-").map(Number);
             const [hh, mm] = (timeStr || "09:00").split(":").map(Number);
@@ -979,6 +1137,7 @@
         function calculateLogMetrics(log, userSettings) {
             const s = { ...DEFAULT_USER_SETTINGS, ...(userSettings || {}) };
             const reqHours = log.reqHours !== undefined ? Number(log.reqHours) : Number(s.reqHours);
+            const reqMins = Math.round(reqHours * 60);
             const shiftStartStr = log.shiftStart || s.shiftStart || "09:00";
             const otRate = log.otRate !== undefined ? Number(log.otRate) : Number(s.otRate);
             const hourlyRate = Number(s.hourlyRate) || 0;
@@ -986,18 +1145,20 @@
             const flexMins = Number(s.flexMins) || 0;
             const bonus = Number(log.bonus) || 0;
             const deduction = Number(log.deduction) || 0;
+            const permission = ["am2", "pm2"].includes(log.permission) ? log.permission : "none";
 
             if (log.leaveType === "paid") {
-                const workedMins = reqHours * 60;
                 return {
-                    workedMins, otMins: 0, lateMins: 0, penaltyHours: 0, penaltyAmount: 0,
-                    daySalary: reqHours * hourlyRate + bonus - deduction, bonus, deduction, reqHours
+                    workedMins: reqMins, actualWorkedMins: reqMins, otMins: 0,
+                    lateMins: 0, arrivalLateMins: 0, penaltyHours: 0, penaltyAmount: 0,
+                    daySalary: reqHours * hourlyRate + bonus - deduction, bonus, deduction, reqHours, permission: "none"
                 };
             }
             if (log.leaveType === "unpaid") {
                 return {
-                    workedMins: 0, otMins: 0, lateMins: 0, penaltyHours: 0, penaltyAmount: 0,
-                    daySalary: bonus - deduction, bonus, deduction, reqHours
+                    workedMins: 0, actualWorkedMins: 0, otMins: 0,
+                    lateMins: 0, arrivalLateMins: 0, penaltyHours: 0, penaltyAmount: 0,
+                    daySalary: bonus - deduction, bonus, deduction, reqHours, permission: "none"
                 };
             }
 
@@ -1005,17 +1166,25 @@
             let actualOut = toMs(log.outTime);
             if (!actualIn || !actualOut) {
                 return {
-                    workedMins: 0, otMins: 0, lateMins: 0, penaltyHours: 0, penaltyAmount: 0,
-                    daySalary: bonus - deduction, bonus, deduction, reqHours
+                    workedMins: 0, actualWorkedMins: 0, otMins: 0,
+                    lateMins: 0, arrivalLateMins: 0, penaltyHours: 0, penaltyAmount: 0,
+                    daySalary: bonus - deduction, bonus, deduction, reqHours, permission
                 };
             }
 
             const shiftTs = buildTimestamp(log.dateStr, shiftStartStr);
-            if (actualOut < actualIn) actualOut += 24 * 60 * 60 * 1000;
+            if (actualOut < actualIn) actualOut += 24 * 3600000;
 
-            const arrivalDiffMins = Math.max(0, Math.round((actualIn - shiftTs) / 60000));
-            const effectiveIn = actualIn <= shiftTs + graceMins * 60000 ? shiftTs : actualIn;
+            // 1. Allowed start shifts +120m if 2h AM permission is active
+            const permShiftOffsetMs = permission === "am2" ? 120 * 60000 : 0;
+            const allowedStartTs = shiftTs + permShiftOffsetMs;
 
+            // 2. Arrival lateness relative to allowedStartTs
+            const arrivalDiffMins = Math.max(0, Math.round((actualIn - allowedStartTs) / 60000));
+            const isWithinGrace = arrivalDiffMins <= graceMins;
+            const arrivalLateMins = isWithinGrace ? 0 : arrivalDiffMins;
+
+            // 3. Penalty beyond flexMins (60m): first 60m * 1.5, beyond * 2.0
             const lateMins = Math.max(0, arrivalDiffMins - flexMins);
             let penaltyHours = 0;
             if (lateMins > 0) {
@@ -1025,45 +1194,81 @@
             }
             const penaltyAmount = penaltyHours * hourlyRate;
 
-            const workedMins = Math.max(0, Math.round((actualOut - effectiveIn) / 60000));
-            const reqMins = Math.round(reqHours * 60);
-            const otMins = workedMins - reqMins;
+            // 4. Actual worked minutes (arriving earlier than shiftStart counts from shiftStart)
+            const clockStart = Math.max(actualIn, shiftTs);
+            const actualWorkedMins = Math.max(0, Math.round((actualOut - clockStart) / 60000));
+
+            // 5. Overtime & Credited Hours (EXACT v6.0 rules):
+            // - Overtime ONLY counts after completing FULL actual reqHours (9h), even if arrived within grace or with AM/PM permission!
+            // - With AM/PM 2h permission: +120m credit covers up to reqMins (no deficit if you worked 7h + 2h perm = 9h).
+            // - Within 15m grace (no perm): leaving at shiftStart + 9h covers full 9h with 0 deficit, while OT starts only after actualWorkedMins > 9h.
+            let otMins = 0;
+            let creditedMins = actualWorkedMins;
+
+            if (actualWorkedMins > reqMins) {
+                otMins = actualWorkedMins - reqMins;
+                creditedMins = actualWorkedMins;
+            } else {
+                const permCreditMins = (permission === "am2" || permission === "pm2") ? 120 : 0;
+                const graceCreditMins = (permission === "none" && isWithinGrace) ? arrivalDiffMins : 0;
+                creditedMins = Math.min(reqMins, actualWorkedMins + permCreditMins + graceCreditMins);
+                otMins = creditedMins - reqMins; // 0 or negative deficit
+            }
 
             let basePay = 0, otPay = 0;
             if (otMins >= 0) {
                 basePay = reqHours * hourlyRate;
                 otPay = (otMins / 60) * hourlyRate * otRate;
             } else {
-                basePay = (workedMins / 60) * hourlyRate;
+                basePay = (creditedMins / 60) * hourlyRate;
             }
 
             const daySalary = basePay + otPay - penaltyAmount + bonus - deduction;
             return {
-                workedMins, otMins, lateMins, penaltyHours, penaltyAmount,
-                daySalary, bonus, deduction, reqHours
+                workedMins: creditedMins,
+                actualWorkedMins,
+                otMins,
+                lateMins,
+                arrivalLateMins,
+                penaltyHours,
+                penaltyAmount,
+                daySalary,
+                bonus,
+                deduction,
+                reqHours,
+                permission
             };
         }
 
-        // 6. PUNCH IN / OUT & LIVE TIMER
+        // 6. PUNCH IN / OUT (SUPPORTS DAWN/OVERNIGHT SHIFTS + SAME-DAY RE-PUNCH)
         function getOpenLogForUser(userId) {
-            return logs.find(l => (l.userId || "admin") === userId && isWorkLog(l) && l.inTime && !l.outTime);
+            return logs.find(l => (l.userId || getPrimaryAdminId()) === userId && isWorkLog(l) && l.inTime && !l.outTime);
         }
 
-        function triggerAutoCheckoutIfNeeded() {
-            const today = getTodayStr();
-            const openOld = logs.filter(l => isWorkLog(l) && l.inTime && !l.outTime && l.dateStr < today);
-            if (openOld.length > 0) {
-                openOld.forEach(l => {
-                    const u = getUserById(l.userId);
-                    const req = Number(l.reqHours || u.settings.reqHours || 9);
-                    const shiftTs = buildTimestamp(l.dateStr, l.shiftStart || u.settings.shiftStart || "09:00");
-                    const start = Math.max(l.inTime, shiftTs);
-                    l.outTime = start + req * 3600000;
-                    l.notes = (l.notes ? l.notes + " | " : "") + (currentLang === "ar" ? "إغلاق تلقائي" : "Auto-checkout");
-                    persistLogCloud(l);
-                });
-                updateDashboard();
+        window.setQuickPermission = function(perm) {
+            quickPermission = perm;
+            const openLog = getOpenLogForUser(currentUserId);
+            if (openLog) {
+                openLog.permission = perm;
+                persistLogCloud(openLog);
             }
+            updatePermissionPillsUI();
+            updatePunchCard();
+        };
+
+        function updatePermissionPillsUI() {
+            const t = i18n[currentLang];
+            const labels = { none: t.permNone, am2: t.permAm2, pm2: t.permPm2 };
+            ["none", "am2", "pm2"].forEach(p => {
+                const btn = document.getElementById("permBtn_" + p);
+                if (!btn) return;
+                btn.innerText = labels[p];
+                if (quickPermission === p) {
+                    btn.className = "py-2 rounded-xl transition font-extrabold theme-bg text-white shadow-xs";
+                } else {
+                    btn.className = "py-2 rounded-xl transition font-extrabold app-subcard bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300";
+                }
+            });
         }
 
         window.handlePunch = function() {
@@ -1079,6 +1284,7 @@
                     inTime: now,
                     outTime: null,
                     leaveType: "work",
+                    permission: quickPermission,
                     reqHours: Number(user.settings.reqHours),
                     shiftStart: user.settings.shiftStart,
                     otRate: Number(user.settings.otRate),
@@ -1090,8 +1296,11 @@
                 logs = sortLogsList(logs);
                 persistLogCloud(newLog);
             } else {
+                // Dawn / Overnight shift: keeps original dateStr, records full duration until now!
                 openLog.outTime = now;
+                openLog.permission = quickPermission;
                 persistLogCloud(openLog);
+                quickPermission = "none";
             }
             updateDashboard();
         };
@@ -1103,45 +1312,75 @@
             document.getElementById("punchUserName").innerText = user.name;
 
             const openLog = getOpenLogForUser(user.id);
+            if (openLog) quickPermission = openLog.permission || "none";
+            updatePermissionPillsUI();
+
             const btn = document.getElementById("btnPunch");
-            const badge = document.getElementById("statusBadge");
-            const statusText = document.getElementById("statusText");
+            const badgeRing = document.getElementById("statusBadgeRing");
+            const badgeLin = document.getElementById("statusBadgeLin");
+            const txtRing = document.getElementById("statusTextRing");
+            const txtLin = document.getElementById("statusTextLin");
             const hint = document.getElementById("punchHint");
+            const reqSec = (Number(user.settings.reqHours) || 9) * 3600;
 
             if (timerInterval) clearInterval(timerInterval);
 
             if (openLog) {
                 btn.innerText = t.punchOut;
-                btn.className = "w-full py-3.5 rounded-xl text-white font-extrabold text-base shadow-md active:scale-[0.98] transition bg-red-600 hover:bg-red-700";
-                badge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300";
-                badge.firstElementChild.className = "w-2 h-2 rounded-full bg-green-500 animate-pulse";
-                statusText.innerText = t.statusIn;
-                hint.innerText = `${currentLang === "ar" ? "وقت الدخول:" : "In:"} ${formatTimeHHMM(openLog.inTime)}`;
+                btn.className = "w-full py-3.5 rounded-2xl text-white font-black text-base shadow-md active:scale-[0.98] transition bg-rose-600 hover:bg-rose-700";
+
+                const activeBadgeCls = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300";
+                badgeRing.className = activeBadgeCls + " mb-1";
+                badgeLin.className = activeBadgeCls;
+                badgeRing.firstElementChild.className = "w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse";
+                badgeLin.firstElementChild.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
+                txtRing.innerText = t.statusIn;
+                txtLin.innerText = t.statusIn;
+
+                const shiftTs = buildTimestamp(openLog.dateStr, openLog.shiftStart || user.settings.shiftStart || "09:00");
+                const clockStart = Math.max(openLog.inTime, shiftTs);
+                const otAfterTs = clockStart + reqSec * 1000;
+                const overnightNote = openLog.dateStr < getTodayStr() ? ` (${openLog.dateStr})` : "";
+                hint.innerHTML = `${currentLang === "ar" ? "دخول" : "In"}: <span class="num-en font-black">${formatTimeEn(openLog.inTime)}</span>${overnightNote} • ${currentLang === "ar" ? "إضافي بعد" : "OT after"} <span class="theme-text font-black num-en">${formatTimeEn(otAfterTs)}</span>`;
 
                 const tick = () => {
-                    const shiftTs = buildTimestamp(openLog.dateStr, openLog.shiftStart || user.settings.shiftStart || "09:00");
-                    const graceTs = shiftTs + (Number(user.settings.graceMins) || 0) * 60000;
-                    const effStart = openLog.inTime <= graceTs ? shiftTs : openLog.inTime;
-                    const diffSec = Math.max(0, Math.floor((Date.now() - effStart) / 1000));
+                    const diffSec = Math.max(0, Math.floor((Date.now() - clockStart) / 1000));
                     const hh = String(Math.floor(diffSec / 3600)).padStart(2, "0");
                     const mm = String(Math.floor((diffSec % 3600) / 60)).padStart(2, "0");
                     const ss = String(diffSec % 60).padStart(2, "0");
-                    document.getElementById("liveTimer").innerText = `${hh}:${mm}:${ss}`;
+                    const str = `${hh}:${mm}:${ss}`;
+                    document.getElementById("liveTimerRing").innerText = str;
+                    document.getElementById("liveTimerLin").innerText = str;
+
+                    const pct = Math.min(100, Math.round((diffSec / reqSec) * 100));
+                    document.documentElement.style.setProperty("--ring-pct", pct + "%");
+                    document.getElementById("ringSubText").innerText = `${pct}% of ${user.settings.reqHours}h`;
+                    document.getElementById("linearProgressBar").style.width = pct + "%";
                 };
                 tick();
                 timerInterval = setInterval(tick, 1000);
             } else {
                 btn.innerText = t.punchIn;
-                btn.className = "w-full py-3.5 rounded-xl text-white font-extrabold text-base shadow-md active:scale-[0.98] transition bg-green-600 hover:bg-green-700";
-                badge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300";
-                badge.firstElementChild.className = "w-2 h-2 rounded-full bg-gray-400";
-                statusText.innerText = t.statusOut;
-                hint.innerText = `${currentLang === "ar" ? "موعد الحضور:" : "Shift:"} ${user.settings.shiftStart}`;
-                document.getElementById("liveTimer").innerText = "00:00:00";
+                btn.className = "w-full py-3.5 rounded-2xl text-white font-black text-base shadow-md active:scale-[0.98] transition bg-emerald-600 hover:bg-emerald-700";
+
+                const idleBadgeCls = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300";
+                badgeRing.className = idleBadgeCls + " mb-1";
+                badgeLin.className = idleBadgeCls;
+                badgeRing.firstElementChild.className = "w-1.5 h-1.5 rounded-full bg-slate-400";
+                badgeLin.firstElementChild.className = "w-2 h-2 rounded-full bg-slate-400";
+                txtRing.innerText = t.statusOut;
+                txtLin.innerText = t.statusOut;
+                hint.innerHTML = `${currentLang === "ar" ? "موعد الحضور" : "Shift"}: <span class="num-en font-black">${user.settings.shiftStart}</span> • ${currentLang === "ar" ? "المطلوب" : "Req"}: <span class="num-en font-black">${user.settings.reqHours}h</span>`;
+
+                document.getElementById("liveTimerRing").innerText = "00:00:00";
+                document.getElementById("liveTimerLin").innerText = "00:00:00";
+                document.documentElement.style.setProperty("--ring-pct", "0%");
+                document.getElementById("ringSubText").innerText = `0% of ${user.settings.reqHours}h`;
+                document.getElementById("linearProgressBar").style.width = "0%";
             }
         }
 
-        // 7. SETTINGS & TABLE
+        // 7. SETTINGS, STATS & TABLE/CARDS RENDERING
         function syncActiveUserSettingsInputs() {
             const u = getActiveUser();
             const s = u.settings || DEFAULT_USER_SETTINGS;
@@ -1156,8 +1395,8 @@
             const ruleEl = document.getElementById("ui-rule-note");
             if (ruleEl) {
                 ruleEl.innerText = currentLang === "ar"
-                    ? `سماح ${s.graceMins}د • مرونة ${s.flexMins}د • تأخير 1.5x / 2x`
-                    : `Grace ${s.graceMins}m • Flex ${s.flexMins}m • Late 1.5x / 2x`;
+                    ? `سماح ${s.graceMins}د • مرونة ${s.flexMins}د • إضافي بعد ${s.reqHours}س فعلية`
+                    : `Grace ${s.graceMins}m • Flex ${s.flexMins}m • OT after ${s.reqHours}h actual`;
             }
         }
 
@@ -1185,6 +1424,25 @@
             renderTable();
         };
 
+        window.toggleListMode = function() {
+            listViewMode = listViewMode === "cards" ? "table" : "cards";
+            localStorage.setItem("wa2ty_list_mode", listViewMode);
+            updateListModeUI();
+            renderTable();
+        };
+
+        function updateListModeUI() {
+            const btn = document.getElementById("btnListMode");
+            const isCards = listViewMode === "cards";
+            if (btn) {
+                btn.innerText = isCards
+                    ? (currentLang === "ar" ? "📋 جدول" : "📋 Table")
+                    : (currentLang === "ar" ? "🗂️ بطاقات" : "🗂️ Cards");
+            }
+            document.getElementById("logsTableWrapper").classList.toggle("hidden", isCards);
+            document.getElementById("logsCardsWrapper").classList.toggle("hidden", !isCards);
+        }
+
         function getFilteredLogs() {
             const viewedUser = getViewedUser();
             const cutoffDay = parseInt(viewedUser.settings?.cutoffDay) || 0;
@@ -1192,11 +1450,13 @@
             const filterDateStr = document.getElementById("filterDate").value;
             const filterMonthStr = document.getElementById("filterMonth").value;
             const monthMode = document.getElementById("monthMode").value;
+            const primaryAdminId = getPrimaryAdminId();
 
             let rangeLabel = currentLang === "ar" ? "جميع السجلات" : "All Records";
 
             const filtered = logs.filter(log => {
-                if ((log.userId || "admin") !== viewedUserId) return false;
+                const owner = log.userId || primaryAdminId;
+                if (owner !== viewedUserId) return false;
                 if (filterType === "all") return true;
                 if (filterType === "day") {
                     rangeLabel = filterDateStr || "-";
@@ -1212,18 +1472,24 @@
                         const startDate = new Date(selYear, selMonth - 2, cutoffDay + 1);
                         const startStr = `${startDate.getFullYear()}-${String(startDate.getMonth() + 1).padStart(2, "0")}-${String(startDate.getDate()).padStart(2, "0")}`;
                         const endStr = `${endDate.getFullYear()}-${String(endDate.getMonth() + 1).padStart(2, "0")}-${String(endDate.getDate()).padStart(2, "0")}`;
-                        rangeLabel = `${currentLang === "ar" ? "دورة الرواتب:" : "Payroll Cycle:"} ${startStr} ➔ ${endStr}`;
+                        rangeLabel = `${startStr} ➔ ${endStr}`;
                         return log.dateStr >= startStr && log.dateStr <= endStr;
                     }
                 }
                 return true;
             });
-
             return { filtered, rangeLabel };
+        }
+
+        function getPermissionBadgeHTML(perm) {
+            if (perm === "am2") return `<span class="px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 font-extrabold whitespace-nowrap">🌅 2h AM</span>`;
+            if (perm === "pm2") return `<span class="px-2 py-0.5 rounded-full bg-violet-50 dark:bg-violet-900/40 text-violet-700 dark:text-violet-300 font-extrabold whitespace-nowrap">🌇 2h PM</span>`;
+            return "";
         }
 
         window.renderTable = function() {
             const tbody = document.getElementById("logsTableBody");
+            const cardsBox = document.getElementById("logsCardsWrapper");
             const emptyState = document.getElementById("emptyState");
             const viewedUser = getViewedUser();
             const editable = canEditViewedLogs();
@@ -1234,67 +1500,153 @@
             document.getElementById("periodRangeBadge").innerText = `📅 ${rangeLabel}`;
 
             tbody.innerHTML = "";
+            cardsBox.innerHTML = "";
+
             let totalSalary = 0, totalWorkedMins = 0, totalOtMins = 0, totalPenalty = 0, totalFin = 0;
+            let workDays = 0, lateDays = 0, totalLateMins = 0, amPerms = 0, pmPerms = 0, leaveDays = 0;
 
             if (filtered.length === 0) {
                 emptyState.classList.remove("hidden");
+                document.getElementById("logsTableWrapper").classList.add("hidden");
+                cardsBox.classList.add("hidden");
             } else {
                 emptyState.classList.add("hidden");
+                updateListModeUI();
+
                 filtered.forEach(log => {
                     const workDay = isWorkLog(log);
                     const calc = calculateLogMetrics(log, viewedUser.settings);
+
                     totalSalary += calc.daySalary;
                     totalWorkedMins += calc.workedMins;
                     totalOtMins += calc.otMins;
                     totalPenalty += calc.penaltyAmount;
                     totalFin += (calc.bonus - calc.deduction);
 
-                    const typeBadge = log.leaveType === "paid"
-                        ? `<span class="px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 font-bold">${t.paid}</span>`
-                        : log.leaveType === "unpaid"
-                        ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 font-bold">${t.unpaid}</span>`
-                        : `<span class="px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 font-bold">${t.work}</span>`;
+                    if (workDay) {
+                        workDays++;
+                        if (calc.arrivalLateMins > 0) {
+                            lateDays++;
+                            totalLateMins += calc.arrivalLateMins;
+                        }
+                        if (calc.permission === "am2") amPerms++;
+                        if (calc.permission === "pm2") pmPerms++;
+                    } else {
+                        leaveDays++;
+                    }
 
-                    const otClass = calc.otMins > 0 ? "text-green-600 dark:text-green-400 font-extrabold"
-                        : calc.otMins < 0 ? "text-red-600 dark:text-red-400 font-extrabold"
-                        : "text-gray-400";
+                    const typeBadge = log.leaveType === "paid"
+                        ? `<span class="px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-300 font-extrabold whitespace-nowrap">${t.paid}</span>`
+                        : log.leaveType === "unpaid"
+                        ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 font-extrabold whitespace-nowrap">${t.unpaid}</span>`
+                        : (getPermissionBadgeHTML(calc.permission) || `<span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 font-bold whitespace-nowrap">${t.work}</span>`);
+
+                    const nextDayTag = isNextDayCheckout(log) ? `<span class="text-[9px] px-1 rounded bg-rose-100 dark:bg-rose-900/50 text-rose-600 dark:text-rose-300 font-black">+1</span>` : "";
+                    const inDisplay = workDay ? formatTimeEn(log.inTime) : "-";
+                    const outDisplay = workDay ? `${formatTimeEn(log.outTime)} ${nextDayTag}` : "-";
+
+                    const otClass = calc.otMins > 0 ? "text-emerald-600 dark:text-emerald-400 font-black"
+                        : calc.otMins < 0 ? "text-rose-600 dark:text-rose-400 font-black"
+                        : "text-slate-400";
 
                     const netFin = calc.bonus - calc.deduction;
+
+                    // 1) Table Row
                     const tr = document.createElement("tr");
-                    tr.className = "hover:bg-gray-50 dark:hover:bg-gray-700/50 cursor-pointer transition";
+                    tr.className = "app-table-row hover:bg-slate-50 dark:hover:bg-slate-700/40 cursor-pointer transition";
                     tr.onclick = () => openDetailCard(log.id);
                     tr.innerHTML = `
-                        <td class="py-2.5 px-2 font-bold">${getDayName(log.dateStr)}</td>
-                        <td class="py-2.5 px-2 font-mono font-bold" dir="ltr">${log.dateStr}</td>
-                        <td class="py-2.5 px-2 font-mono font-semibold text-green-700 dark:text-green-400" dir="ltr">${workDay ? formatTimeHHMM(log.inTime) : "-"}</td>
-                        <td class="py-2.5 px-2 font-mono font-semibold text-red-700 dark:text-red-400" dir="ltr">${workDay ? formatTimeHHMM(log.outTime) : "-"}</td>
-                        <td class="py-2.5 px-2">${typeBadge}</td>
-                        <td class="py-2.5 px-2 font-mono font-bold" dir="ltr">${formatMinutesToTime(calc.workedMins)}</td>
-                        <td class="py-2.5 px-2 font-mono ${otClass}" dir="ltr">${formatMinutesToTime(calc.otMins, true)}</td>
-                        <td class="py-2.5 px-2 font-mono ${calc.penaltyAmount > 0 ? 'text-red-600 font-extrabold' : 'text-gray-400'}" dir="ltr">${calc.penaltyAmount > 0 ? '-' + calc.penaltyAmount.toFixed(1) : '0'}</td>
-                        <td class="py-2.5 px-2 font-mono ${netFin > 0 ? 'text-green-600 font-bold' : netFin < 0 ? 'text-red-600 font-bold' : 'text-gray-400'}" dir="ltr">${netFin !== 0 ? (netFin > 0 ? '+' : '') + netFin : '0'}</td>
-                        <td class="py-2.5 px-2 max-w-[110px] truncate text-gray-500">${log.notes || "-"}</td>
-                        <td class="py-2.5 px-2 no-print" onclick="event.stopPropagation()">
+                        <td class="py-3 px-2.5 font-black theme-text whitespace-nowrap">${getDayName(log.dateStr)}</td>
+                        <td class="py-3 px-2.5 font-mono font-bold whitespace-nowrap num-en">${log.dateStr}</td>
+                        <td class="py-3 px-2.5 font-mono font-bold text-emerald-700 dark:text-emerald-400 whitespace-nowrap num-en">${inDisplay}</td>
+                        <td class="py-3 px-2.5 font-mono font-bold text-rose-600 dark:text-rose-400 whitespace-nowrap num-en">${outDisplay}</td>
+                        <td class="py-3 px-2.5">${typeBadge}</td>
+                        <td class="py-3 px-2.5 font-mono font-black whitespace-nowrap num-en">${formatMinutesToTime(calc.workedMins)}</td>
+                        <td class="py-3 px-2.5 font-mono whitespace-nowrap num-en ${otClass}">${formatMinutesToTime(calc.otMins, true)}</td>
+                        <td class="py-3 px-2.5 font-mono whitespace-nowrap num-en ${calc.penaltyAmount > 0 ? 'text-rose-600 font-black' : 'text-slate-400'}">${calc.penaltyAmount > 0 ? '-' + calc.penaltyAmount.toFixed(1) : (calc.arrivalLateMins > 0 ? calc.arrivalLateMins + 'm' : '0')}</td>
+                        <td class="py-3 px-2.5 font-mono whitespace-nowrap num-en ${netFin > 0 ? 'text-emerald-600 font-bold' : netFin < 0 ? 'text-rose-600 font-bold' : 'text-slate-400'}">${netFin !== 0 ? (netFin > 0 ? '+' : '') + netFin : '0'}</td>
+                        <td class="py-3 px-2.5 max-w-[110px] truncate app-muted text-slate-500">${log.notes || "-"}</td>
+                        <td class="py-3 px-2.5 no-print whitespace-nowrap" onclick="event.stopPropagation()">
                             ${editable ? `
                                 <div class="flex items-center justify-center gap-1">
-                                    <button onclick="openLogModal('${log.id}')" class="p-1.5 rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-blue-100 dark:hover:bg-blue-900/40" title="${t.edit}">✏️</button>
-                                    <button onclick="confirmDeleteLog('${log.id}')" class="p-1.5 rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-red-100 dark:hover:bg-red-900/40" title="${t.delete}">🗑️</button>
+                                    <button onclick="openLogModal('${log.id}')" class="app-subcard p-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 hover:opacity-80" title="${t.edit}">✏️</button>
+                                    <button onclick="confirmDeleteLog('${log.id}')" class="app-subcard p-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 hover:opacity-80" title="${t.delete}">🗑️</button>
                                 </div>
-                            ` : `<span class="text-gray-400">👁️</span>`}
+                            ` : `<span class="text-slate-400">👁️</span>`}
                         </td>
                     `;
                     tbody.appendChild(tr);
+
+                    // 2) Modern Daily Card (Bento View)
+                    const borderAccent = !workDay ? "border-r-purple-500"
+                        : calc.permission !== "none" ? "border-r-indigo-500"
+                        : calc.otMins > 0 ? "border-r-emerald-500"
+                        : (calc.otMins < 0 || calc.penaltyAmount > 0) ? "border-r-rose-500"
+                        : "border-r-blue-500";
+
+                    const card = document.createElement("div");
+                    card.className = `app-card bg-white dark:bg-slate-800 rounded-2xl p-3.5 shadow-xs border border-slate-200/75 dark:border-slate-700/75 border-r-4 ${borderAccent} flex flex-wrap items-center justify-between gap-3 hover:shadow-md transition cursor-pointer`;
+                    card.onclick = () => openDetailCard(log.id);
+                    card.innerHTML = `
+                        <div class="flex items-center gap-3 min-w-[185px]">
+                            <div class="px-3 py-2 rounded-xl theme-soft-bg text-center">
+                                <div class="text-xs font-black theme-text whitespace-nowrap">${getDayName(log.dateStr)}</div>
+                                <div class="text-[11px] font-mono font-bold whitespace-nowrap num-en mt-0.5">${log.dateStr}</div>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-1.5 text-xs font-mono font-bold">
+                                    <span class="text-emerald-700 dark:text-emerald-400 num-en">${inDisplay}</span>
+                                    <span class="opacity-40">➔</span>
+                                    <span class="text-rose-600 dark:text-rose-400 num-en">${outDisplay}</span>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-1.5 mt-1 text-[10px]">
+                                    ${typeBadge}
+                                    ${log.notes ? `<span class="app-muted text-slate-500 truncate max-w-[130px] font-semibold">• ${log.notes}</span>` : ""}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4 text-xs">
+                            <div class="text-center">
+                                <div class="text-[10px] app-muted text-slate-400 font-bold">${t.thWorked}</div>
+                                <div class="font-black font-mono num-en">${formatMinutesToTime(calc.workedMins)}</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-[10px] app-muted text-slate-400 font-bold">${t.thOt}</div>
+                                <div class="font-black font-mono num-en ${otClass}">${formatMinutesToTime(calc.otMins, true)}</div>
+                            </div>
+                            ${editable ? `
+                                <div class="flex gap-1" onclick="event.stopPropagation()">
+                                    <button onclick="openLogModal('${log.id}')" class="app-subcard w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center">✏️</button>
+                                    <button onclick="confirmDeleteLog('${log.id}')" class="app-subcard w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center">🗑️</button>
+                                </div>
+                            ` : ""}
+                        </div>
+                    `;
+                    cardsBox.appendChild(card);
                 });
             }
 
-            document.getElementById("summaryDaysCount").innerText = `${filtered.length} ${currentLang === "ar" ? "يوم" : "days"}`;
+            // Update Salary Summary
+            document.getElementById("summaryDaysCount").innerText = `${filtered.length} ${currentLang === "ar" ? "يوم" : "d"}`;
             document.getElementById("sumSalary").innerText = totalSalary.toFixed(2);
             document.getElementById("sumHours").innerText = formatMinutesToTime(totalWorkedMins);
             const sumOtEl = document.getElementById("sumOt");
             sumOtEl.innerText = formatMinutesToTime(totalOtMins, true);
-            sumOtEl.className = `font-extrabold text-sm mt-0.5 ${totalOtMins >= 0 ? 'text-green-700 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`;
+            sumOtEl.className = `font-black text-sm mt-0.5 num-en ${totalOtMins >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
             document.getElementById("sumPenalty").innerText = totalPenalty > 0 ? `-${totalPenalty.toFixed(2)}` : "0.00";
             document.getElementById("sumFin").innerText = (totalFin > 0 ? "+" : "") + totalFin.toFixed(2);
+
+            // Update KPI Statistics Strip
+            document.getElementById("statWorkDays").innerText = workDays;
+            document.getElementById("statLateDays").innerText = lateDays;
+            document.getElementById("statLateMins").innerText = totalLateMins;
+            document.getElementById("statPerms").innerText = amPerms + pmPerms;
+            document.getElementById("statPermsDetail").innerText = `${amPerms} AM • ${pmPerms} PM`;
+            document.getElementById("statLeaveDays").innerText = leaveDays;
+            const stOtEl = document.getElementById("statNetOt");
+            stOtEl.innerText = formatMinutesToTime(totalOtMins, true);
+            stOtEl.className = `text-2xl font-black num-en ${totalOtMins >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
+            document.getElementById("statTotalHrs").innerText = formatMinutesToTime(totalWorkedMins);
         };
 
         function updateDashboard() {
@@ -1304,58 +1656,60 @@
             renderTable();
         }
 
-        // 8. DETAIL CARD & ADD/EDIT MODAL
+        // 8. DETAIL CARD & ADD/EDIT LOG MODAL
         window.openDetailCard = function(logId) {
             const log = logs.find(l => l.id === logId);
             if (!log) return;
-            const user = getUserById(log.userId || "admin");
+            const user = getUserById(log.userId || getPrimaryAdminId());
             const workDay = isWorkLog(log);
             const calc = calculateLogMetrics(log, user.settings);
             const t = i18n[currentLang];
             const editable = canEditViewedLogs();
+            const nextDayTag = isNextDayCheckout(log) ? " (+1)" : "";
 
             document.getElementById("detDayName").innerText = `${user.icon} ${user.name} • ${getDayName(log.dateStr)}`;
             document.getElementById("detDateStr").innerText = log.dateStr;
 
             document.getElementById("detBody").innerHTML = `
                 <div class="grid grid-cols-2 gap-2">
-                    <div class="p-3 rounded-xl bg-gray-50 dark:bg-gray-700/60">
-                        <div class="text-gray-400 font-bold">${t.thIn}</div>
-                        <div class="text-sm font-black mt-0.5 text-green-700 dark:text-green-400" dir="ltr">${workDay ? formatTimeHHMM(log.inTime) : "-"}</div>
+                    <div class="app-subcard p-3 rounded-2xl bg-slate-50 dark:bg-slate-700/60">
+                        <div class="app-muted text-slate-400 font-bold">${t.thIn}</div>
+                        <div class="text-sm font-black mt-0.5 text-emerald-600 dark:text-emerald-400 num-en">${workDay ? formatTimeEn(log.inTime) : "-"}</div>
                     </div>
-                    <div class="p-3 rounded-xl bg-gray-50 dark:bg-gray-700/60">
-                        <div class="text-gray-400 font-bold">${t.thOut}</div>
-                        <div class="text-sm font-black mt-0.5 text-red-700 dark:text-red-400" dir="ltr">${workDay ? formatTimeHHMM(log.outTime) : "-"}</div>
+                    <div class="app-subcard p-3 rounded-2xl bg-slate-50 dark:bg-slate-700/60">
+                        <div class="app-muted text-slate-400 font-bold">${t.thOut}</div>
+                        <div class="text-sm font-black mt-0.5 text-rose-600 dark:text-rose-400 num-en">${workDay ? formatTimeEn(log.outTime) + nextDayTag : "-"}</div>
                     </div>
-                    <div class="p-3 rounded-xl bg-gray-50 dark:bg-gray-700/60">
-                        <div class="text-gray-400 font-bold">${t.thWorked}</div>
-                        <div class="text-sm font-black mt-0.5" dir="ltr">${formatMinutesToTime(calc.workedMins)}</div>
+                    <div class="app-subcard p-3 rounded-2xl bg-slate-50 dark:bg-slate-700/60">
+                        <div class="app-muted text-slate-400 font-bold">${t.thWorked}</div>
+                        <div class="text-sm font-black mt-0.5 num-en">${formatMinutesToTime(calc.workedMins)}</div>
                     </div>
-                    <div class="p-3 rounded-xl bg-gray-50 dark:bg-gray-700/60">
-                        <div class="text-gray-400 font-bold">${t.thOt}</div>
-                        <div class="text-sm font-black mt-0.5 ${calc.otMins >= 0 ? 'text-green-600' : 'text-red-600'}" dir="ltr">${formatMinutesToTime(calc.otMins, true)}</div>
+                    <div class="app-subcard p-3 rounded-2xl bg-slate-50 dark:bg-slate-700/60">
+                        <div class="app-muted text-slate-400 font-bold">${t.thOt}</div>
+                        <div class="text-sm font-black mt-0.5 num-en ${calc.otMins >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatMinutesToTime(calc.otMins, true)}</div>
                     </div>
-                    <div class="p-3 rounded-xl bg-red-50 dark:bg-red-900/20">
-                        <div class="text-red-500 font-bold">${t.thPenalty}</div>
-                        <div class="text-sm font-black mt-0.5 text-red-600" dir="ltr">${calc.penaltyAmount > 0 ? '-' + calc.penaltyAmount.toFixed(2) : '0.00'}</div>
+                    <div class="app-subcard p-3 rounded-2xl bg-rose-50 dark:bg-rose-900/20">
+                        <div class="text-rose-500 font-bold">${t.thPenalty} (${calc.arrivalLateMins}m)</div>
+                        <div class="text-sm font-black mt-0.5 text-rose-600 num-en">${calc.penaltyAmount > 0 ? '-' + calc.penaltyAmount.toFixed(2) : '0.00'}</div>
                     </div>
-                    <div class="p-3 rounded-xl theme-soft-bg">
+                    <div class="p-3 rounded-2xl theme-soft-bg">
                         <div class="theme-text font-bold">${currentLang === "ar" ? "أجر اليوم" : "Day Salary"}</div>
-                        <div class="text-sm font-black mt-0.5 theme-text" dir="ltr">${calc.daySalary.toFixed(2)}</div>
+                        <div class="text-sm font-black mt-0.5 theme-text num-en">${calc.daySalary.toFixed(2)}</div>
                     </div>
                 </div>
-                <div class="p-3 rounded-xl bg-gray-50 dark:bg-gray-700/60 flex justify-between">
-                    <span class="text-gray-500 font-bold">${t.thFin}:</span>
-                    <span class="font-extrabold" dir="ltr">+${calc.bonus} / -${calc.deduction}</span>
+                ${calc.permission !== "none" ? `<div class="p-3 rounded-2xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 font-extrabold text-center">${calc.permission === "am2" ? t.permAm2 : t.permPm2}</div>` : ""}
+                <div class="app-subcard p-3 rounded-2xl bg-slate-50 dark:bg-slate-700/60 flex justify-between">
+                    <span class="app-muted text-slate-500 font-bold">${t.thFin}:</span>
+                    <span class="font-black num-en">+${calc.bonus} / -${calc.deduction}</span>
                 </div>
-                ${log.notes ? `<div class="p-3 rounded-xl bg-gray-50 dark:bg-gray-700/60"><span class="text-gray-400 font-bold block mb-0.5">${t.thNotes}:</span><span class="font-bold">${log.notes}</span></div>` : ""}
+                ${log.notes ? `<div class="app-subcard p-3 rounded-2xl bg-slate-50 dark:bg-slate-700/60"><span class="app-muted text-slate-400 font-bold block mb-0.5">${t.thNotes}:</span><span class="font-bold">${log.notes}</span></div>` : ""}
             `;
 
             const actBox = document.getElementById("detActions");
             actBox.innerHTML = editable ? `
-                <button onclick="closeModal('detailModal'); openLogModal('${log.id}')" class="py-2.5 rounded-xl theme-bg text-white font-extrabold text-xs">✏️ ${t.edit}</button>
-                <button onclick="closeModal('detailModal'); confirmDeleteLog('${log.id}')" class="py-2.5 rounded-xl bg-red-600 text-white font-extrabold text-xs">🗑️ ${t.delete}</button>
-            ` : `<button onclick="closeModal('detailModal')" class="col-span-2 py-2.5 rounded-xl bg-gray-200 dark:bg-gray-700 font-extrabold text-xs">${t.ok}</button>`;
+                <button onclick="closeModal('detailModal'); openLogModal('${log.id}')" class="py-2.5 rounded-xl theme-bg text-white font-black text-xs">✏️ ${t.edit}</button>
+                <button onclick="closeModal('detailModal'); confirmDeleteLog('${log.id}')" class="py-2.5 rounded-xl bg-rose-600 text-white font-black text-xs">🗑️ ${t.delete}</button>
+            ` : `<button onclick="closeModal('detailModal')" class="col-span-2 app-subcard py-2.5 rounded-xl bg-slate-200 dark:bg-slate-700 font-black text-xs">${t.ok}</button>`;
 
             openModal("detailModal");
         };
@@ -1363,8 +1717,10 @@
         window.toggleModalTimeInputs = function() {
             const isWork = document.getElementById("mLeaveType").value === "work";
             document.getElementById("mTimeGroup").classList.toggle("opacity-40", !isWork);
+            document.getElementById("mPermGroup").classList.toggle("opacity-40", !isWork);
             document.getElementById("mInTime").disabled = !isWork;
             document.getElementById("mOutTime").disabled = !isWork;
+            document.getElementById("mPermission").disabled = !isWork;
         };
 
         window.openLogModal = function(logId = null) {
@@ -1381,6 +1737,7 @@
                 if (!log) return;
                 document.getElementById("mDate").value = log.dateStr;
                 document.getElementById("mLeaveType").value = isWorkLog(log) ? "work" : log.leaveType;
+                document.getElementById("mPermission").value = log.permission || "none";
                 document.getElementById("mInTime").value = formatTimeInput(log.inTime);
                 document.getElementById("mOutTime").value = formatTimeInput(log.outTime);
                 document.getElementById("mReqHours").value = log.reqHours ?? s.reqHours;
@@ -1392,6 +1749,7 @@
             } else {
                 document.getElementById("mDate").value = getTodayStr();
                 document.getElementById("mLeaveType").value = "work";
+                document.getElementById("mPermission").value = "none";
                 document.getElementById("mInTime").value = s.shiftStart || "09:00";
                 document.getElementById("mOutTime").value = "18:00";
                 document.getElementById("mReqHours").value = s.reqHours;
@@ -1429,6 +1787,7 @@
                 inTime,
                 outTime,
                 leaveType,
+                permission: leaveType === "work" ? document.getElementById("mPermission").value : "none",
                 reqHours: Number(document.getElementById("mReqHours").value) || 9,
                 shiftStart: document.getElementById("mShiftStart").value || "09:00",
                 otRate: Math.max(0, Number(document.getElementById("mOtRate").value) || 0),
@@ -1456,11 +1815,60 @@
             });
         };
 
-        // 9. USERS, ADMIN & UNIFIED SETTINGS
+        // 9. LAYOUT SWITCHER (BENTO / FINTECH / HR PRO), COLORS & USERS
+        window.applyAppLayout = function(layoutId) {
+            currentLayout = ["bento", "fintech", "hrpro"].includes(layoutId) ? layoutId : "bento";
+            localStorage.setItem("wa2ty_layout", currentLayout);
+
+            document.body.classList.remove("layout-bento", "layout-fintech", "layout-hrpro");
+            document.body.classList.add("layout-" + currentLayout);
+
+            // Toggle circular gauge (Bento) vs linear bar (Fintech / HR Pro)
+            const isBento = currentLayout === "bento";
+            document.getElementById("bentoRingBox").classList.toggle("hidden", !isBento);
+            document.getElementById("linearTimerBox").classList.toggle("hidden", isBento);
+
+            // Adjust desktop column spans per layout
+            const c0 = document.getElementById("dashCard0");
+            const c1 = document.getElementById("dashCard1");
+            const c2 = document.getElementById("dashCard2");
+            c0.classList.remove("lg:col-span-5", "lg:col-span-4", "lg:order-1", "lg:order-2");
+            c1.classList.remove("lg:col-span-4", "lg:col-span-3", "lg:order-1", "lg:order-2");
+            c2.classList.remove("lg:col-span-3", "lg:col-span-4", "lg:col-span-5", "lg:order-3");
+
+            if (currentLayout === "bento") {
+                c0.classList.add("lg:col-span-5");
+                c1.classList.add("lg:col-span-4");
+                c2.classList.add("lg:col-span-3");
+            } else if (currentLayout === "fintech") {
+                c1.classList.add("lg:col-span-4", "lg:order-1");
+                c0.classList.add("lg:col-span-4", "lg:order-2");
+                c2.classList.add("lg:col-span-4", "lg:order-3");
+            } else {
+                c0.classList.add("lg:col-span-4");
+                c2.classList.add("lg:col-span-4");
+                c1.classList.add("lg:col-span-4");
+            }
+
+            // Highlight selected layout button in Settings
+            ["bento", "fintech", "hrpro"].forEach(id => {
+                const btn = document.getElementById("layBtn_" + id);
+                if (!btn) return;
+                if (id === currentLayout) {
+                    btn.className = "p-3 rounded-2xl border-2 theme-border theme-soft-bg text-start transition shadow-xs";
+                } else {
+                    btn.className = "p-3 rounded-2xl border-2 border-transparent app-subcard bg-slate-50 dark:bg-slate-700/50 text-start transition";
+                }
+            });
+
+            // Default list view preference when switching layouts
+            listViewMode = isBento ? "cards" : "table";
+            localStorage.setItem("wa2ty_list_mode", listViewMode);
+            updateListModeUI();
+            renderTable();
+        };
+
         function refreshUserUI() {
-            const active = getActiveUser();
-            document.getElementById("headerUserIcon").innerText = active.icon;
-            document.getElementById("headerUserName").innerText = active.name;
             const sel = document.getElementById("viewUserSelect");
             sel.innerHTML = users.map(u => `<option value="${u.id}" ${u.id === viewedUserId ? "selected" : ""}>${u.icon} ${u.name}</option>`).join("");
         }
@@ -1477,15 +1885,15 @@
 
             const list = document.getElementById("switchUserList");
             list.innerHTML = users.map(u => `
-                <button onclick="selectSwitchUser('${u.id}')" class="w-full p-3 rounded-xl flex items-center justify-between border ${u.id === currentUserId ? 'theme-soft-bg theme-border' : 'bg-gray-50 dark:bg-gray-700/50 border-transparent'} hover:opacity-90 transition">
+                <button onclick="selectSwitchUser('${u.id}')" class="w-full p-3 rounded-2xl flex items-center justify-between border ${u.id === currentUserId ? 'theme-soft-bg theme-border' : 'app-subcard bg-slate-50 dark:bg-slate-700/50 border-transparent'} hover:opacity-90 transition">
                     <div class="flex items-center gap-3">
                         <span class="text-2xl">${u.icon}</span>
                         <div class="text-start">
-                            <div class="font-extrabold text-sm">${u.name}</div>
-                            <div class="text-[11px] text-gray-500">${u.role === "admin" ? "Admin" : (currentLang === "ar" ? "موظف" : "Employee")} ${u.pin ? "🔒" : ""}</div>
+                            <div class="font-black text-sm">${u.name}</div>
+                            <div class="text-[11px] app-muted text-slate-500">${u.role === "admin" ? "Admin" : (currentLang === "ar" ? "موظف" : "Employee")} ${u.pin ? "🔒" : ""}</div>
                         </div>
                     </div>
-                    ${u.id === currentUserId ? '<span class="text-xs font-bold theme-text">✓</span>' : ''}
+                    ${u.id === currentUserId ? '<span class="text-xs font-black theme-text">✓</span>' : ''}
                 </button>
             `).join("");
             openModal("switchUserModal");
@@ -1505,8 +1913,7 @@
 
         window.verifyPinAndSwitch = function() {
             const u = getUserById(pendingPinUserId);
-            const entered = document.getElementById("pinInput").value.trim();
-            if (entered === String(u.pin)) completeUserSwitch(u.id);
+            if (document.getElementById("pinInput").value.trim() === String(u.pin)) completeUserSwitch(u.id);
             else showAlert("🔒", currentLang === "ar" ? "رمز PIN غير صحيح" : "Incorrect PIN");
         };
 
@@ -1530,15 +1937,15 @@
             const isTheme = tab === "theme";
             document.getElementById("tabPanelTheme").classList.toggle("hidden", !isTheme);
             document.getElementById("tabPanelUsers").classList.toggle("hidden", isTheme);
-            document.getElementById("tabBtnTheme").className = `py-2 rounded-lg transition ${isTheme ? "theme-bg text-white shadow-sm" : "text-gray-600 dark:text-gray-300"}`;
-            document.getElementById("tabBtnUsers").className = `py-2 rounded-lg transition ${!isTheme ? "theme-bg text-white shadow-sm" : "text-gray-600 dark:text-gray-300"}`;
+            document.getElementById("tabBtnTheme").className = `py-2 rounded-xl transition ${isTheme ? "theme-bg text-white shadow-xs" : "app-muted text-slate-500"}`;
+            document.getElementById("tabBtnUsers").className = `py-2 rounded-xl transition ${!isTheme ? "theme-bg text-white shadow-xs" : "app-muted text-slate-500"}`;
         };
 
         function renderColorPalette() {
             const grid = document.getElementById("colorPaletteGrid");
             grid.innerHTML = COLOR_THEMES.map(th => `
-                <button onclick="applyColorTheme('${th.id}')" class="p-2 rounded-xl border-2 flex flex-col items-center gap-1 transition ${currentThemeId === th.id ? 'border-gray-800 dark:border-white scale-105' : 'border-transparent bg-gray-50 dark:bg-gray-700/50'}">
-                    <span class="w-8 h-8 rounded-full shadow-sm" style="background:${th.primary}"></span>
+                <button onclick="applyColorTheme('${th.id}')" class="p-2 rounded-2xl border-2 flex flex-col items-center gap-1 transition ${currentThemeId === th.id ? 'border-slate-800 dark:border-white scale-105' : 'border-transparent app-subcard bg-slate-50 dark:bg-slate-700/50'}">
+                    <span class="w-7 h-7 rounded-full shadow-sm" style="background:${th.primary}"></span>
                     <span class="text-[10px] font-bold">${th.name}</span>
                 </button>
             `).join("");
@@ -1562,36 +1969,33 @@
         function renderIconPicker() {
             const grid = document.getElementById("iconPickerGrid");
             grid.innerHTML = AVAILABLE_ICONS.map(ic => `
-                <button type="button" onclick="pickUserIcon('${ic}')" class="h-9 rounded-lg text-lg flex items-center justify-center border transition ${selectedUserIcon === ic ? 'theme-soft-bg theme-border scale-110' : 'border-transparent bg-white dark:bg-gray-800'}">
+                <button type="button" onclick="pickUserIcon('${ic}')" class="h-9 rounded-xl text-lg flex items-center justify-center border transition ${selectedUserIcon === ic ? 'theme-soft-bg theme-border scale-110' : 'border-transparent app-card bg-white dark:bg-slate-800'}">
                     ${ic}
                 </button>
             `).join("");
         }
-
-        window.pickUserIcon = function(ic) {
-            selectedUserIcon = ic;
-            renderIconPicker();
-        };
+        window.pickUserIcon = function(ic) { selectedUserIcon = ic; renderIconPicker(); };
 
         function renderUsersManagementList() {
             const active = getActiveUser();
             const isAdmin = active.role === "admin";
             document.getElementById("userFormBox").classList.toggle("hidden", !isAdmin);
 
+            const adminCount = users.filter(u => u.role === "admin").length;
             const box = document.getElementById("usersListContainer");
             box.innerHTML = users.map(u => `
-                <div class="p-2.5 rounded-xl bg-gray-50 dark:bg-gray-700/60 flex items-center justify-between text-xs">
+                <div class="app-subcard p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-700/60 flex items-center justify-between text-xs">
                     <div class="flex items-center gap-2.5">
                         <span class="text-2xl">${u.icon}</span>
                         <div>
-                            <div class="font-extrabold">${u.name}</div>
-                            <div class="text-[10px] text-gray-500">${u.role === "admin" ? "Admin" : "Employee"} • ${u.settings.hourlyRate}/hr</div>
+                            <div class="font-black">${u.name}</div>
+                            <div class="text-[10px] app-muted text-slate-500 num-en">${u.role === "admin" ? "Admin" : "Employee"} • ${u.settings.hourlyRate}/hr</div>
                         </div>
                     </div>
                     ${isAdmin ? `
                         <div class="flex gap-1">
-                            <button onclick="startEditUser('${u.id}')" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-gray-800 shadow-sm">✏️</button>
-                            ${u.id !== "admin" ? `<button onclick="deleteUser('${u.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 dark:bg-red-900/30 text-red-600">🗑️</button>` : ""}
+                            <button onclick="startEditUser('${u.id}')" class="app-card px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 shadow-xs">✏️</button>
+                            ${!(u.role === "admin" && adminCount <= 1) ? `<button onclick="deleteUser('${u.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-900/30 text-rose-600">🗑️</button>` : ""}
                         </div>
                     ` : ""}
                 </div>
@@ -1601,10 +2005,11 @@
         window.startEditUser = function(uid) {
             const u = getUserById(uid);
             const t = i18n[currentLang];
+            const isOnlyAdmin = u.role === "admin" && users.filter(x => x.role === "admin").length <= 1;
             document.getElementById("editUserId").value = u.id;
             document.getElementById("uName").value = u.name;
             document.getElementById("uRole").value = u.role;
-            document.getElementById("uRole").disabled = (u.id === "admin");
+            document.getElementById("uRole").disabled = isOnlyAdmin;
             document.getElementById("uPin").value = u.pin || "";
             document.getElementById("uHourlyRate").value = u.settings.hourlyRate || 0;
             selectedUserIcon = u.icon || "👤";
@@ -1640,7 +2045,7 @@
             if (editId) {
                 const u = getUserById(editId);
                 u.name = name;
-                if (u.id !== "admin") u.role = role;
+                if (!document.getElementById("uRole").disabled) u.role = role;
                 u.pin = pin;
                 u.icon = selectedUserIcon;
                 u.settings.hourlyRate = rate;
@@ -1648,9 +2053,7 @@
             } else {
                 const newUser = normalizeUser({
                     id: "emp_" + Date.now(),
-                    name,
-                    role,
-                    pin,
+                    name, role, pin,
                     icon: selectedUserIcon,
                     settings: { ...DEFAULT_USER_SETTINGS, hourlyRate: rate }
                 });
@@ -1663,57 +2066,110 @@
         };
 
         window.deleteUser = function(uid) {
-            if (uid === "admin") return;
-            showConfirm("🗑️", i18n[currentLang].confirmDelTitle, currentLang === "ar" ? "حذف هذا الموظف؟" : "Delete this employee?", () => {
-                users = users.filter(u => u.id !== uid);
-                if (currentUserId === uid) currentUserId = "admin";
-                if (viewedUserId === uid) viewedUserId = "admin";
+            const u = getUserById(uid);
+            if (u.role === "admin" && users.filter(x => x.role === "admin").length <= 1) return;
+            showConfirm("🗑️", i18n[currentLang].confirmDelTitle, currentLang === "ar" ? "حذف هذا الحساب؟" : "Delete this account?", () => {
+                users = users.filter(x => x.id !== uid);
+                if (currentUserId === uid) currentUserId = getPrimaryAdminId();
+                if (viewedUserId === uid) viewedUserId = currentUserId;
                 deleteUserCloud(uid);
                 renderUsersManagementList();
                 updateDashboard();
             });
         };
 
-        // 10. EXCEL (CSV) & BACKUP
+        // 10. REAL EXCEL (.xlsx) EXPORT, TEMPLATE & IMPORT WITH PREVIEW (SheetJS)
         window.downloadExcelTemplate = function() {
-            const bom = "\uFEFF";
-            const csv = [
-                "Date (MM/DD/YYYY),In Time,Out Time,Type (work/paid/unpaid),Bonus,Deduction,Notes",
-                "11/30/2026,09:00,18:30,work,0,0,Example normal day",
-                "12/01/2026,09:10,18:00,work,50,0,Grace period example"
-            ].join("\n");
-            downloadBlob(bom + csv, "wa2ty_template.csv", "text/csv;charset=utf-8;");
+            const rows = [
+                ["Date (MM/DD/YYYY)", "In Time", "Out Time", "Type (work/paid/unpaid)", "Permission (none/am2/pm2)", "Bonus", "Deduction", "Notes"],
+                ["12/01/2026", "09:00", "18:30", "work", "none", 0, 0, "Normal day with 30m OT"],
+                ["12/02/2026", "11:00", "18:00", "work", "am2", 0, 0, "2h AM permission example"],
+                ["12/03/2026", "09:00", "03:00", "work", "none", 0, 0, "Dawn shift example (+1 day)"]
+            ];
+            if (typeof XLSX !== "undefined") {
+                const wb = XLSX.utils.book_new();
+                const ws = XLSX.utils.aoa_to_sheet(rows);
+                ws["!cols"] = [{ wch: 18 }, { wch: 10 }, { wch: 10 }, { wch: 22 }, { wch: 24 }, { wch: 10 }, { wch: 12 }, { wch: 28 }];
+                XLSX.utils.book_append_sheet(wb, ws, "Template");
+                XLSX.writeFile(wb, "wa2ty_template.xlsx");
+            } else {
+                const bom = "\uFEFF";
+                downloadBlob(bom + rows.map(r => r.join(",")).join("\n"), "wa2ty_template.csv", "text/csv;charset=utf-8;");
+            }
         };
 
-        window.exportExcelCSV = function() {
-            const { filtered } = getFilteredLogs();
+        window.exportExcelXLSX = function() {
+            const { filtered, rangeLabel } = getFilteredLogs();
             const user = getViewedUser();
-            const bom = "\uFEFF";
-            const rows = [["Day", "Date", "In", "Out", "Type", "Worked (Hrs)", "OT (Hrs)", "Late Penalty", "Bonus", "Deduction", "Day Salary", "Notes"]];
+
+            const logRows = [["Day", "Date", "In", "Out", "Type", "Permission", "Worked (Hrs)", "OT (Hrs)", "Late (Mins)", "Late Penalty", "Bonus", "Deduction", "Day Salary", "Notes"]];
+            let totalSal = 0, totalWorked = 0, totalOt = 0, totalPen = 0, totalLate = 0, amP = 0, pmP = 0, workD = 0, leaveD = 0;
+
             filtered.forEach(log => {
                 const workDay = isWorkLog(log);
                 const c = calculateLogMetrics(log, user.settings);
-                rows.push([
+                totalSal += c.daySalary; totalWorked += c.workedMins; totalOt += c.otMins; totalPen += c.penaltyAmount;
+                if (workDay) { workD++; totalLate += c.arrivalLateMins; if (c.permission === "am2") amP++; if (c.permission === "pm2") pmP++; }
+                else leaveD++;
+
+                logRows.push([
                     getDayName(log.dateStr),
                     log.dateStr,
                     workDay ? formatTimeInput(log.inTime) : "",
-                    workDay ? formatTimeInput(log.outTime) : "",
+                    workDay ? formatTimeInput(log.outTime) + (isNextDayCheckout(log) ? " (+1)" : "") : "",
                     workDay ? "work" : log.leaveType,
-                    (c.workedMins / 60).toFixed(2),
-                    (c.otMins / 60).toFixed(2),
-                    c.penaltyAmount.toFixed(2),
+                    c.permission,
+                    Number((c.workedMins / 60).toFixed(2)),
+                    Number((c.otMins / 60).toFixed(2)),
+                    c.arrivalLateMins,
+                    Number(c.penaltyAmount.toFixed(2)),
                     c.bonus,
                     c.deduction,
-                    c.daySalary.toFixed(2),
-                    `"${(log.notes || "").replace(/"/g, '""')}"`
+                    Number(c.daySalary.toFixed(2)),
+                    log.notes || ""
                 ]);
             });
-            downloadBlob(bom + rows.map(r => r.join(",")).join("\n"), `wa2ty_${user.name}_${getTodayStr()}.csv`, "text/csv;charset=utf-8;");
+
+            if (typeof XLSX !== "undefined") {
+                const wb = XLSX.utils.book_new();
+                const wsLogs = XLSX.utils.aoa_to_sheet(logRows);
+                wsLogs["!cols"] = [{ wch: 12 }, { wch: 13 }, { wch: 10 }, { wch: 12 }, { wch: 10 }, { wch: 12 }, { wch: 12 }, { wch: 10 }, { wch: 11 }, { wch: 12 }, { wch: 10 }, { wch: 10 }, { wch: 12 }, { wch: 24 }];
+                XLSX.utils.book_append_sheet(wb, wsLogs, "Daily Logs");
+
+                const summaryRows = [
+                    ["Wa2ty Attendance & Payroll Summary", ""],
+                    ["Employee", user.name],
+                    ["Period", rangeLabel],
+                    ["Work Days", workD],
+                    ["Leave Days", leaveD],
+                    ["Total Late Minutes", totalLate],
+                    ["2h AM Permissions", amP],
+                    ["2h PM Permissions", pmP],
+                    ["Total Worked Hours", formatMinutesToTime(totalWorked)],
+                    ["Net Overtime", formatMinutesToTime(totalOt, true)],
+                    ["Total Late Penalty", Number(totalPen.toFixed(2))],
+                    ["Net Expected Salary", Number(totalSal.toFixed(2))]
+                ];
+                const wsSum = XLSX.utils.aoa_to_sheet(summaryRows);
+                wsSum["!cols"] = [{ wch: 26 }, { wch: 24 }];
+                XLSX.utils.book_append_sheet(wb, wsSum, "Salary Summary");
+
+                XLSX.writeFile(wb, `wa2ty_${user.name}_${getTodayStr()}.xlsx`);
+            } else {
+                const bom = "\uFEFF";
+                downloadBlob(bom + logRows.map(r => r.join(",")).join("\n"), `wa2ty_${user.name}_${getTodayStr()}.csv`, "text/csv;charset=utf-8;");
+            }
         };
 
-        function parseFlexibleDate(str) {
-            if (!str) return null;
-            const s = str.trim().replace(/"/g, "");
+        function parseFlexibleDate(val) {
+            if (val === null || val === undefined || val === "") return null;
+            if (typeof val === "number" && val > 20000) {
+                // Excel serial date
+                const utcDays = Math.floor(val - 25569);
+                const d = new Date(utcDays * 86400 * 1000);
+                return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
+            }
+            const s = String(val).trim().replace(/"/g, "");
             if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(s)) {
                 const [y, m, d] = s.split("-").map(Number);
                 return `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
@@ -1729,76 +2185,132 @@
             return null;
         }
 
-        function parseTimeStr(str) {
-            if (!str) return null;
-            const s = str.trim().replace(/"/g, "").toUpperCase();
+        function parseFlexibleTime(val) {
+            if (val === null || val === undefined || val === "") return null;
+            if (typeof val === "number" && val >= 0 && val < 1) {
+                const totalMins = Math.round(val * 24 * 60);
+                const hh = Math.floor(totalMins / 60) % 24;
+                const mm = totalMins % 60;
+                return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+            }
+            const s = String(val).trim().replace(/"/g, "").toUpperCase();
             const m = s.match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)?$/);
             if (!m) return null;
             let hh = parseInt(m[1], 10);
             const mm = parseInt(m[2], 10);
-            const ampm = m[3];
-            if (ampm === "PM" && hh < 12) hh += 12;
-            if (ampm === "AM" && hh === 12) hh = 0;
+            if (m[3] === "PM" && hh < 12) hh += 12;
+            if (m[3] === "AM" && hh === 12) hh = 0;
             return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
         }
 
-        window.importExcelCSV = function(event) {
+        window.handleExcelImportFile = function(event) {
             const file = event.target.files[0];
             if (!file) return;
             const reader = new FileReader();
+            const isCsv = /\.(csv|txt)$/i.test(file.name);
+
             reader.onload = (e) => {
-                const lines = e.target.result.replace(/^\uFEFF/, "").split(/\r?\n/).filter(l => l.trim());
-                const user = getViewedUser();
-                let imported = 0;
+                try {
+                    let rows = [];
+                    if (!isCsv && typeof XLSX !== "undefined") {
+                        const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
+                        const sheet = wb.Sheets[wb.SheetNames[0]];
+                        rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+                    } else {
+                        const text = new TextDecoder("utf-8").decode(e.target.result).replace(/^\uFEFF/, "");
+                        rows = text.split(/\r?\n/).filter(l => l.trim()).map(l => l.split(",").map(c => c.trim().replace(/^"|"$/g, "")));
+                    }
 
-                for (let i = 1; i < lines.length; i++) {
-                    const cols = lines[i].split(",").map(c => c.trim().replace(/^"|"$/g, ""));
-                    const dateStr = parseFlexibleDate(cols[0]);
-                    if (!dateStr) continue;
+                    const user = getViewedUser();
+                    pendingImportLogs = [];
+                    let prevWorked = 0, prevOt = 0;
 
-                    const inStr = parseTimeStr(cols[1]);
-                    const outStr = parseTimeStr(cols[2]);
-                    const leaveType = ["work", "paid", "unpaid"].includes((cols[3] || "").toLowerCase()) ? cols[3].toLowerCase() : "work";
-                    const bonus = Number(cols[4]) || 0;
-                    const deduction = Number(cols[5]) || 0;
-                    const notes = cols[6] || "";
+                    for (let i = 1; i < rows.length; i++) {
+                        const cols = rows[i];
+                        if (!cols || cols.length === 0) continue;
+                        const dateStr = parseFlexibleDate(cols[0]);
+                        if (!dateStr) continue;
 
-                    let inTime = inStr ? buildTimestamp(dateStr, inStr) : null;
-                    let outTime = outStr ? buildTimestamp(dateStr, outStr) : null;
-                    if (inTime && outTime && outTime < inTime) outTime += 24 * 3600000;
+                        const inStr = parseFlexibleTime(cols[1]);
+                        const outStr = parseFlexibleTime(cols[2]);
+                        const typeRaw = String(cols[3] || "work").toLowerCase().trim();
+                        const leaveType = ["work", "paid", "unpaid"].includes(typeRaw) ? typeRaw : "work";
+                        const permRaw = String(cols[4] || "none").toLowerCase().trim();
+                        const permission = ["am2", "pm2"].includes(permRaw) ? permRaw : "none";
+                        const bonus = Number(cols[5]) || 0;
+                        const deduction = Number(cols[6]) || 0;
+                        const notes = String(cols[7] || "").trim();
 
-                    const newLog = {
-                        id: `imp_${viewedUserId}_${dateStr}_${i}`,
-                        userId: viewedUserId,
-                        dateStr,
-                        inTime,
-                        outTime,
-                        leaveType,
-                        reqHours: Number(user.settings.reqHours),
-                        shiftStart: user.settings.shiftStart,
-                        otRate: Number(user.settings.otRate),
-                        bonus,
-                        deduction,
-                        notes
-                    };
-                    const idx = logs.findIndex(l => l.userId === viewedUserId && l.dateStr === dateStr);
-                    if (idx >= 0) logs[idx] = { ...logs[idx], ...newLog, id: logs[idx].id };
-                    else logs.push(newLog);
-                    persistLogCloud(idx >= 0 ? logs[idx] : newLog);
-                    imported++;
+                        let inTime = inStr ? buildTimestamp(dateStr, inStr) : null;
+                        let outTime = outStr ? buildTimestamp(dateStr, outStr) : null;
+                        if (inTime && outTime && outTime < inTime) outTime += 24 * 3600000;
+
+                        const item = {
+                            id: `imp_${viewedUserId}_${dateStr}_${i}`,
+                            userId: viewedUserId,
+                            dateStr, inTime, outTime, leaveType, permission,
+                            reqHours: Number(user.settings.reqHours),
+                            shiftStart: user.settings.shiftStart,
+                            otRate: Number(user.settings.otRate),
+                            bonus, deduction, notes
+                        };
+                        const c = calculateLogMetrics(item, user.settings);
+                        prevWorked += c.workedMins;
+                        prevOt += c.otMins;
+                        pendingImportLogs.push(item);
+                    }
+
+                    if (pendingImportLogs.length === 0) {
+                        showAlert("⚠️", currentLang === "ar" ? "لم يتم العثور على تواريخ صالحة في الملف" : "No valid dates found in file");
+                    } else {
+                        document.getElementById("importPreviewSummary").innerHTML = `
+                            <div class="app-subcard p-3 rounded-2xl bg-slate-50 dark:bg-slate-700/60 flex justify-between">
+                                <span class="font-bold">عدد الأيام المقروءة:</span>
+                                <span class="font-black theme-text num-en">${pendingImportLogs.length} Days</span>
+                            </div>
+                            <div class="app-subcard p-3 rounded-2xl bg-slate-50 dark:bg-slate-700/60 flex justify-between">
+                                <span class="font-bold">إجمالي ساعات العمل:</span>
+                                <span class="font-black num-en">${formatMinutesToTime(prevWorked)}</span>
+                            </div>
+                            <div class="app-subcard p-3 rounded-2xl bg-slate-50 dark:bg-slate-700/60 flex justify-between">
+                                <span class="font-bold">صافي الإضافي المحسوب:</span>
+                                <span class="font-black text-emerald-600 num-en">${formatMinutesToTime(prevOt, true)}</span>
+                            </div>
+                            <div class="text-[11px] app-muted text-slate-500 text-center">سيتم الدمج في سجل: <b>${user.icon} ${user.name}</b></div>
+                        `;
+                        openModal("importPreviewModal");
+                    }
+                } catch (err) {
+                    showAlert("❌", currentLang === "ar" ? "تعذر قراءة الملف" : "Failed to parse file");
                 }
-
-                logs = sortLogsList(logs);
-                saveLocalState();
-                renderTable();
                 event.target.value = "";
-                showAlert("✅", currentLang === "ar" ? `تم استيراد وحساب ${imported} سجل بنجاح` : `Successfully imported ${imported} records`);
             };
-            reader.readAsText(file, "UTF-8");
+            reader.readAsArrayBuffer(file);
+        };
+
+        window.confirmExcelImport = function() {
+            let count = 0;
+            pendingImportLogs.forEach(item => {
+                const idx = logs.findIndex(l => (l.userId || getPrimaryAdminId()) === viewedUserId && l.dateStr === item.dateStr);
+                if (idx >= 0) {
+                    logs[idx] = { ...logs[idx], ...item, id: logs[idx].id };
+                    persistLogCloud(logs[idx]);
+                } else {
+                    logs.push(item);
+                    persistLogCloud(item);
+                }
+                count++;
+            });
+            pendingImportLogs = [];
+            logs = sortLogsList(logs);
+            saveLocalState();
+            closeModal("importPreviewModal");
+            renderTable();
+            showAlert("✅", currentLang === "ar" ? `تم حفظ وحساب ${count} سجل بنجاح` : `Saved ${count} records successfully`);
         };
 
         window.backupData = function() {
-            const payload = JSON.stringify({ app: "Wa2ty", version: "5.6", users, logs, settings }, null, 2);
+            const payload = JSON.stringify({ app: "Wa2ty", version: "6.0", users, logs, settings }, null, 2);
             downloadBlob(payload, `wa2ty_backup_${getTodayStr()}.json`, "application/json");
         };
 
@@ -1832,9 +2344,9 @@
                     document.getElementById("filterType").value = "all";
                     toggleFilterInput();
                     updateDashboard();
-                    showAlert("✅", currentLang === "ar" ? "تم استرجاع ودمج النسخة الاحتياطية بنجاح" : "Backup restored and merged successfully");
+                    showAlert("✅", currentLang === "ar" ? "تم استرجاع النسخة الاحتياطية بنجاح" : "Backup restored successfully");
                 } catch (err) {
-                    showAlert("❌", currentLang === "ar" ? "ملف النسخة الاحتياطية غير صالح" : "Invalid backup file");
+                    showAlert("❌", currentLang === "ar" ? "ملف غير صالح" : "Invalid backup file");
                 }
                 event.target.value = "";
             };
@@ -1845,11 +2357,8 @@
             const blob = new Blob([content], { type: mime });
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
-            a.href = url;
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
+            a.href = url; a.download = filename;
+            document.body.appendChild(a); a.click(); a.remove();
             URL.revokeObjectURL(url);
         }
 
@@ -1857,24 +2366,30 @@
             const user = getViewedUser();
             document.getElementById("printTitle").innerText = `${i18n[currentLang].appName} - ${user.icon} ${user.name}`;
             document.getElementById("printSubTitle").innerText = document.getElementById("periodRangeBadge").innerText;
-            document.getElementById("printDate").innerText = new Date().toLocaleDateString();
+            document.getElementById("printDate").innerText = new Date().toLocaleDateString("en-US");
+            const prevMode = listViewMode;
+            if (prevMode === "cards") {
+                document.getElementById("logsTableWrapper").classList.remove("hidden");
+            }
             window.print();
+            if (prevMode === "cards") {
+                document.getElementById("logsTableWrapper").classList.add("hidden");
+            }
         };
 
-        // 11. INFINITE MOBILE SWIPE
+        // 11. INFINITE MOBILE SWIPE CAROUSEL
         window.goToDashCard = function(index) {
             currentDashCard = ((index % 3) + 3) % 3;
-            const isMobile = window.innerWidth < 768;
+            const isMobile = window.innerWidth < 1024;
             for (let i = 0; i < 3; i++) {
                 const card = document.getElementById("dashCard" + i);
                 const tab = document.getElementById("navTab" + i);
                 const dot = document.getElementById("dot" + i);
                 if (card) card.classList.toggle("hidden", isMobile && i !== currentDashCard);
-                if (tab) tab.className = `flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition ${i === currentDashCard ? "theme-bg text-white" : "text-gray-500 dark:text-gray-400"}`;
-                if (dot) dot.className = `w-2.5 h-2.5 rounded-full transition ${i === currentDashCard ? "theme-bg scale-125" : "bg-gray-300 dark:bg-gray-600"}`;
+                if (tab) tab.className = `flex-1 py-1.5 px-2 rounded-xl text-xs font-extrabold transition ${i === currentDashCard ? "theme-bg text-white shadow-xs" : "app-muted text-slate-500"}`;
+                if (dot) dot.className = `w-2.5 h-2.5 rounded-full transition ${i === currentDashCard ? "theme-bg scale-125" : "bg-slate-300 dark:bg-slate-600"}`;
             }
         };
-
         window.stepDashCard = function(delta) { goToDashCard(currentDashCard + delta); };
 
         function initInfiniteTouchSwipe() {
@@ -1885,10 +2400,10 @@
                 startY = e.changedTouches[0].screenY;
             }, { passive: true });
             el.addEventListener("touchend", (e) => {
-                if (window.innerWidth >= 768) return;
+                if (window.innerWidth >= 1024) return;
                 const dx = e.changedTouches[0].screenX - startX;
                 const dy = e.changedTouches[0].screenY - startY;
-                if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+                if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) {
                     if (dx > 0) stepDashCard(1);
                     else stepDashCard(-1);
                 }
@@ -1904,7 +2419,7 @@
             document.getElementById("dialogIcon").innerText = icon;
             document.getElementById("dialogTitle").innerText = i18n[currentLang].appName;
             document.getElementById("dialogMsg").innerText = msg;
-            document.getElementById("dialogBtns").innerHTML = `<button onclick="closeModal('dialogModal')" class="px-6 py-2 rounded-xl theme-bg text-white font-bold text-xs">${i18n[currentLang].ok}</button>`;
+            document.getElementById("dialogBtns").innerHTML = `<button onclick="closeModal('dialogModal')" class="px-6 py-2 rounded-xl theme-bg text-white font-extrabold text-xs">${i18n[currentLang].ok}</button>`;
             openModal("dialogModal");
         }
 
@@ -1915,11 +2430,11 @@
             const btns = document.getElementById("dialogBtns");
             btns.innerHTML = "";
             const btnNo = document.createElement("button");
-            btnNo.className = "px-5 py-2 rounded-xl bg-gray-100 dark:bg-gray-700 font-bold text-xs";
+            btnNo.className = "app-subcard px-5 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 font-extrabold text-xs";
             btnNo.innerText = i18n[currentLang].cancel;
             btnNo.onclick = () => closeModal("dialogModal");
             const btnYes = document.createElement("button");
-            btnYes.className = "px-5 py-2 rounded-xl bg-red-600 text-white font-bold text-xs";
+            btnYes.className = "px-5 py-2 rounded-xl bg-rose-600 text-white font-extrabold text-xs";
             btnYes.innerText = i18n[currentLang].delete;
             btnYes.onclick = () => { closeModal("dialogModal"); onConfirm(); };
             btns.append(btnNo, btnYes);
@@ -1930,13 +2445,11 @@
             document.documentElement.classList.toggle("dark", isDarkMode);
             document.getElementById("btnDarkMode").innerText = isDarkMode ? "☀️" : "🌙";
         }
-
         window.toggleDarkMode = function() {
             isDarkMode = !isDarkMode;
             localStorage.setItem("wa2ty_dark", isDarkMode ? "1" : "0");
             applyDarkMode();
         };
-
         window.toggleLanguage = function() {
             currentLang = currentLang === "ar" ? "en" : "ar";
             localStorage.setItem("wa2ty_lang", currentLang);
@@ -1950,14 +2463,15 @@
             document.getElementById("btnLang").innerText = currentLang === "ar" ? "EN" : "ع";
 
             const map = {
-                "ui-app-name": t.appName, "ui-btn-settings": t.btnSettings,
-                "ui-active-account": t.activeAccount, "ui-switch-badge": t.switchBadge,
+                "ui-app-name": t.appName, "ui-btn-settings": t.btnSettings, "ui-switch-badge": t.switchBadge,
                 "ui-btn-manual": t.btnManual, "ui-set-title": t.setTitle,
                 "ui-set-req": t.setReq, "ui-set-start": t.setStart, "ui-set-grace": t.setGrace,
                 "ui-set-flex": t.setFlex, "ui-set-ot": t.setOt, "ui-set-rate": t.setRate, "ui-set-cutoff": t.setCutoff,
                 "ui-txt-backup": t.backup, "ui-txt-restore": t.restore,
                 "ui-sal-title": t.salTitle, "ui-sal-expected": t.salExpected, "ui-sal-hours": t.salHours,
                 "ui-sal-ot": t.salOt, "ui-sal-penalty": t.salPenalty, "ui-sal-fin": t.salFin,
+                "ui-st-work": t.stWork, "ui-st-latedays": t.stLateDays, "ui-st-latemins": t.stLateMins,
+                "ui-st-perms": t.stPerms, "ui-st-leaves": t.stLeaves, "ui-st-ot": t.stOt, "ui-st-hours": t.stHours,
                 "ui-view-user": t.viewUser, "opt-month": t.optMonth, "opt-day": t.optDay, "opt-all": t.optAll,
                 "opt-payroll": t.optPayroll, "opt-calendar": t.optCalendar,
                 "ui-btn-template": t.btnTemplate, "ui-btn-import": t.btnImport, "ui-btn-export": t.btnExport, "ui-btn-print": t.btnPrint,
@@ -1971,10 +2485,11 @@
                 if (el) el.innerText = val;
             });
             updateSyncBadge(firebaseReady ? "online" : (navigator.onLine ? "local" : "offline"));
+            updateListModeUI();
             updateDashboard();
         }
 
-        // 13. BOOTSTRAP
+        // 13. BOOTSTRAP (INSTANT OFFLINE RENDER + BACKGROUND FIREBASE SYNC)
         function bootstrap() {
             loadLocalState();
             loadSyncQueue();
@@ -1983,11 +2498,11 @@
             document.getElementById("filterMonth").value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
             applyDarkMode();
             applyColorTheme(currentThemeId);
+            applyAppLayout(currentLayout);
             initInfiniteTouchSwipe();
             goToDashCard(0);
             applyLanguage();
             toggleFilterInput();
-            triggerAutoCheckoutIfNeeded();
             registerServiceWorker();
             setTimeout(() => initFirebase(), 50);
         }
