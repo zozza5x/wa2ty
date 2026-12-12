@@ -1,5 +1,5 @@
-// Wa2ty v6.1 Service Worker - Instant Offline Boot & Cache (includes SheetJS)
-const CACHE_NAME = 'wa2ty-cache-v61';
+// Wa2ty v6.2 Service Worker - Instant Offline Boot & Cache
+const CACHE_NAME = 'wa2ty-cache-v62';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -27,7 +27,6 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = event.request.url;
 
-  // Never intercept Firestore / Firebase Auth API requests
   if (
     event.request.method !== 'GET' ||
     url.includes('firestore.googleapis.com') ||
@@ -37,7 +36,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stale-While-Revalidate: open instantly from cache, then update in background
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const networkFetch = fetch(event.request)

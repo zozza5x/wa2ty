@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-title" content="وقتي - Wa2ty">
     <meta name="theme-color" content="#2563eb">
     <link rel="manifest" href="./manifest.json">
-    <title>وقتي - Wa2ty v6.0</title>
+    <title>وقتي - Wa2ty v6.2</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
     <script>
@@ -50,29 +50,45 @@
             display: table-cell;
         }
 
-        /* Excel-style Weekend Highlight (Friday & Saturday) */
-        tr.weekend-row {
-            background-color: #fee2e2 !important;
+        /* Excel Conditional Formatting Duplicate Pink-Red for Worked Fri/Sat */
+        tr.excel-weekend-work {
+            background-color: #FFC7CE !important;
+            color: #9C0006 !important;
         }
-        tr.weekend-row:hover {
-            background-color: #fecaca !important;
+        tr.excel-weekend-work:hover {
+            background-color: #ffb3bd !important;
         }
-        html.dark tr.weekend-row,
-        body.layout-fintech tr.weekend-row {
-            background-color: rgba(220, 38, 38, 0.22) !important;
+        tr.excel-weekend-work td {
+            color: #9C0006 !important;
         }
-        html.dark tr.weekend-row:hover,
-        body.layout-fintech tr.weekend-row:hover {
-            background-color: rgba(220, 38, 38, 0.32) !important;
+        html.dark tr.excel-weekend-work,
+        body.layout-fintech tr.excel-weekend-work {
+            background-color: rgba(255, 199, 206, 0.22) !important;
         }
-        .weekend-card {
-            background-color: #fef2f2 !important;
-            border-color: #fecaca !important;
+        html.dark tr.excel-weekend-work td,
+        body.layout-fintech tr.excel-weekend-work td {
+            color: #FFC7CE !important;
         }
-        html.dark .weekend-card,
-        body.layout-fintech .weekend-card {
-            background-color: rgba(185, 28, 28, 0.2) !important;
-            border-color: rgba(248, 113, 113, 0.35) !important;
+
+        .excel-weekend-work-card {
+            background-color: #FFC7CE !important;
+            border-color: #f48c99 !important;
+            color: #9C0006 !important;
+        }
+        html.dark .excel-weekend-work-card,
+        body.layout-fintech .excel-weekend-work-card {
+            background-color: rgba(255, 199, 206, 0.18) !important;
+            border-color: rgba(255, 199, 206, 0.4) !important;
+            color: #FFC7CE !important;
+        }
+
+        /* Soft styling for unworked Weekend Holiday rows */
+        tr.weekend-holiday-row {
+            background-color: #f8fafc;
+        }
+        html.dark tr.weekend-holiday-row,
+        body.layout-fintech tr.weekend-holiday-row {
+            background-color: rgba(30, 41, 59, 0.45);
         }
 
         .theme-bg { background-color: var(--theme-primary); }
@@ -85,7 +101,7 @@
 
         /* ==================== LAYOUT 1: BENTO ==================== */
         body.layout-bento { background-color: #f3f5f9; }
-        .dark body.layout-bento, html.dark body.layout-bento { background-color: #0b1120; }
+        html.dark body.layout-bento { background-color: #0b1120; }
         .ring-progress {
             background: conic-gradient(var(--theme-primary) 0% var(--ring-pct), rgba(148, 163, 184, 0.22) var(--ring-pct) 100%);
         }
@@ -131,7 +147,6 @@
         body.layout-hrpro { background-color: #f6f5f1; }
         html.dark body.layout-hrpro { background-color: #111318; }
 
-        /* Smooth transitions & scrollbars */
         .dash-card { transition: opacity 0.2s ease, transform 0.2s ease; }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
@@ -163,7 +178,7 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <h1 class="text-xl font-black tracking-tight leading-none" id="ui-app-name">وقتي</h1>
-                        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full theme-soft-bg theme-text num-en">v6.0</span>
+                        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full theme-soft-bg theme-text num-en">v6.2</span>
                     </div>
                     <div class="flex items-center gap-1.5 text-[11px] font-semibold mt-1">
                         <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
@@ -212,14 +227,13 @@
             </button>
         </div>
 
-        <!-- ==================== MAIN WORKSPACE WRAPPER ==================== -->
+        <!-- ==================== MAIN WORKSPACE ==================== -->
         <div id="workspaceGrid" class="space-y-4">
-            <!-- TOP 3 DASHBOARD CARDS (Adapts dynamically to Bento / Fintech / HR Pro) -->
+            <!-- TOP 3 DASHBOARD CARDS -->
             <section id="dashCarousel" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
 
-                <!-- CARD 0: PUNCH IN / OUT (BIG CENTERED USER + GAUGE + PERMISSIONS) -->
-                <div id="dashCard0" class="dash-card app-card lg:col-span-5 bg-white dark:bg-slate-800 rounded-[28px] p-5 shadow-sm border border-slate-200/75 dark:border-slate-700/75 flex flex-col justify-between no-print">
-                    <!-- BIG CENTERED USER SWITCHER ABOVE PUNCH -->
+                <!-- CARD 0: PUNCH IN / OUT -->
+                <div id="dashCard0" class="dash-card app-card lg:col-span-4 bg-white dark:bg-slate-800 rounded-[28px] p-5 shadow-sm border border-slate-200/75 dark:border-slate-700/75 flex flex-col justify-between no-print">
                     <div class="flex justify-center mb-3">
                         <button onclick="openSwitchUserModal()" class="w-full py-3 px-4 rounded-2xl theme-soft-bg border theme-border flex items-center justify-center gap-3 hover:opacity-95 active:scale-[0.99] transition shadow-xs">
                             <span id="punchUserIcon" class="text-3xl leading-none">👑</span>
@@ -228,9 +242,7 @@
                         </button>
                     </div>
 
-                    <!-- TIMER AREA: RING GAUGE (Bento) / LINEAR BAR (Fintech & HR Pro) -->
                     <div class="flex flex-col items-center my-2">
-                        <!-- Bento Ring -->
                         <div id="bentoRingBox" class="w-40 h-40 rounded-full ring-progress p-2.5 flex items-center justify-center shadow-inner mb-2">
                             <div class="app-card w-full h-full rounded-full bg-white dark:bg-slate-800 flex flex-col items-center justify-center text-center shadow-xs px-2">
                                 <span id="statusBadgeRing" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 mb-1">
@@ -242,7 +254,6 @@
                             </div>
                         </div>
 
-                        <!-- Classic/Fintech/HR Linear Timer Box -->
                         <div id="linearTimerBox" class="hidden w-full app-subcard p-4 rounded-2xl bg-slate-50 dark:bg-slate-700/50 border border-slate-200/60 dark:border-slate-700 text-center mb-2">
                             <span id="statusBadgeLin" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold bg-slate-200/70 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
                                 <span class="w-2 h-2 rounded-full bg-slate-400"></span>
@@ -257,7 +268,6 @@
                         <div id="punchHint" class="text-xs font-bold app-muted text-slate-500 dark:text-slate-400 text-center min-h-[18px]"></div>
                     </div>
 
-                    <!-- PUNCH BUTTON ONLY (Permissions moved to Edit/Add Modal) -->
                     <div class="mt-3">
                         <button id="btnPunch" onclick="handlePunch()" class="w-full py-3.5 rounded-2xl text-white font-black text-base shadow-md active:scale-[0.98] transition bg-emerald-600 hover:bg-emerald-700">
                             🟢 تسجيل دخول
@@ -265,7 +275,7 @@
                     </div>
                 </div>
 
-                <!-- CARD 1: ACCOUNT SETTINGS -->
+                <!-- CARD 1: INDEPENDENT USER SETTINGS (INSTANT LIVE UPDATE) -->
                 <div id="dashCard1" class="dash-card app-card lg:col-span-4 bg-white dark:bg-slate-800 rounded-[28px] p-5 shadow-sm border border-slate-200/75 dark:border-slate-700/75 flex flex-col justify-between no-print">
                     <div>
                         <div class="flex items-center justify-between mb-3 pb-2 border-b app-divider border-slate-100 dark:border-slate-700">
@@ -279,31 +289,35 @@
                         <div class="grid grid-cols-2 gap-2 text-xs">
                             <label class="block">
                                 <span class="app-muted text-slate-500 dark:text-slate-400 font-bold block mb-1" id="ui-set-req">ساعات العمل:</span>
-                                <input type="number" step="0.5" min="1" max="24" id="setReqHours" onchange="saveActiveUserSettings()" class="app-input w-full px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 font-extrabold text-center num-en theme-ring">
+                                <input type="number" step="0.5" min="1" max="24" id="setReqHours" oninput="saveViewedUserSettings()" class="app-input w-full px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 font-extrabold text-center num-en theme-ring">
                             </label>
                             <label class="block">
                                 <span class="app-muted text-slate-500 dark:text-slate-400 font-bold block mb-1" id="ui-set-start">موعد الحضور:</span>
-                                <input type="time" id="setShiftStart" onchange="saveActiveUserSettings()" class="app-input w-full px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 font-extrabold text-center num-en theme-ring">
+                                <input type="time" id="setShiftStart" oninput="saveViewedUserSettings()" class="app-input w-full px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 font-extrabold text-center num-en theme-ring">
                             </label>
                             <label class="block">
                                 <span class="app-muted text-slate-500 dark:text-slate-400 font-bold block mb-1" id="ui-set-grace">سماح (دقيقة):</span>
-                                <input type="number" min="0" max="60" id="setGraceMins" onchange="saveActiveUserSettings()" class="app-input w-full px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 font-extrabold text-center num-en theme-ring">
+                                <input type="number" min="0" max="60" id="setGraceMins" oninput="saveViewedUserSettings()" class="app-input w-full px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 font-extrabold text-center num-en theme-ring">
                             </label>
                             <label class="block">
                                 <span class="app-muted text-slate-500 dark:text-slate-400 font-bold block mb-1" id="ui-set-flex">مرونة (دقيقة):</span>
-                                <input type="number" min="0" max="180" id="setFlexMins" onchange="saveActiveUserSettings()" class="app-input w-full px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 font-extrabold text-center num-en theme-ring">
+                                <input type="number" min="0" max="180" id="setFlexMins" oninput="saveViewedUserSettings()" class="app-input w-full px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 font-extrabold text-center num-en theme-ring">
                             </label>
                             <label class="block">
                                 <span class="app-muted text-slate-500 dark:text-slate-400 font-bold block mb-1" id="ui-set-ot">معدل الإضافي:</span>
-                                <input type="number" step="0.25" min="0" max="5" id="setOtRate" onchange="saveActiveUserSettings()" class="app-input w-full px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 font-extrabold text-center num-en theme-ring">
+                                <input type="number" step="0.25" min="0" max="5" id="setOtRate" oninput="saveViewedUserSettings()" class="app-input w-full px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 font-extrabold text-center num-en theme-ring">
                             </label>
                             <label class="block">
-                                <span class="app-muted text-slate-500 dark:text-slate-400 font-bold block mb-1" id="ui-set-rate">أجر الساعة:</span>
-                                <input type="number" step="0.5" min="0" id="setHourlyRate" onchange="saveActiveUserSettings()" class="app-input w-full px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 font-extrabold text-center num-en theme-ring">
+                                <span class="app-muted text-slate-500 dark:text-slate-400 font-bold block mb-1" id="ui-set-otday">معدل يوم إضافي:</span>
+                                <input type="number" step="0.25" min="0" max="5" id="setOtDayRate" oninput="saveViewedUserSettings()" class="app-input w-full px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 font-extrabold text-center num-en theme-ring">
                             </label>
-                            <label class="block col-span-2">
-                                <span class="app-muted text-slate-500 dark:text-slate-400 font-bold block mb-1" id="ui-set-cutoff">يوم التقفيلة (0 = آخر الشهر):</span>
-                                <input type="number" min="0" max="31" id="setCutoffDay" onchange="saveActiveUserSettings()" class="app-input w-full px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 font-extrabold text-center num-en theme-ring">
+                            <label class="block">
+                                <span class="app-muted text-slate-500 dark:text-slate-400 font-bold block mb-1" id="ui-set-rate">أجر الساعة (ج.م):</span>
+                                <input type="number" step="0.5" min="0" id="setHourlyRate" oninput="saveViewedUserSettings()" class="app-input w-full px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 font-extrabold text-center num-en theme-ring">
+                            </label>
+                            <label class="block">
+                                <span class="app-muted text-slate-500 dark:text-slate-400 font-bold block mb-1" id="ui-set-cutoff">يوم التقفيلة:</span>
+                                <input type="number" min="0" max="31" id="setCutoffDay" oninput="saveViewedUserSettings()" class="app-input w-full px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 font-extrabold text-center num-en theme-ring">
                             </label>
                         </div>
                     </div>
@@ -319,43 +333,50 @@
                     </div>
                 </div>
 
-                <!-- CARD 2: EXPECTED SALARY SUMMARY -->
-                <div id="dashCard2" class="dash-card app-card lg:col-span-3 bg-white dark:bg-slate-800 rounded-[28px] p-5 shadow-sm border border-slate-200/75 dark:border-slate-700/75 flex flex-col justify-between">
+                <!-- CARD 2: EXPECTED SALARY SUMMARY (GROSS -> DEDUCTION -> NET) -->
+                <div id="dashCard2" class="dash-card app-card lg:col-span-4 bg-white dark:bg-slate-800 rounded-[28px] p-5 shadow-sm border border-slate-200/75 dark:border-slate-700/75 flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-3 pb-2 border-b app-divider border-slate-100 dark:border-slate-700">
                             <h2 class="font-extrabold text-sm flex items-center gap-1.5">
                                 <span>💰</span>
-                                <span id="ui-sal-title">الراتب المتوقع</span>
+                                <span id="ui-sal-title">ملخص الاستحقاق والراتب</span>
                             </h2>
                             <span id="summaryDaysCount" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 num-en">0d</span>
                         </div>
 
                         <div class="p-4 rounded-2xl theme-bg text-white text-center mb-3 shadow-sm">
-                            <div class="text-[11px] opacity-90 font-bold" id="ui-sal-expected">صافي الراتب المستحق</div>
-                            <div id="sumSalary" class="text-3xl font-black mt-1 tracking-tight num-en">0.00</div>
+                            <div class="text-[11px] opacity-90 font-bold" id="ui-sal-expected">صافي الاستحقاق (بعد الخصم)</div>
+                            <div class="flex items-baseline justify-center gap-1 mt-1">
+                                <span id="sumSalary" class="text-3xl font-black tracking-tight num-en">0.00</span>
+                                <span class="text-xs font-bold opacity-85" id="ui-currency-main">ج.م</span>
+                            </div>
                         </div>
 
                         <div class="grid grid-cols-2 gap-2 text-xs">
                             <div class="app-subcard p-2.5 rounded-xl bg-slate-50 dark:bg-slate-700/60 border border-slate-100 dark:border-slate-700">
-                                <div class="app-muted text-slate-500 font-bold text-[10px]" id="ui-sal-hours">ساعات العمل</div>
-                                <div id="sumHours" class="font-black text-sm mt-0.5 num-en">0:00</div>
+                                <div class="app-muted text-slate-500 font-bold text-[10px]" id="ui-sal-gross">إجمالي قبل الخصم</div>
+                                <div id="sumGross" class="font-black text-sm mt-0.5 num-en">0.00</div>
                             </div>
                             <div class="app-subcard p-2.5 rounded-xl bg-slate-50 dark:bg-slate-700/60 border border-slate-100 dark:border-slate-700">
-                                <div class="app-muted text-slate-500 font-bold text-[10px]" id="ui-sal-ot">صافي الإضافي</div>
+                                <div class="app-muted text-slate-500 font-bold text-[10px]" id="ui-sal-ot">صافي الإضافي (1.5x)</div>
                                 <div id="sumOt" class="font-black text-sm mt-0.5 text-emerald-600 dark:text-emerald-400 num-en">0:00</div>
                             </div>
-                            <div class="app-subcard p-2.5 rounded-xl bg-slate-50 dark:bg-slate-700/60 border border-slate-100 dark:border-slate-700">
-                                <div class="app-muted text-slate-500 font-bold text-[10px]" id="ui-sal-penalty">خصم التأخير</div>
+                            <button onclick="openPeriodPenaltyModal()" class="app-subcard p-2.5 rounded-xl bg-rose-50/80 dark:bg-rose-900/25 border border-rose-200/70 dark:border-rose-800/50 text-start hover:opacity-90 transition">
+                                <div class="flex items-center justify-between text-rose-600 dark:text-rose-400 font-bold text-[10px]">
+                                    <span id="ui-sal-penalty">خصم التأخير</span>
+                                    <span>🔍</span>
+                                </div>
                                 <div id="sumPenalty" class="font-black text-sm mt-0.5 text-rose-600 dark:text-rose-400 num-en">0.00</div>
-                            </div>
+                                <div id="sumLateMinsSmall" class="text-[10px] font-bold text-rose-500/80 num-en">0m</div>
+                            </button>
                             <div class="app-subcard p-2.5 rounded-xl bg-slate-50 dark:bg-slate-700/60 border border-slate-100 dark:border-slate-700">
-                                <div class="app-muted text-slate-500 font-bold text-[10px]" id="ui-sal-fin">مكافآت - خصم</div>
+                                <div class="app-muted text-slate-500 font-bold text-[10px]" id="ui-sal-fin">مكافآت - خصم يدوي</div>
                                 <div id="sumFin" class="font-black text-sm mt-0.5 text-sky-600 dark:text-sky-400 num-en">0.00</div>
                             </div>
                         </div>
                     </div>
                     <div class="mt-3 pt-2 border-t app-divider border-slate-100 dark:border-slate-700 text-[10px] font-bold app-muted text-slate-500 text-center">
-                        <span id="ui-rule-note">سماح 15د • مرونة 60د • إضافي بعد 9س فعلية</span>
+                        <span id="ui-rule-note">سماح 15د • مرونة 60د • تأخير 1.5x / 2x</span>
                     </div>
                 </div>
             </section>
@@ -367,43 +388,53 @@
                 <button onclick="goToDashCard(2)" id="dot2" class="w-2.5 h-2.5 rounded-full bg-slate-300 dark:bg-slate-600 transition"></button>
             </div>
 
-            <!-- ==================== STATISTICS KPI STRIP (LIKE SCREENSHOT + PERMISSIONS) ==================== -->
-            <section id="statsSection" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
-                <div class="app-card bg-white dark:bg-slate-800 rounded-2xl p-3.5 shadow-xs border border-slate-200/75 dark:border-slate-700/75 text-center border-t-2 border-t-emerald-500">
-                    <div id="statWorkDays" class="text-2xl font-black text-emerald-600 dark:text-emerald-400 num-en">0</div>
-                    <div class="text-[11px] font-bold app-muted text-slate-500 mt-0.5" id="ui-st-work">يوم حضور</div>
+            <!-- ==================== STATISTICS KPI STRIP (WITH PENALTY EGP + HOLIDAYS + PERMISSIONS) ==================== -->
+            <section id="statsSection" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-9 gap-2.5">
+                <div class="app-card bg-white dark:bg-slate-800 rounded-2xl p-3 shadow-xs border border-slate-200/75 dark:border-slate-700/75 text-center border-t-2 border-t-emerald-500">
+                    <div id="statWorkDays" class="text-xl font-black text-emerald-600 dark:text-emerald-400 num-en">0</div>
+                    <div class="text-[10px] font-bold app-muted text-slate-500 mt-0.5" id="ui-st-work">يوم حضور</div>
                 </div>
-                <div class="app-card bg-white dark:bg-slate-800 rounded-2xl p-3.5 shadow-xs border border-slate-200/75 dark:border-slate-700/75 text-center border-t-2 border-t-amber-500">
-                    <div id="statLateDays" class="text-2xl font-black text-amber-500 num-en">0</div>
-                    <div class="text-[11px] font-bold app-muted text-slate-500 mt-0.5" id="ui-st-latedays">يوم بتأخير</div>
+                <div class="app-card bg-white dark:bg-slate-800 rounded-2xl p-3 shadow-xs border border-slate-200/75 dark:border-slate-700/75 text-center border-t-2 border-t-amber-500">
+                    <div id="statLateDays" class="text-xl font-black text-amber-500 num-en">0</div>
+                    <div class="text-[10px] font-bold app-muted text-slate-500 mt-0.5" id="ui-st-latedays">يوم بتأخير</div>
                 </div>
-                <div class="app-card bg-white dark:bg-slate-800 rounded-2xl p-3.5 shadow-xs border border-slate-200/75 dark:border-slate-700/75 text-center border-t-2 border-t-slate-500">
-                    <div id="statLateMins" class="text-2xl font-black num-en">0</div>
-                    <div class="text-[11px] font-bold app-muted text-slate-500 mt-0.5" id="ui-st-latemins">دقائق التأخير</div>
+                <div class="app-card bg-white dark:bg-slate-800 rounded-2xl p-3 shadow-xs border border-slate-200/75 dark:border-slate-700/75 text-center border-t-2 border-t-slate-500">
+                    <div id="statLateMins" class="text-xl font-black num-en">0</div>
+                    <div class="text-[10px] font-bold app-muted text-slate-500 mt-0.5" id="ui-st-latemins">التأخير (دقيقة)</div>
                 </div>
-                <div class="app-card bg-white dark:bg-slate-800 rounded-2xl p-3.5 shadow-xs border border-slate-200/75 dark:border-slate-700/75 text-center border-t-2 border-t-indigo-500">
-                    <div id="statPerms" class="text-2xl font-black text-indigo-600 dark:text-indigo-400 num-en">0</div>
-                    <div class="text-[11px] font-bold app-muted text-slate-500 mt-0.5" id="ui-st-perms">الأذونات</div>
-                    <div id="statPermsDetail" class="text-[10px] font-bold text-indigo-400 num-en">0 AM • 0 PM</div>
+                <button onclick="openPeriodPenaltyModal()" class="app-card bg-rose-50/70 dark:bg-rose-950/30 rounded-2xl p-3 shadow-xs border border-rose-200 dark:border-rose-800/60 text-center border-t-2 border-t-rose-600 hover:scale-[1.02] transition cursor-pointer">
+                    <div id="statPenaltyEgp" class="text-xl font-black text-rose-600 dark:text-rose-400 num-en">0</div>
+                    <div class="text-[10px] font-extrabold text-rose-600/80 dark:text-rose-300 mt-0.5 flex items-center justify-center gap-1">
+                        <span id="ui-st-penaltyegp">الخصم (ج.م)</span>
+                        <span>🔍</span>
+                    </div>
+                </button>
+                <div class="app-card bg-white dark:bg-slate-800 rounded-2xl p-3 shadow-xs border border-slate-200/75 dark:border-slate-700/75 text-center border-t-2 border-t-sky-500">
+                    <div id="statHolidayDays" class="text-xl font-black text-sky-600 dark:text-sky-400 num-en">0</div>
+                    <div class="text-[10px] font-bold app-muted text-slate-500 mt-0.5" id="ui-st-holidays">يوم عطلة</div>
                 </div>
-                <div class="app-card bg-white dark:bg-slate-800 rounded-2xl p-3.5 shadow-xs border border-slate-200/75 dark:border-slate-700/75 text-center border-t-2 border-t-purple-500">
-                    <div id="statLeaveDays" class="text-2xl font-black text-purple-600 dark:text-purple-400 num-en">0</div>
-                    <div class="text-[11px] font-bold app-muted text-slate-500 mt-0.5" id="ui-st-leaves">يوم إجازة</div>
+                <div class="app-card bg-white dark:bg-slate-800 rounded-2xl p-3 shadow-xs border border-slate-200/75 dark:border-slate-700/75 text-center border-t-2 border-t-indigo-500">
+                    <div id="statPerms" class="text-xl font-black text-indigo-600 dark:text-indigo-400 num-en">0</div>
+                    <div class="text-[10px] font-bold app-muted text-slate-500 mt-0.5" id="ui-st-perms">الأذونات</div>
+                    <div id="statPermsDetail" class="text-[9px] font-bold text-indigo-400 num-en">0 AM • 0 PM</div>
                 </div>
-                <div class="app-card bg-white dark:bg-slate-800 rounded-2xl p-3.5 shadow-xs border border-slate-200/75 dark:border-slate-700/75 text-center border-t-2 border-t-teal-500">
-                    <div id="statNetOt" class="text-2xl font-black text-emerald-600 dark:text-emerald-400 num-en">0:00</div>
-                    <div class="text-[11px] font-bold app-muted text-slate-500 mt-0.5" id="ui-st-ot">صافي الإضافي</div>
+                <div class="app-card bg-white dark:bg-slate-800 rounded-2xl p-3 shadow-xs border border-slate-200/75 dark:border-slate-700/75 text-center border-t-2 border-t-purple-500">
+                    <div id="statLeaveDays" class="text-xl font-black text-purple-600 dark:text-purple-400 num-en">0</div>
+                    <div class="text-[10px] font-bold app-muted text-slate-500 mt-0.5" id="ui-st-leaves">يوم إجازة</div>
                 </div>
-                <div class="app-card bg-white dark:bg-slate-800 rounded-2xl p-3.5 shadow-xs border border-slate-200/75 dark:border-slate-700/75 text-center border-t-2 border-t-blue-500 col-span-2 sm:col-span-2 lg:col-span-1">
-                    <div id="statTotalHrs" class="text-2xl font-black text-blue-600 dark:text-blue-400 num-en">0:00</div>
-                    <div class="text-[11px] font-bold app-muted text-slate-500 mt-0.5" id="ui-st-hours">ساعات العمل</div>
+                <div class="app-card bg-white dark:bg-slate-800 rounded-2xl p-3 shadow-xs border border-slate-200/75 dark:border-slate-700/75 text-center border-t-2 border-t-teal-500">
+                    <div id="statNetOt" class="text-xl font-black text-emerald-600 dark:text-emerald-400 num-en">0:00</div>
+                    <div class="text-[10px] font-bold app-muted text-slate-500 mt-0.5" id="ui-st-ot">الإضافي</div>
+                </div>
+                <div class="app-card bg-white dark:bg-slate-800 rounded-2xl p-3 shadow-xs border border-slate-200/75 dark:border-slate-700/75 text-center border-t-2 border-t-blue-500 col-span-2 sm:col-span-3 lg:col-span-1">
+                    <div id="statTotalHrs" class="text-xl font-black text-blue-600 dark:text-blue-400 num-en">0:00</div>
+                    <div class="text-[10px] font-bold app-muted text-slate-500 mt-0.5" id="ui-st-hours">ساعات العمل</div>
                 </div>
             </section>
 
             <!-- ==================== FILTERS, MANUAL ADD & EXCEL (.xlsx) TOOLBAR ==================== -->
             <section class="app-card bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-sm border border-slate-200/75 dark:border-slate-700/75 no-print">
                 <div class="flex flex-wrap items-center justify-between gap-2.5">
-                    <!-- Left: Manual Add + User View + Filters -->
                     <div class="flex flex-wrap items-center gap-2">
                         <button onclick="openLogModal()" class="px-3.5 py-2 rounded-xl theme-bg text-white text-xs font-extrabold shadow-xs active:scale-95 transition">
                             ➕ <span id="ui-btn-manual">إضافة سجل يدوي</span>
@@ -429,9 +460,8 @@
                         </select>
                     </div>
 
-                    <!-- Right: View Toggle (Cards/Table) + Excel (.xlsx) + PDF -->
                     <div class="flex flex-wrap items-center gap-1.5">
-                        <button onclick="toggleListMode()" id="btnListMode" class="app-subcard px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-extrabold transition" title="تبديل العرض">
+                        <button onclick="toggleListMode()" id="btnListMode" class="app-subcard px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-extrabold transition">
                             🗂️ بطاقات
                         </button>
                         <button onclick="downloadExcelTemplate()" class="px-2.5 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 text-xs font-extrabold hover:opacity-90 transition">
@@ -469,7 +499,7 @@
                                 <th class="py-3.5 px-2.5 whitespace-nowrap" id="th-type">النوع / الإذن</th>
                                 <th class="py-3.5 px-2.5 whitespace-nowrap" id="th-worked">ساعات</th>
                                 <th class="py-3.5 px-2.5 whitespace-nowrap" id="th-ot">إضافي</th>
-                                <th class="py-3.5 px-2.5 whitespace-nowrap" id="th-penalty">تأخير</th>
+                                <th class="py-3.5 px-2.5 whitespace-nowrap" id="th-penalty">الخصم (ج.م)</th>
                                 <th class="py-3.5 px-2.5 whitespace-nowrap" id="th-fin">ماليات</th>
                                 <th class="py-3.5 px-2.5" id="th-notes">ملاحظات</th>
                                 <th class="py-3.5 px-2.5 no-print" id="th-actions">إجراء</th>
@@ -480,7 +510,7 @@
                 </div>
             </section>
 
-            <!-- ==================== LOGS CARDS VIEW (BENTO STYLE) ==================== -->
+            <!-- ==================== LOGS CARDS VIEW ==================== -->
             <section id="logsCardsWrapper" class="hidden space-y-2.5 no-print"></section>
 
             <!-- EMPTY STATE -->
@@ -491,12 +521,24 @@
         </div>
     </div>
 
+    <!-- ==================== MODAL: PENALTY EXPLANATION / BREAKDOWN ==================== -->
+    <div id="penaltyModal" class="hidden fixed inset-0 z-[58] bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4 no-print" onclick="if(event.target===this) closeModal('penaltyModal')">
+        <div class="app-card bg-white dark:bg-slate-800 rounded-3xl max-w-md w-full p-5 shadow-2xl border border-slate-200 dark:border-slate-700 max-h-[88vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-3 pb-2 border-b app-divider border-slate-100 dark:border-slate-700">
+                <h3 id="penaltyModalTitle" class="text-base font-black text-rose-600 dark:text-rose-400">🔍 تفاصيل احتساب الخصم</h3>
+                <button onclick="closeModal('penaltyModal')" class="app-subcard w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center font-bold">✕</button>
+            </div>
+            <div id="penaltyModalBody" class="space-y-2.5 text-xs"></div>
+            <button onclick="closeModal('penaltyModal')" class="w-full mt-4 py-2.5 rounded-xl theme-bg text-white font-black text-xs">فهمت ✓</button>
+        </div>
+    </div>
+
     <!-- ==================== MODAL: RECORD DETAIL CARD ==================== -->
     <div id="detailModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 no-print" onclick="if(event.target===this) closeModal('detailModal')">
         <div class="app-card bg-white dark:bg-slate-800 rounded-3xl max-w-md w-full p-5 shadow-2xl border border-slate-200 dark:border-slate-700">
             <div class="flex items-center justify-between mb-4">
                 <div>
-                    <div id="detDayName" class="text-xs font-extrabold theme-text"></div>
+                    <div id="detDayName" class="text-xs font-extrabold text-amber-600 dark:text-amber-400"></div>
                     <h3 id="detDateStr" class="text-xl font-black num-en"></h3>
                 </div>
                 <button onclick="closeModal('detailModal')" class="app-subcard w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center font-bold">✕</button>
@@ -524,11 +566,13 @@
                         <span class="font-bold app-muted text-slate-500 block mb-1">نوع اليوم:</span>
                         <select id="mLeaveType" onchange="toggleModalTimeInputs()" class="app-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 font-bold">
                             <option value="work">يوم عمل عادي</option>
+                            <option value="ot_day">🔥 عمل إضافي (من أول دقيقة)</option>
                             <option value="am2">🌅 إذن ساعتان صباحي (AM)</option>
                             <option value="pm2">🌇 إذن ساعتان مسائي (PM)</option>
-                            <option value="paid">إجازة مدفوعة</option>
+                            <option value="paid">🌴 إجازة مدفوعة</option>
                             <option value="sick">🤒 إجازة مرضية</option>
-                            <option value="unpaid">إجازة غير مدفوعة</option>
+                            <option value="unpaid">⛔ إجازة غير مدفوعة</option>
+                            <option value="holiday">🏖️ عطلة رسمية (مدفوعة)</option>
                         </select>
                     </label>
                 </div>
@@ -544,28 +588,13 @@
                     </label>
                 </div>
 
-                <div class="grid grid-cols-3 gap-2">
-                    <label class="block">
-                        <span class="font-bold app-muted text-slate-500 block mb-1">المطلوب (س):</span>
-                        <input type="number" step="0.5" id="mReqHours" class="app-input w-full px-2 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 font-bold text-center num-en">
-                    </label>
-                    <label class="block">
-                        <span class="font-bold app-muted text-slate-500 block mb-1">موعد الحضور:</span>
-                        <input type="time" id="mShiftStart" class="app-input w-full px-2 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 font-bold text-center num-en">
-                    </label>
-                    <label class="block">
-                        <span class="font-bold app-muted text-slate-500 block mb-1">معدل الإضافي:</span>
-                        <input type="number" step="0.25" min="0" id="mOtRate" class="app-input w-full px-2 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 font-bold text-center num-en">
-                    </label>
-                </div>
-
                 <div class="grid grid-cols-2 gap-2.5">
                     <label class="block">
                         <span class="font-bold text-emerald-600 block mb-1">مكافأة (+):</span>
                         <input type="number" step="0.5" min="0" id="mBonus" value="0" class="app-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 font-bold text-center num-en">
                     </label>
                     <label class="block">
-                        <span class="font-bold text-rose-600 block mb-1">خصم (-):</span>
+                        <span class="font-bold text-rose-600 block mb-1">خصم يدوي (-):</span>
                         <input type="number" step="0.5" min="0" id="mDeduction" value="0" class="app-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 font-bold text-center num-en">
                     </label>
                 </div>
@@ -582,7 +611,7 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL: UNIFIED SETTINGS (3 LAYOUTS + 10 COLORS + USERS) ==================== -->
+    <!-- ==================== MODAL: UNIFIED SETTINGS ==================== -->
     <div id="unifiedSettingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 no-print" onclick="if(event.target===this) closeModal('unifiedSettingsModal')">
         <div class="app-card bg-white dark:bg-slate-800 rounded-3xl max-w-lg w-full p-5 shadow-2xl border border-slate-200 dark:border-slate-700 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-4">
@@ -595,11 +624,9 @@
                 <button onclick="switchSettingsTab('users')" id="tabBtnUsers" class="py-2 rounded-xl transition">👥 الموظفين والمدير</button>
             </div>
 
-            <!-- TAB 1: LAYOUTS + COLORS -->
             <div id="tabPanelTheme" class="space-y-4">
-                <!-- 3 MODERN LAYOUTS PICKER -->
                 <div>
-                    <div class="text-xs font-extrabold app-muted text-slate-500 mb-2">✨ اختر شكل وتصميم البرنامج (جرّبهم من الموبايل):</div>
+                    <div class="text-xs font-extrabold app-muted text-slate-500 mb-2">✨ اختر شكل وتصميم البرنامج:</div>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
                         <button onclick="applyAppLayout('bento')" id="layBtn_bento" class="p-3 rounded-2xl border-2 text-start transition">
                             <div class="text-lg mb-1">🧩</div>
@@ -619,20 +646,17 @@
                     </div>
                 </div>
 
-                <!-- 10 COLOR PALETTE -->
                 <div>
                     <div class="text-xs font-extrabold app-muted text-slate-500 mb-2">🎨 اختر اللون الرئيسي:</div>
                     <div id="colorPaletteGrid" class="grid grid-cols-5 gap-2"></div>
                 </div>
 
-                <!-- DARK MODE TOGGLE -->
                 <div class="app-subcard flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-700/60">
                     <span class="text-xs font-extrabold">الوضع الليلي (Dark Mode)</span>
                     <button onclick="toggleDarkMode()" class="px-4 py-1.5 rounded-xl theme-bg text-white text-xs font-extrabold">تبديل 🌙 / ☀️</button>
                 </div>
             </div>
 
-            <!-- TAB 2: USERS MANAGEMENT -->
             <div id="tabPanelUsers" class="hidden space-y-4">
                 <div id="usersListContainer" class="space-y-2 max-h-52 overflow-y-auto"></div>
 
@@ -649,7 +673,7 @@
                             <option value="admin">مدير (Admin)</option>
                         </select>
                         <input type="password" id="uPin" placeholder="رمز PIN (اختياري)" class="app-input px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 font-bold">
-                        <input type="number" step="0.5" id="uHourlyRate" placeholder="أجر الساعة" class="app-input px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 font-bold num-en">
+                        <input type="number" step="0.5" id="uHourlyRate" placeholder="أجر الساعة (ج.م)" class="app-input px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 font-bold num-en">
                     </div>
 
                     <div>
@@ -708,9 +732,8 @@
         </div>
     </div>
 
-    <!-- ==================== APPLICATION LOGIC (WA2TY v6.0) ==================== -->
+    <!-- ==================== APPLICATION LOGIC (WA2TY v6.2) ==================== -->
     <script type="module">
-        // 1. FIREBASE CONFIG (wa2ty-ce3e0 — exact same path artifacts/wa2ty-app/public/data)
         const firebaseConfig = {
             apiKey: "AIzaSyCDzNhqZHkQAxqdEx_oJMB-ew5nJSRKot0",
             authDomain: "wa2ty-ce3e0.firebaseapp.com",
@@ -722,27 +745,26 @@
         const APP_ID = "wa2ty-app";
         const FB_SDK_VER = "11.6.1";
 
-        // 2. TRANSLATIONS (AR / EN — all digits remain English 0-9 via en-US)
         const i18n = {
             ar: {
-                appName: "وقتي", btnSettings: "الإعدادات", switchBadge: "تبديل ▾",
+                appName: "وقتي", btnSettings: "الإعدادات", switchBadge: "تبديل ▾", currency: "ج.م",
                 statusOut: "في الخارج", statusIn: "قيد العمل الآن",
                 punchIn: "🟢 تسجيل دخول", punchOut: "🔴 تسجيل خروج", btnManual: "إضافة سجل يدوي",
                 setTitle: "إعدادات الحساب", setReq: "ساعات العمل:", setStart: "موعد الحضور:", setGrace: "سماح (دقيقة):",
-                setFlex: "مرونة (دقيقة):", setOt: "معدل الإضافي:", setRate: "أجر الساعة:", setCutoff: "يوم التقفيلة (0 = آخر الشهر):",
+                setFlex: "مرونة (دقيقة):", setOt: "معدل الإضافي:", setOtDay: "معدل يوم إضافي:", setRate: "أجر الساعة (ج.م):", setCutoff: "يوم التقفيلة:",
                 backup: "نسخ احتياطي", restore: "استرجاع",
-                salTitle: "الراتب المتوقع", salExpected: "صافي الراتب المستحق", salHours: "ساعات العمل",
-                salOt: "صافي الإضافي", salPenalty: "خصم التأخير", salFin: "مكافآت - خصم",
-                stWork: "يوم حضور", stLateDays: "يوم بتأخير", stLateMins: "دقائق التأخير",
-                stPerms: "الأذونات", stLeaves: "يوم إجازة", stOt: "صافي الإضافي", stHours: "ساعات العمل",
+                salTitle: "ملخص الاستحقاق والراتب", salExpected: "صافي الاستحقاق (بعد الخصم)", salGross: "إجمالي قبل الخصم",
+                salOt: "صافي الإضافي (1.5x)", salPenalty: "خصم التأخير", salFin: "مكافآت - خصم يدوي",
+                stWork: "يوم حضور", stLateDays: "يوم بتأخير", stLateMins: "التأخير (دقيقة)", stPenaltyEgp: "الخصم (ج.م)",
+                stHolidays: "يوم عطلة", stPerms: "الأذونات", stLeaves: "يوم إجازة", stOt: "الإضافي", stHours: "ساعات العمل",
                 viewUser: "عرض:", optMonth: "شهر محدد", optDay: "يوم محدد", optAll: "الكل",
                 optPayroll: "شهر الرواتب (التقفيلة)", optCalendar: "الشهر العادي (1 - 30)",
                 btnTemplate: "نموذج .xlsx", btnImport: "رفع .xlsx", btnExport: "تصدير .xlsx", btnPrint: "PDF",
                 thDay: "اليوم", thDate: "التاريخ", thIn: "دخول", thOut: "خروج", thType: "النوع / الإذن",
-                thWorked: "ساعات", thOt: "إضافي", thPenalty: "تأخير", thFin: "ماليات", thNotes: "ملاحظات", thActions: "إجراء",
+                thWorked: "ساعات", thOt: "إضافي", thPenalty: "الخصم (ج.م)", thFin: "ماليات", thNotes: "ملاحظات", thActions: "إجراء",
                 emptyMsg: "لا توجد سجلات في هذه الفترة",
-                work: "عمل", paid: "إجازة مدفوعة", sick: "إجازة مرضية", unpaid: "غير مدفوعة",
-                permNone: "بدون إذن", permAm2: "🌅 إذن 2س AM", permPm2: "🌇 إذن 2س PM",
+                work: "عمل", ot_day: "🔥 عمل إضافي", paid: "إجازة مدفوعة", sick: "إجازة مرضية", unpaid: "غير مدفوعة", holiday: "🏖️ عطلة",
+                permAm2: "🌅 إذن 2س AM", permPm2: "🌇 إذن 2س PM",
                 addUserHeading: "إضافة موظف جديد", editUserHeading: "تعديل بيانات الحساب",
                 btnCreateUser: "➕ إضافة الموظف", btnSaveUser: "💾 حفظ تعديلات الحساب", switchTitle: "تبديل الحساب",
                 syncOnline: "متصل ومتزامن سحابياً", syncSyncing: "جاري المزامنة...", syncOffline: "أوفلاين • جاهز للتسجيل",
@@ -753,26 +775,26 @@
                 navTabs: ["البصمة", "الإعدادات", "الراتب"]
             },
             en: {
-                appName: "Wa2ty", btnSettings: "Settings", switchBadge: "Switch ▾",
+                appName: "Wa2ty", btnSettings: "Settings", switchBadge: "Switch ▾", currency: "EGP",
                 statusOut: "Clocked Out", statusIn: "Working Now",
                 punchIn: "🟢 Punch In", punchOut: "🔴 Punch Out", btnManual: "Manual Entry",
                 setTitle: "Account Settings", setReq: "Req Hours:", setStart: "Shift Start:", setGrace: "Grace (mins):",
-                setFlex: "Flex (mins):", setOt: "OT Rate:", setRate: "Hourly Rate:", setCutoff: "Cutoff Day (0 = End):",
+                setFlex: "Flex (mins):", setOt: "OT Rate:", setOtDay: "OT Day Rate:", setRate: "Hourly Rate:", setCutoff: "Cutoff Day:",
                 backup: "Backup", restore: "Restore",
-                salTitle: "Expected Salary", salExpected: "Net Expected Salary", salHours: "Total Hours",
-                salOt: "Net Overtime", salPenalty: "Late Penalty", salFin: "Bonus - Ded.",
-                stWork: "Work Days", stLateDays: "Late Days", stLateMins: "Late Mins",
-                stPerms: "Permissions", stLeaves: "Leave Days", stOt: "Net OT", stHours: "Total Hours",
+                salTitle: "Payroll Summary", salExpected: "Net Payable (After Ded.)", salGross: "Gross (Before Ded.)",
+                salOt: "Overtime (1.5x)", salPenalty: "Late Deduction", salFin: "Bonus - Manual Ded.",
+                stWork: "Work Days", stLateDays: "Late Days", stLateMins: "Late (mins)", stPenaltyEgp: "Deduction (EGP)",
+                stHolidays: "Holidays", stPerms: "Permissions", stLeaves: "Leaves", stOt: "Overtime", stHours: "Total Hours",
                 viewUser: "View:", optMonth: "Specific Month", optDay: "Specific Day", optAll: "All",
-                optPayroll: "Payroll Cycle (Cutoff)", optCalendar: "Calendar Month (1 - 30)",
+                optPayroll: "Payroll Cycle", optCalendar: "Calendar Month",
                 btnTemplate: "Template .xlsx", btnImport: "Import .xlsx", btnExport: "Export .xlsx", btnPrint: "PDF",
                 thDay: "Day", thDate: "Date", thIn: "In", thOut: "Out", thType: "Type / Perm",
-                thWorked: "Worked", thOt: "OT", thPenalty: "Late", thFin: "Fin.", thNotes: "Notes", thActions: "Act",
+                thWorked: "Worked", thOt: "OT", thPenalty: "Ded. (EGP)", thFin: "Fin.", thNotes: "Notes", thActions: "Act",
                 emptyMsg: "No logs found for this period",
-                work: "Work", paid: "Paid Leave", sick: "Sick Leave", unpaid: "Unpaid",
-                permNone: "No Perm", permAm2: "🌅 2h AM", permPm2: "🌇 2h PM",
+                work: "Work", ot_day: "🔥 OT Day", paid: "Paid Leave", sick: "Sick Leave", unpaid: "Unpaid", holiday: "🏖️ Holiday",
+                permAm2: "🌅 2h AM", permPm2: "🌇 2h PM",
                 addUserHeading: "Add New Employee", editUserHeading: "Edit Account Details",
-                btnCreateUser: "➕ Add Employee", btnSaveUser: "💾 Save Account Changes", switchTitle: "Switch Account",
+                btnCreateUser: "➕ Add Employee", btnSaveUser: "💾 Save Changes", switchTitle: "Switch Account",
                 syncOnline: "Online & Cloud Synced", syncSyncing: "Syncing...", syncOffline: "Offline • Ready",
                 syncPending: "pending sync", syncLocal: "Local Device Storage",
                 confirmDelTitle: "Confirm Deletion", confirmDel: "Permanently delete this record?",
@@ -782,7 +804,6 @@
             }
         };
 
-        // 3. STATE, DEFAULTS, ICONS & COLOR THEMES
         const LOCAL_KEY = "wa2ty_v54_state";
         const SYNC_QUEUE_KEY = "wa2ty_v54_sync_queue";
         const AVAILABLE_ICONS = ["👑", "👨‍💼", "👩‍💼", "👨‍💻", "👩‍💻", "🧑‍🔧", "🧑‍🎨", "🦸‍♂️", "🦸‍♀️", "🦁", "🦅", "⭐", "🚀", "🎯", "💼", "👤"];
@@ -805,6 +826,7 @@
             graceMins: 15,
             flexMins: 60,
             otRate: 1.5,
+            otDayRate: 1.5,
             hourlyRate: 0,
             cutoffDay: 23
         };
@@ -821,7 +843,7 @@
         let currentLang = localStorage.getItem("wa2ty_lang") || "ar";
         let currentThemeId = localStorage.getItem("wa2ty_theme") || "blue";
         let currentLayout = localStorage.getItem("wa2ty_layout") || "bento";
-        let listViewMode = localStorage.getItem("wa2ty_list_mode") || (currentLayout === "bento" ? "cards" : "table");
+        let listViewMode = localStorage.getItem("wa2ty_list_mode") || "table";
         let isDarkMode = localStorage.getItem("wa2ty_dark") === "1";
         let currentUserId = localStorage.getItem("wa2ty_active_user") || "";
         let viewedUserId = "";
@@ -842,9 +864,8 @@
         let timerInterval = null;
         let pendingPinUserId = null;
 
-        // Compatibility & Normalization Helpers
         function isWorkLog(log) {
-            return log && !["paid", "unpaid", "sick"].includes(log.leaveType);
+            return log && !["paid", "unpaid", "sick", "holiday"].includes(log.leaveType);
         }
         function isWeekend(dateStr) {
             if (!dateStr) return false;
@@ -859,7 +880,8 @@
             return isNaN(parsed) ? null : parsed;
         }
         function normalizeLog(raw) {
-            const lt = ["paid", "unpaid", "sick"].includes(raw.leaveType) ? raw.leaveType : "work";
+            const validTypes = ["work", "ot_day", "paid", "unpaid", "sick", "holiday"];
+            const lt = validTypes.includes(raw.leaveType) ? raw.leaveType : "work";
             const perm = ["am2", "pm2"].includes(raw.permission) ? raw.permission : "none";
             return {
                 ...raw,
@@ -882,11 +904,8 @@
             };
         }
         function ensureAtLeastOneAdmin(list) {
-            // NEVER create a duplicate "المدير" if an admin (like zoz) already exists!
             if (!list || list.length === 0) return [{ ...FALLBACK_ADMIN }];
-            if (!list.some(u => u.role === "admin")) {
-                list[0].role = "admin";
-            }
+            if (!list.some(u => u.role === "admin")) list[0].role = "admin";
             return list;
         }
         function getPrimaryAdminId() {
@@ -910,21 +929,17 @@
                         logs = sortLogsList(parsed.logs.map(normalizeLog));
                     }
                 }
-            } catch (e) { console.warn("Local load error", e); }
-
+            } catch (e) {}
             users = ensureAtLeastOneAdmin(users);
             if (!users.some(u => u.id === currentUserId)) currentUserId = getPrimaryAdminId();
             viewedUserId = currentUserId;
         }
 
         function saveLocalState() {
-            try {
-                localStorage.setItem(LOCAL_KEY, JSON.stringify({ logs, users, settings }));
-            } catch (e) { console.warn("Local save error", e); }
+            try { localStorage.setItem(LOCAL_KEY, JSON.stringify({ logs, users, settings })); } catch (e) {}
         }
         function loadSyncQueue() {
-            try { syncQueue = JSON.parse(localStorage.getItem(SYNC_QUEUE_KEY) || "[]"); }
-            catch (e) { syncQueue = []; }
+            try { syncQueue = JSON.parse(localStorage.getItem(SYNC_QUEUE_KEY) || "[]"); } catch (e) { syncQueue = []; }
         }
         function saveSyncQueue() {
             try { localStorage.setItem(SYNC_QUEUE_KEY, JSON.stringify(syncQueue)); } catch (e) {}
@@ -936,7 +951,7 @@
             saveSyncQueue();
         }
 
-        // 4. FIREBASE CLOUD SYNC & OFFLINE QUEUE
+        // FIREBASE SYNC
         function getDocRef(colName, docId) {
             return fsApi.doc(db, "artifacts", APP_ID, "public", "data", colName, docId);
         }
@@ -950,7 +965,6 @@
             const t = i18n[currentLang];
             if (!dot || !txt) return;
             const pendingCount = syncQueue.length;
-
             if (status === "online" && pendingCount === 0) {
                 dot.className = "w-2 h-2 rounded-full bg-emerald-500";
                 txt.innerText = t.syncOnline;
@@ -1000,7 +1014,6 @@
                 });
                 await authMod.signInAnonymously(auth);
             } catch (err) {
-                console.warn("Firebase offline/fallback:", err);
                 firebaseReady = false;
                 firebaseLoading = false;
                 updateSyncBadge(navigator.onLine ? "local" : "offline");
@@ -1010,15 +1023,6 @@
         function attachRealtimeListeners() {
             if (listenersAttached || !db || !fsApi) return;
             listenersAttached = true;
-
-            fsApi.onSnapshot(getDocRef("settings", "global"), (snap) => {
-                if (snap.exists() && !syncQueue.some(q => q.col === "settings")) {
-                    settings = { ...DEFAULT_USER_SETTINGS, ...snap.data() };
-                    saveLocalState();
-                    syncActiveUserSettingsInputs();
-                    renderTable();
-                }
-            }, () => updateSyncBadge(navigator.onLine ? "local" : "offline"));
 
             fsApi.onSnapshot(getColRef("users"), (snap) => {
                 if (!snap.empty) {
@@ -1031,7 +1035,6 @@
                     users.forEach(u => {
                         if (pendingUserIds.has(u.id)) merged.set(u.id, normalizeUser(u));
                     });
-                    // Do NOT force-insert a duplicate "admin" if zoz or another admin already exists!
                     users = ensureAtLeastOneAdmin(Array.from(merged.values()));
                     if (!users.some(u => u.id === currentUserId)) currentUserId = getPrimaryAdminId();
                     if (!users.some(u => u.id === viewedUserId)) viewedUserId = currentUserId;
@@ -1108,7 +1111,9 @@
         });
         window.addEventListener("offline", () => updateSyncBadge("offline"));
 
-        // 5. HELPERS & ACCURATE v6.0 CALCULATION ENGINE
+        // ============================================================
+        // 5. HELPERS & v6.2 UNIFIED CALCULATION ENGINE (LIVE SETTINGS!)
+        // ============================================================
         function getUserById(id) {
             return users.find(u => u.id === id) || users[0] || FALLBACK_ADMIN;
         }
@@ -1160,11 +1165,13 @@
         }
 
         function calculateLogMetrics(log, userSettings) {
+            // Always reads live from user's independent settings so any change applies instantly!
             const s = { ...DEFAULT_USER_SETTINGS, ...(userSettings || {}) };
-            const reqHours = log.reqHours !== undefined ? Number(log.reqHours) : Number(s.reqHours);
+            const reqHours = Number(s.reqHours) || 9;
             const reqMins = Math.round(reqHours * 60);
-            const shiftStartStr = log.shiftStart || s.shiftStart || "09:00";
-            const otRate = log.otRate !== undefined ? Number(log.otRate) : Number(s.otRate);
+            const shiftStartStr = s.shiftStart || "09:00";
+            const otRate = Number(s.otRate) || 1.5;
+            const otDayRate = s.otDayRate !== undefined ? Number(s.otDayRate) : 1.5;
             const hourlyRate = Number(s.hourlyRate) || 0;
             const graceMins = Number(s.graceMins) || 0;
             const flexMins = Number(s.flexMins) || 0;
@@ -1172,18 +1179,26 @@
             const deduction = Number(log.deduction) || 0;
             const permission = ["am2", "pm2"].includes(log.permission) ? log.permission : "none";
 
-            if (log.leaveType === "paid" || log.leaveType === "sick") {
+            // Paid / Sick / Official Holiday
+            if (log.leaveType === "paid" || log.leaveType === "sick" || log.leaveType === "holiday") {
+                const basePay = reqHours * hourlyRate;
                 return {
                     workedMins: reqMins, actualWorkedMins: reqMins, otMins: 0,
-                    lateMins: 0, arrivalLateMins: 0, penaltyHours: 0, penaltyAmount: 0,
-                    daySalary: reqHours * hourlyRate + bonus - deduction, bonus, deduction, reqHours, permission: "none"
+                    lateMins: 0, penalizedRawMins: 0, penaltyWeightedMins: 0, penaltyAmount: 0,
+                    isArrivalLate: false, basePay, otPay: 0, grossPay: basePay + bonus,
+                    daySalary: basePay + bonus - deduction, bonus, deduction, reqHours, permission: "none",
+                    breakdown: []
                 };
             }
+
+            // Unpaid Leave
             if (log.leaveType === "unpaid") {
                 return {
                     workedMins: 0, actualWorkedMins: 0, otMins: 0,
-                    lateMins: 0, arrivalLateMins: 0, penaltyHours: 0, penaltyAmount: 0,
-                    daySalary: bonus - deduction, bonus, deduction, reqHours, permission: "none"
+                    lateMins: 0, penalizedRawMins: 0, penaltyWeightedMins: 0, penaltyAmount: 0,
+                    isArrivalLate: false, basePay: 0, otPay: 0, grossPay: bonus,
+                    daySalary: bonus - deduction, bonus, deduction, reqHours, permission: "none",
+                    breakdown: []
                 };
             }
 
@@ -1192,80 +1207,132 @@
             if (!actualIn || !actualOut) {
                 return {
                     workedMins: 0, actualWorkedMins: 0, otMins: 0,
-                    lateMins: 0, arrivalLateMins: 0, penaltyHours: 0, penaltyAmount: 0,
-                    daySalary: bonus - deduction, bonus, deduction, reqHours, permission
+                    lateMins: 0, penalizedRawMins: 0, penaltyWeightedMins: 0, penaltyAmount: 0,
+                    isArrivalLate: false, basePay: 0, otPay: 0, grossPay: bonus,
+                    daySalary: bonus - deduction, bonus, deduction, reqHours, permission,
+                    breakdown: []
+                };
+            }
+            if (actualOut < actualIn) actualOut += 24 * 3600000;
+
+            // 🔥 FULL OVERTIME DAY (e.g., Friday/Saturday OT shift — counts OT from minute 1!)
+            if (log.leaveType === "ot_day") {
+                const workedMins = Math.max(0, Math.round((actualOut - actualIn) / 60000));
+                const otPay = (workedMins / 60) * hourlyRate * otDayRate;
+                return {
+                    workedMins, actualWorkedMins: workedMins, otMins: workedMins,
+                    lateMins: 0, penalizedRawMins: 0, penaltyWeightedMins: 0, penaltyAmount: 0,
+                    isArrivalLate: false, basePay: 0, otPay, grossPay: otPay + bonus,
+                    daySalary: otPay + bonus - deduction, bonus, deduction, reqHours: 0, permission: "none",
+                    breakdown: []
                 };
             }
 
+            // NORMAL WORK DAY (with optional 2h AM / PM permission)
             const shiftTs = buildTimestamp(log.dateStr, shiftStartStr);
-            if (actualOut < actualIn) actualOut += 24 * 3600000;
+            const permOffsetMs = permission === "am2" ? 120 * 60000 : 0;
+            const allowedStartTs = shiftTs + permOffsetMs;
 
-            // 1. Allowed start shifts +120m if 2h AM permission is active
-            const permShiftOffsetMs = permission === "am2" ? 120 * 60000 : 0;
-            const allowedStartTs = shiftTs + permShiftOffsetMs;
-
-            // 2. Arrival lateness relative to allowedStartTs
+            // Arrival diff relative to allowed start
             const arrivalDiffMins = Math.max(0, Math.round((actualIn - allowedStartTs) / 60000));
             const isWithinGrace = arrivalDiffMins <= graceMins;
-            const arrivalLateMins = isWithinGrace ? 0 : arrivalDiffMins;
+            const isArrivalLate = !isWithinGrace;
 
-            // 3. Penalty beyond flexMins (60m): first 60m * 1.5, beyond * 2.0
-            const lateMins = Math.max(0, arrivalDiffMins - flexMins);
-            let penaltyHours = 0;
-            if (lateMins > 0) {
-                const firstHour = Math.min(60, lateMins);
-                const extraMins = Math.max(0, lateMins - 60);
-                penaltyHours = (firstHour / 60) * 1.5 + (extraMins / 60) * 2.0;
-            }
-            const penaltyAmount = penaltyHours * hourlyRate;
+            // Lateness beyond flex hour (e.g. > 10:00)
+            const lateAfterFlexMins = Math.max(0, arrivalDiffMins - flexMins);
 
-            // 4. Actual worked minutes (arriving earlier than shiftStart counts from shiftStart)
+            // Actual worked minutes (arriving early counts from shiftStart)
             const clockStart = Math.max(actualIn, shiftTs);
             const actualWorkedMins = Math.max(0, Math.round((actualOut - clockStart) / 60000));
 
-            // 5. Overtime & Credited Hours (EXACT v6.0 rules):
-            // - Overtime ONLY counts after completing FULL actual reqHours (9h), even if arrived within grace or with AM/PM permission!
-            // - With AM/PM 2h permission: +120m credit covers up to reqMins (no deficit if you worked 7h + 2h perm = 9h).
-            // - Within 15m grace (no perm): leaving at shiftStart + 9h covers full 9h with 0 deficit, while OT starts only after actualWorkedMins > 9h.
-            let otMins = 0;
-            let creditedMins = actualWorkedMins;
+            // Effective credited minutes toward required 9 hours
+            const permCreditMins = (permission === "am2" || permission === "pm2") ? 120 : 0;
+            const graceCreditMins = (permission === "none" && isWithinGrace) ? arrivalDiffMins : 0;
+            const coveredMins = actualWorkedMins + permCreditMins + graceCreditMins;
+            const uncompensatedShortageMins = Math.max(0, reqMins - coveredMins);
 
-            if (actualWorkedMins > reqMins) {
-                otMins = actualWorkedMins - reqMins;
-                creditedMins = actualWorkedMins;
-            } else {
-                const permCreditMins = (permission === "am2" || permission === "pm2") ? 120 : 0;
-                const graceCreditMins = (permission === "none" && isWithinGrace) ? arrivalDiffMins : 0;
-                creditedMins = Math.min(reqMins, actualWorkedMins + permCreditMins + graceCreditMins);
-                otMins = creditedMins - reqMins; // 0 or negative deficit
+            // Unified penalized minutes:
+            // - Within flex (e.g. 09:45) & left 18:00 -> shortage = 45m -> penalizedRawMins = 45m -> * 1.5
+            // - After flex (11:00) & left 18:00 -> shortage = 120m -> penalizedRawMins = 120m -> (60*1.5 + 60*2) = 210m!
+            // - After flex (11:00) & compensated (left 20:00 or 21:00) -> lateAfterFlex = 60m -> penalizedRawMins = 60m -> 60*1.5 = 90m!
+            const penalizedRawMins = Math.max(uncompensatedShortageMins, lateAfterFlexMins);
+
+            let penaltyWeightedMins = 0;
+            const breakdown = [];
+            if (penalizedRawMins > 0) {
+                const firstHourMins = Math.min(60, penalizedRawMins);
+                const extraMins = Math.max(0, penalizedRawMins - 60);
+                const firstWeighted = firstHourMins * 1.5;
+                const extraWeighted = extraMins * 2.0;
+                penaltyWeightedMins = firstWeighted + extraWeighted;
+
+                breakdown.push({
+                    label: currentLang === "ar" ? "موعد الحضور / الدخول الفعلي" : "Shift / Actual In",
+                    val: `${shiftStartStr} ➔ ${formatTimeEn(actualIn)}`
+                });
+                if (lateAfterFlexMins > 0) {
+                    breakdown.push({
+                        label: currentLang === "ar" ? "تأخير بعد الساعة المرنة" : "Late beyond Flex",
+                        val: `${lateAfterFlexMins} ${currentLang === "ar" ? "دقيقة" : "mins"}`
+                    });
+                }
+                if (uncompensatedShortageMins > 0) {
+                    breakdown.push({
+                        label: currentLang === "ar" ? "عجز ساعات لم يُعوّض" : "Uncompensated Shortage",
+                        val: `${uncompensatedShortageMins} ${currentLang === "ar" ? "دقيقة" : "mins"}`
+                    });
+                }
+                breakdown.push({
+                    label: currentLang === "ar" ? "أول ساعة × 1.5" : "First Hour × 1.5",
+                    val: `${firstHourMins} × 1.5 = ${firstWeighted.toFixed(0)} ${currentLang === "ar" ? "دقيقة" : "m"}`
+                });
+                if (extraMins > 0) {
+                    breakdown.push({
+                        label: currentLang === "ar" ? "ما بعد الساعة الأولى × 2.0" : "Beyond 1st Hour × 2.0",
+                        val: `${extraMins} × 2 = ${extraWeighted.toFixed(0)} ${currentLang === "ar" ? "دقيقة" : "m"}`
+                    });
+                }
+                breakdown.push({
+                    label: currentLang === "ar" ? "إجمالي دقائق الخصم المضاعفة" : "Total Penalized Minutes",
+                    val: `${penaltyWeightedMins.toFixed(0)} ${currentLang === "ar" ? "دقيقة" : "m"} (${(penaltyWeightedMins / 60).toFixed(2)}h)`
+                });
             }
 
-            let basePay = 0, otPay = 0;
-            if (otMins >= 0) {
-                basePay = reqHours * hourlyRate;
-                otPay = (otMins / 60) * hourlyRate * otRate;
-            } else {
-                basePay = (creditedMins / 60) * hourlyRate;
-            }
+            const penaltyAmount = (penaltyWeightedMins / 60) * hourlyRate;
 
-            const daySalary = basePay + otPay - penaltyAmount + bonus - deduction;
+            // Overtime: ONLY after completing FULL actual reqHours (9h), always * otRate (default 1.5)
+            const otMins = Math.max(0, actualWorkedMins - reqMins);
+            const otPay = (otMins / 60) * hourlyRate * otRate;
+
+            // Base Pay = Full Day (9h) because any shortage/lateness is already deducted via penaltyAmount!
+            const basePay = reqHours * hourlyRate;
+            const grossPay = basePay + otPay + bonus;
+            const daySalary = grossPay - penaltyAmount - deduction;
+
             return {
-                workedMins: creditedMins,
+                workedMins: Math.min(actualWorkedMins, reqMins) + otMins,
                 actualWorkedMins,
                 otMins,
-                lateMins,
-                arrivalLateMins,
-                penaltyHours,
+                lateMins: penalizedRawMins,
+                penalizedRawMins,
+                penaltyWeightedMins,
                 penaltyAmount,
+                isArrivalLate,
+                basePay,
+                otPay,
+                grossPay,
                 daySalary,
                 bonus,
                 deduction,
                 reqHours,
-                permission
+                permission,
+                breakdown
             };
         }
 
-        // 6. PUNCH IN / OUT (SUPPORTS DAWN/OVERNIGHT SHIFTS + SAME-DAY RE-PUNCH)
+        // ============================================================
+        // 6. PUNCH IN / OUT (DAWN SHIFT SUPPORT)
+        // ============================================================
         function getOpenLogForUser(userId) {
             return logs.find(l => (l.userId || getPrimaryAdminId()) === userId && isWorkLog(l) && l.inTime && !l.outTime);
         }
@@ -1284,9 +1351,6 @@
                     outTime: null,
                     leaveType: "work",
                     permission: "none",
-                    reqHours: Number(user.settings.reqHours),
-                    shiftStart: user.settings.shiftStart,
-                    otRate: Number(user.settings.otRate),
                     bonus: 0,
                     deduction: 0,
                     notes: ""
@@ -1295,7 +1359,6 @@
                 logs = sortLogsList(logs);
                 persistLogCloud(newLog);
             } else {
-                // Dawn / Overnight shift: keeps original dateStr, records full duration until now!
                 openLog.outTime = now;
                 persistLogCloud(openLog);
             }
@@ -1331,11 +1394,11 @@
                 txtRing.innerText = t.statusIn;
                 txtLin.innerText = t.statusIn;
 
-                const shiftTs = buildTimestamp(openLog.dateStr, openLog.shiftStart || user.settings.shiftStart || "09:00");
+                const shiftTs = buildTimestamp(openLog.dateStr, user.settings.shiftStart || "09:00");
                 const clockStart = Math.max(openLog.inTime, shiftTs);
                 const otAfterTs = clockStart + reqSec * 1000;
                 const overnightNote = openLog.dateStr < getTodayStr() ? ` (${openLog.dateStr})` : "";
-                hint.innerHTML = `${currentLang === "ar" ? "دخول" : "In"}: <span class="num-en font-black">${formatTimeEn(openLog.inTime)}</span>${overnightNote} • ${currentLang === "ar" ? "إضافي بعد" : "OT after"} <span class="theme-text font-black num-en">${formatTimeEn(otAfterTs)}</span>`;
+                hint.innerHTML = `${currentLang === "ar" ? "دخول" : "In"}: <span class="num-en font-black text-emerald-600">${formatTimeEn(openLog.inTime)}</span>${overnightNote} • ${currentLang === "ar" ? "إضافي بعد" : "OT after"} <span class="theme-text font-black num-en">${formatTimeEn(otAfterTs)}</span>`;
 
                 const tick = () => {
                     const diffSec = Math.max(0, Math.floor((Date.now() - clockStart) / 1000));
@@ -1374,40 +1437,60 @@
             }
         }
 
-        // 7. SETTINGS, STATS & TABLE/CARDS RENDERING
-        function syncActiveUserSettingsInputs() {
-            const u = getActiveUser();
-            const s = u.settings || DEFAULT_USER_SETTINGS;
+        // ============================================================
+        // 7. INDEPENDENT SETTINGS PER VIEWED USER (INSTANT RECALC!)
+        // ============================================================
+        function syncViewedUserSettingsInputs() {
+            const u = getViewedUser();
+            const editable = canEditViewedLogs();
+            const s = { ...DEFAULT_USER_SETTINGS, ...(u.settings || {}) };
             document.getElementById("settingsOwnerTag").innerText = `${u.icon} ${u.name}`;
-            document.getElementById("setReqHours").value = s.reqHours;
-            document.getElementById("setShiftStart").value = s.shiftStart;
-            document.getElementById("setGraceMins").value = s.graceMins;
-            document.getElementById("setFlexMins").value = s.flexMins;
-            document.getElementById("setOtRate").value = s.otRate;
-            document.getElementById("setHourlyRate").value = s.hourlyRate;
-            document.getElementById("setCutoffDay").value = s.cutoffDay;
+
+            const fields = [
+                ["setReqHours", s.reqHours],
+                ["setShiftStart", s.shiftStart],
+                ["setGraceMins", s.graceMins],
+                ["setFlexMins", s.flexMins],
+                ["setOtRate", s.otRate],
+                ["setOtDayRate", s.otDayRate],
+                ["setHourlyRate", s.hourlyRate],
+                ["setCutoffDay", s.cutoffDay]
+            ];
+            fields.forEach(([id, val]) => {
+                const el = document.getElementById(id);
+                if (el) {
+                    if (document.activeElement !== el) el.value = val;
+                    el.disabled = !editable;
+                }
+            });
+
             const ruleEl = document.getElementById("ui-rule-note");
             if (ruleEl) {
                 ruleEl.innerText = currentLang === "ar"
-                    ? `سماح ${s.graceMins}د • مرونة ${s.flexMins}د • إضافي بعد ${s.reqHours}س فعلية`
-                    : `Grace ${s.graceMins}m • Flex ${s.flexMins}m • OT after ${s.reqHours}h actual`;
+                    ? `سماح ${s.graceMins}د • مرونة ${s.flexMins}د • تأخير 1.5x / 2x • يوم إضافي ${s.otDayRate}x`
+                    : `Grace ${s.graceMins}m • Flex ${s.flexMins}m • Late 1.5x/2x • OT Day ${s.otDayRate}x`;
             }
         }
 
-        window.saveActiveUserSettings = function() {
-            const u = getActiveUser();
+        let settingsSaveTimer = null;
+        window.saveViewedUserSettings = function() {
+            if (!canEditViewedLogs()) return;
+            const u = getViewedUser();
             u.settings = {
                 reqHours: Math.max(1, Number(document.getElementById("setReqHours").value) || 9),
                 shiftStart: document.getElementById("setShiftStart").value || "09:00",
                 graceMins: Math.max(0, Number(document.getElementById("setGraceMins").value) || 0),
                 flexMins: Math.max(0, Number(document.getElementById("setFlexMins").value) || 0),
-                otRate: Math.max(0, Number(document.getElementById("setOtRate").value) || 0),
+                otRate: Math.max(0, Number(document.getElementById("setOtRate").value) || 1.5),
+                otDayRate: Math.max(0, Number(document.getElementById("setOtDayRate").value) || 1.5),
                 hourlyRate: Math.max(0, Number(document.getElementById("setHourlyRate").value) || 0),
                 cutoffDay: Math.min(31, Math.max(0, parseInt(document.getElementById("setCutoffDay").value) || 0))
             };
-            persistUserCloud(u);
-            syncActiveUserSettingsInputs();
+            // Instant UI update!
             renderTable();
+            updatePunchCard();
+            clearTimeout(settingsSaveTimer);
+            settingsSaveTimer = setTimeout(() => persistUserCloud(u), 350);
         };
 
         window.toggleFilterInput = function() {
@@ -1437,7 +1520,7 @@
             document.getElementById("logsCardsWrapper").classList.toggle("hidden", !isCards);
         }
 
-        function getFilteredLogs() {
+        function getPeriodInfoAndLogs() {
             const viewedUser = getViewedUser();
             const cutoffDay = parseInt(viewedUser.settings?.cutoffDay) || 0;
             const filterType = document.getElementById("filterType").value;
@@ -1447,38 +1530,76 @@
             const primaryAdminId = getPrimaryAdminId();
 
             let rangeLabel = currentLang === "ar" ? "جميع السجلات" : "All Records";
+            let startStr = null, endStr = null;
 
-            const filtered = logs.filter(log => {
+            if (filterType === "day" && filterDateStr) {
+                startStr = filterDateStr;
+                endStr = filterDateStr;
+                rangeLabel = filterDateStr;
+            } else if (filterType === "month" && filterMonthStr) {
+                const [selYear, selMonth] = filterMonthStr.split("-").map(Number);
+                if (monthMode === "calendar" || cutoffDay === 0 || cutoffDay > 31) {
+                    const lastDay = new Date(selYear, selMonth, 0).getDate();
+                    startStr = `${selYear}-${String(selMonth).padStart(2, "0")}-01`;
+                    endStr = `${selYear}-${String(selMonth).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`;
+                    rangeLabel = `${startStr} ➔ ${endStr}`;
+                } else {
+                    const endDate = new Date(selYear, selMonth - 1, cutoffDay);
+                    const startDate = new Date(selYear, selMonth - 2, cutoffDay + 1);
+                    startStr = `${startDate.getFullYear()}-${String(startDate.getMonth() + 1).padStart(2, "0")}-${String(startDate.getDate()).padStart(2, "0")}`;
+                    endStr = `${endDate.getFullYear()}-${String(endDate.getMonth() + 1).padStart(2, "0")}-${String(endDate.getDate()).padStart(2, "0")}`;
+                    rangeLabel = `${startStr} ➔ ${endStr}`;
+                }
+            }
+
+            const realLogs = logs.filter(log => {
                 const owner = log.userId || primaryAdminId;
                 if (owner !== viewedUserId) return false;
                 if (filterType === "all") return true;
-                if (filterType === "day") {
-                    rangeLabel = filterDateStr || "-";
-                    return log.dateStr === filterDateStr;
-                }
-                if (filterType === "month" && filterMonthStr) {
-                    if (monthMode === "calendar" || cutoffDay === 0 || cutoffDay > 31) {
-                        rangeLabel = `${currentLang === "ar" ? "الشهر العادي:" : "Calendar:"} ${filterMonthStr}`;
-                        return log.dateStr.startsWith(filterMonthStr);
-                    } else {
-                        const [selYear, selMonth] = filterMonthStr.split("-").map(Number);
-                        const endDate = new Date(selYear, selMonth - 1, cutoffDay);
-                        const startDate = new Date(selYear, selMonth - 2, cutoffDay + 1);
-                        const startStr = `${startDate.getFullYear()}-${String(startDate.getMonth() + 1).padStart(2, "0")}-${String(startDate.getDate()).padStart(2, "0")}`;
-                        const endStr = `${endDate.getFullYear()}-${String(endDate.getMonth() + 1).padStart(2, "0")}-${String(endDate.getDate()).padStart(2, "0")}`;
-                        rangeLabel = `${startStr} ➔ ${endStr}`;
-                        return log.dateStr >= startStr && log.dateStr <= endStr;
-                    }
-                }
+                if (startStr && endStr) return log.dateStr >= startStr && log.dateStr <= endStr;
                 return true;
             });
-            return { filtered, rangeLabel };
+
+            // Build combined display rows including automatic Fri/Sat "عطلة" rows for the selected period
+            const displayRows = realLogs.map(l => ({ isVirtualWeekend: false, dateStr: l.dateStr, log: l }));
+            let virtualWeekendCount = 0;
+
+            if (startStr && endStr) {
+                const loggedDates = new Set(realLogs.map(l => l.dateStr));
+                const today = getTodayStr();
+                const capEnd = endStr > today ? today : endStr;
+                if (startStr <= capEnd) {
+                    const [sy, sm, sd] = startStr.split("-").map(Number);
+                    const [ey, em, ed] = capEnd.split("-").map(Number);
+                    const cur = new Date(sy, sm - 1, sd);
+                    const endDt = new Date(ey, em - 1, ed);
+                    while (cur <= endDt) {
+                        const dayOfWeek = cur.getDay();
+                        if (dayOfWeek === 5 || dayOfWeek === 6) {
+                            const ds = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, "0")}-${String(cur.getDate()).padStart(2, "0")}`;
+                            if (!loggedDates.has(ds)) {
+                                displayRows.push({ isVirtualWeekend: true, dateStr: ds, log: null });
+                                virtualWeekendCount++;
+                            }
+                        }
+                        cur.setDate(cur.getDate() + 1);
+                    }
+                }
+            }
+
+            displayRows.sort((a, b) => b.dateStr.localeCompare(a.dateStr));
+            return { realLogs, displayRows, rangeLabel, virtualWeekendCount };
         }
 
-        function getPermissionBadgeHTML(perm) {
-            if (perm === "am2") return `<span class="px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 font-extrabold whitespace-nowrap">🌅 2h AM</span>`;
-            if (perm === "pm2") return `<span class="px-2 py-0.5 rounded-full bg-violet-50 dark:bg-violet-900/40 text-violet-700 dark:text-violet-300 font-extrabold whitespace-nowrap">🌇 2h PM</span>`;
-            return "";
+        function getTypeBadgeHTML(log, calc, t) {
+            if (log.leaveType === "ot_day") return `<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white font-extrabold whitespace-nowrap">${t.ot_day}</span>`;
+            if (log.leaveType === "paid") return `<span class="px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-300 font-extrabold whitespace-nowrap">${t.paid}</span>`;
+            if (log.leaveType === "sick") return `<span class="px-2 py-0.5 rounded-full bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-300 font-extrabold whitespace-nowrap">🤒 ${t.sick}</span>`;
+            if (log.leaveType === "unpaid") return `<span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 font-extrabold whitespace-nowrap">${t.unpaid}</span>`;
+            if (log.leaveType === "holiday") return `<span class="px-2 py-0.5 rounded-full bg-teal-100 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300 font-extrabold whitespace-nowrap">${t.holiday}</span>`;
+            if (calc.permission === "am2") return `<span class="px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 font-extrabold whitespace-nowrap">${t.permAm2}</span>`;
+            if (calc.permission === "pm2") return `<span class="px-2 py-0.5 rounded-full bg-violet-50 dark:bg-violet-900/40 text-violet-700 dark:text-violet-300 font-extrabold whitespace-nowrap">${t.permPm2}</span>`;
+            return `<span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 font-bold whitespace-nowrap">${t.work}</span>`;
         }
 
         window.renderTable = function() {
@@ -1490,16 +1611,16 @@
             const t = i18n[currentLang];
 
             document.getElementById("readonlyNotice").classList.toggle("hidden", editable);
-            const { filtered, rangeLabel } = getFilteredLogs();
+            const { realLogs, displayRows, rangeLabel, virtualWeekendCount } = getPeriodInfoAndLogs();
             document.getElementById("periodRangeBadge").innerText = `📅 ${rangeLabel}`;
 
             tbody.innerHTML = "";
             cardsBox.innerHTML = "";
 
-            let totalSalary = 0, totalWorkedMins = 0, totalOtMins = 0, totalPenalty = 0, totalFin = 0;
-            let workDays = 0, lateDays = 0, totalLateMins = 0, amPerms = 0, pmPerms = 0, leaveDays = 0;
+            let totalGross = 0, totalNetSalary = 0, totalWorkedMins = 0, totalOtMins = 0, totalPenaltyEgp = 0, totalFin = 0;
+            let workDays = 0, lateDays = 0, totalLateMins = 0, amPerms = 0, pmPerms = 0, leaveDays = 0, holidayDays = virtualWeekendCount;
 
-            if (filtered.length === 0) {
+            if (displayRows.length === 0) {
                 emptyState.classList.remove("hidden");
                 document.getElementById("logsTableWrapper").classList.add("hidden");
                 cardsBox.classList.add("hidden");
@@ -1507,64 +1628,109 @@
                 emptyState.classList.add("hidden");
                 updateListModeUI();
 
-                filtered.forEach(log => {
+                displayRows.forEach(row => {
+                    // VIRTUAL WEEKEND HOLIDAY ROW (Fri / Sat with no work)
+                    if (row.isVirtualWeekend) {
+                        const tr = document.createElement("tr");
+                        tr.className = "weekend-holiday-row transition";
+                        tr.innerHTML = `
+                            <td class="py-2.5 px-2.5 font-black whitespace-nowrap text-amber-600 dark:text-amber-400">${getDayName(row.dateStr)}</td>
+                            <td class="py-2.5 px-2.5 font-mono font-bold whitespace-nowrap num-en app-muted text-slate-500">${row.dateStr}</td>
+                            <td class="py-2.5 px-2.5 app-muted text-slate-400">-</td>
+                            <td class="py-2.5 px-2.5 app-muted text-slate-400">-</td>
+                            <td class="py-2.5 px-2.5 whitespace-nowrap"><span class="px-2.5 py-0.5 rounded-full bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-300 font-extrabold">${t.holiday}</span></td>
+                            <td class="py-2.5 px-2.5 app-muted text-slate-400">-</td>
+                            <td class="py-2.5 px-2.5 app-muted text-slate-400">-</td>
+                            <td class="py-2.5 px-2.5 app-muted text-slate-400">-</td>
+                            <td class="py-2.5 px-2.5 app-muted text-slate-400">-</td>
+                            <td class="py-2.5 px-2.5 app-muted text-slate-400 text-[11px]">${currentLang === "ar" ? "عطلة أسبوعية" : "Weekend"}</td>
+                            <td class="py-2.5 px-2.5 no-print whitespace-nowrap">
+                                ${editable ? `<button onclick="openWeekendOtModal('${row.dateStr}')" class="px-2 py-1 rounded-lg bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-300 font-extrabold text-[10px] hover:opacity-80">➕ ${currentLang === "ar" ? "إضافي" : "OT"}</button>` : "-"}
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+
+                        const card = document.createElement("div");
+                        card.className = "app-card bg-slate-50/80 dark:bg-slate-800/60 border-slate-200/75 dark:border-slate-700/75 rounded-2xl p-3 border border-r-4 border-r-sky-400 flex items-center justify-between gap-2";
+                        card.innerHTML = `
+                            <div class="flex items-center gap-3">
+                                <div class="px-3 py-1.5 rounded-xl bg-sky-50 dark:bg-sky-900/30 text-center">
+                                    <div class="text-xs font-black text-amber-600 dark:text-amber-400">${getDayName(row.dateStr)}</div>
+                                    <div class="text-[11px] font-mono font-bold num-en">${row.dateStr}</div>
+                                </div>
+                                <div>
+                                    <span class="px-2.5 py-0.5 rounded-full bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-300 font-extrabold text-[11px]">${t.holiday}</span>
+                                </div>
+                            </div>
+                            ${editable ? `<button onclick="openWeekendOtModal('${row.dateStr}')" class="px-2.5 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-300 font-extrabold text-[11px]">➕ ${currentLang === "ar" ? "تسجيل إضافي" : "Log OT"}</button>` : ""}
+                        `;
+                        cardsBox.appendChild(card);
+                        return;
+                    }
+
+                    // REAL LOG ROW
+                    const log = row.log;
                     const workDay = isWorkLog(log);
                     const calc = calculateLogMetrics(log, viewedUser.settings);
 
-                    totalSalary += calc.daySalary;
+                    totalGross += calc.grossPay;
+                    totalNetSalary += calc.daySalary;
                     totalWorkedMins += calc.workedMins;
                     totalOtMins += calc.otMins;
-                    totalPenalty += calc.penaltyAmount;
+                    totalPenaltyEgp += calc.penaltyAmount;
                     totalFin += (calc.bonus - calc.deduction);
 
                     if (workDay) {
                         workDays++;
-                        if (calc.arrivalLateMins > 0) {
+                        if (calc.penalizedRawMins > 0) {
                             lateDays++;
-                            totalLateMins += calc.arrivalLateMins;
+                            totalLateMins += calc.penalizedRawMins;
                         }
                         if (calc.permission === "am2") amPerms++;
                         if (calc.permission === "pm2") pmPerms++;
+                    } else if (log.leaveType === "holiday") {
+                        holidayDays++;
                     } else {
                         leaveDays++;
                     }
 
-                    const typeBadge = log.leaveType === "paid"
-                        ? `<span class="px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-300 font-extrabold whitespace-nowrap">${t.paid}</span>`
-                        : log.leaveType === "sick"
-                        ? `<span class="px-2 py-0.5 rounded-full bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-300 font-extrabold whitespace-nowrap">🤒 ${t.sick}</span>`
-                        : log.leaveType === "unpaid"
-                        ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 font-extrabold whitespace-nowrap">${t.unpaid}</span>`
-                        : (getPermissionBadgeHTML(calc.permission) || `<span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 font-bold whitespace-nowrap">${t.work}</span>`);
-
+                    const typeBadge = getTypeBadgeHTML(log, calc, t);
                     const nextDayTag = isNextDayCheckout(log) ? `<span class="text-[9px] px-1 rounded bg-rose-100 dark:bg-rose-900/50 text-rose-600 dark:text-rose-300 font-black">+1</span>` : "";
                     const inDisplay = workDay ? formatTimeEn(log.inTime) : "-";
                     const outDisplay = workDay ? `${formatTimeEn(log.outTime)} ${nextDayTag}` : "-";
 
-                    const otClass = calc.otMins > 0 ? "text-emerald-600 dark:text-emerald-400 font-black"
-                        : calc.otMins < 0 ? "text-rose-600 dark:text-rose-400 font-black"
-                        : "text-slate-400";
-
+                    const otClass = calc.otMins > 0 ? "text-emerald-600 dark:text-emerald-400 font-black" : "text-slate-400";
                     const netFin = calc.bonus - calc.deduction;
-                    const weekend = isWeekend(log.dateStr);
 
-                    // 1) Table Row (aligned strictly under headers + Excel red for Fri/Sat)
+                    // Excel Pink-Red Duplicate style ONLY when worked on Fri/Sat (or OT day on Fri/Sat)
+                    const isExcelPinkWeekend = workDay && isWeekend(log.dateStr);
+
+                    // Time Colors: Green by default; Red if late!
+                    const inTimeColor = calc.isArrivalLate || calc.penalizedRawMins > 0
+                        ? "text-red-600 dark:text-red-400"
+                        : "text-emerald-600 dark:text-emerald-400";
+                    const outTimeColor = "text-emerald-600 dark:text-emerald-400";
+
+                    const penaltyCellHTML = calc.penaltyAmount > 0
+                        ? `<button onclick="event.stopPropagation(); openLogPenaltyModal('${log.id}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 font-black hover:opacity-85 transition num-en" title="تفاصيل الخصم">-${calc.penaltyAmount.toFixed(0)} ${t.currency} <span class="text-[10px]">❓</span></button>`
+                        : `<span class="text-slate-400 num-en">0</span>`;
+
                     const tr = document.createElement("tr");
-                    tr.className = weekend
-                        ? "weekend-row cursor-pointer transition"
+                    tr.className = isExcelPinkWeekend
+                        ? "excel-weekend-work cursor-pointer transition"
                         : "app-table-row hover:bg-slate-50 dark:hover:bg-slate-700/40 cursor-pointer transition";
                     tr.onclick = () => openDetailCard(log.id);
                     tr.innerHTML = `
-                        <td class="py-3 px-2.5 font-black whitespace-nowrap ${weekend ? 'text-red-700 dark:text-red-400' : 'theme-text'}">${getDayName(log.dateStr)}</td>
-                        <td class="py-3 px-2.5 font-mono font-bold whitespace-nowrap num-en ${weekend ? 'text-red-700 dark:text-red-300' : ''}">${log.dateStr}</td>
-                        <td class="py-3 px-2.5 font-mono font-bold text-emerald-700 dark:text-emerald-400 whitespace-nowrap num-en">${inDisplay}</td>
-                        <td class="py-3 px-2.5 font-mono font-bold text-rose-600 dark:text-rose-400 whitespace-nowrap num-en">${outDisplay}</td>
+                        <td class="py-3 px-2.5 font-black whitespace-nowrap ${isExcelPinkWeekend ? '' : 'text-amber-600 dark:text-amber-400'}">${getDayName(log.dateStr)}</td>
+                        <td class="py-3 px-2.5 font-mono font-bold whitespace-nowrap num-en">${log.dateStr}</td>
+                        <td class="py-3 px-2.5 font-mono font-extrabold whitespace-nowrap num-en ${isExcelPinkWeekend ? '' : inTimeColor}">${inDisplay}</td>
+                        <td class="py-3 px-2.5 font-mono font-extrabold whitespace-nowrap num-en ${isExcelPinkWeekend ? '' : outTimeColor}">${outDisplay}</td>
                         <td class="py-3 px-2.5 whitespace-nowrap">${typeBadge}</td>
                         <td class="py-3 px-2.5 font-mono font-black whitespace-nowrap num-en">${formatMinutesToTime(calc.workedMins)}</td>
-                        <td class="py-3 px-2.5 font-mono whitespace-nowrap num-en ${otClass}">${formatMinutesToTime(calc.otMins, true)}</td>
-                        <td class="py-3 px-2.5 font-mono whitespace-nowrap num-en ${calc.penaltyAmount > 0 ? 'text-rose-600 font-black' : 'text-slate-400'}">${calc.penaltyAmount > 0 ? '-' + calc.penaltyAmount.toFixed(1) : (calc.arrivalLateMins > 0 ? calc.arrivalLateMins + 'm' : '0')}</td>
+                        <td class="py-3 px-2.5 font-mono whitespace-nowrap num-en ${isExcelPinkWeekend ? 'font-black' : otClass}">${formatMinutesToTime(calc.otMins, true)}</td>
+                        <td class="py-3 px-2.5 font-mono whitespace-nowrap">${penaltyCellHTML}</td>
                         <td class="py-3 px-2.5 font-mono whitespace-nowrap num-en ${netFin > 0 ? 'text-emerald-600 font-bold' : netFin < 0 ? 'text-rose-600 font-bold' : 'text-slate-400'}">${netFin !== 0 ? (netFin > 0 ? '+' : '') + netFin : '0'}</td>
-                        <td class="py-3 px-2.5 max-w-[110px] truncate app-muted text-slate-500">${log.notes || "-"}</td>
+                        <td class="py-3 px-2.5 max-w-[110px] truncate ${isExcelPinkWeekend ? '' : 'app-muted text-slate-500'}">${log.notes || "-"}</td>
                         <td class="py-3 px-2.5 no-print whitespace-nowrap" onclick="event.stopPropagation()">
                             ${editable ? `
                                 <div class="flex items-center justify-center gap-1">
@@ -1576,43 +1742,43 @@
                     `;
                     tbody.appendChild(tr);
 
-                    // 2) Modern Daily Card (Bento View + Excel red for Fri/Sat)
-                    const borderAccent = weekend ? "border-r-red-600"
+                    // Daily Card View
+                    const borderAccent = isExcelPinkWeekend ? "border-r-rose-600"
                         : !workDay ? "border-r-purple-500"
-                        : calc.permission !== "none" ? "border-r-indigo-500"
+                        : log.leaveType === "ot_day" ? "border-r-rose-500"
+                        : calc.penaltyAmount > 0 ? "border-r-red-500"
                         : calc.otMins > 0 ? "border-r-emerald-500"
-                        : (calc.otMins < 0 || calc.penaltyAmount > 0) ? "border-r-rose-500"
-                        : "border-r-blue-500";
+                        : "border-r-amber-500";
 
                     const card = document.createElement("div");
-                    card.className = `app-card ${weekend ? 'weekend-card' : 'bg-white dark:bg-slate-800 border-slate-200/75 dark:border-slate-700/75'} rounded-2xl p-3.5 shadow-xs border border-r-4 ${borderAccent} flex flex-wrap items-center justify-between gap-3 hover:shadow-md transition cursor-pointer`;
+                    card.className = `app-card ${isExcelPinkWeekend ? 'excel-weekend-work-card' : 'bg-white dark:bg-slate-800 border-slate-200/75 dark:border-slate-700/75'} rounded-2xl p-3.5 shadow-xs border border-r-4 ${borderAccent} flex flex-wrap items-center justify-between gap-3 hover:shadow-md transition cursor-pointer`;
                     card.onclick = () => openDetailCard(log.id);
                     card.innerHTML = `
                         <div class="flex items-center gap-3 min-w-[185px]">
-                            <div class="px-3 py-2 rounded-xl ${weekend ? 'bg-red-100 dark:bg-red-900/50' : 'theme-soft-bg'} text-center">
-                                <div class="text-xs font-black ${weekend ? 'text-red-700 dark:text-red-300' : 'theme-text'} whitespace-nowrap">${getDayName(log.dateStr)}</div>
-                                <div class="text-[11px] font-mono font-bold whitespace-nowrap num-en mt-0.5 ${weekend ? 'text-red-700 dark:text-red-200' : ''}">${log.dateStr}</div>
+                            <div class="px-3 py-2 rounded-xl ${isExcelPinkWeekend ? 'bg-white/40 dark:bg-black/20' : 'bg-amber-50 dark:bg-amber-900/20'} text-center">
+                                <div class="text-xs font-black ${isExcelPinkWeekend ? '' : 'text-amber-600 dark:text-amber-400'} whitespace-nowrap">${getDayName(log.dateStr)}</div>
+                                <div class="text-[11px] font-mono font-bold whitespace-nowrap num-en mt-0.5">${log.dateStr}</div>
                             </div>
                             <div>
-                                <div class="flex items-center gap-1.5 text-xs font-mono font-bold">
-                                    <span class="text-emerald-700 dark:text-emerald-400 num-en">${inDisplay}</span>
+                                <div class="flex items-center gap-1.5 text-xs font-mono font-extrabold">
+                                    <span class="${isExcelPinkWeekend ? '' : inTimeColor} num-en">${inDisplay}</span>
                                     <span class="opacity-40">➔</span>
-                                    <span class="text-rose-600 dark:text-rose-400 num-en">${outDisplay}</span>
+                                    <span class="${isExcelPinkWeekend ? '' : outTimeColor} num-en">${outDisplay}</span>
                                 </div>
                                 <div class="flex flex-wrap items-center gap-1.5 mt-1 text-[10px]">
                                     ${typeBadge}
-                                    ${log.notes ? `<span class="app-muted text-slate-500 truncate max-w-[130px] font-semibold">• ${log.notes}</span>` : ""}
+                                    ${calc.penaltyAmount > 0 ? `<button onclick="event.stopPropagation(); openLogPenaltyModal('${log.id}')" class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-black num-en">-${calc.penaltyAmount.toFixed(0)} ${t.currency} ❓</button>` : ""}
                                 </div>
                             </div>
                         </div>
                         <div class="flex items-center gap-4 text-xs">
                             <div class="text-center">
-                                <div class="text-[10px] app-muted text-slate-400 font-bold">${t.thWorked}</div>
+                                <div class="text-[10px] opacity-70 font-bold">${t.thWorked}</div>
                                 <div class="font-black font-mono num-en">${formatMinutesToTime(calc.workedMins)}</div>
                             </div>
                             <div class="text-center">
-                                <div class="text-[10px] app-muted text-slate-400 font-bold">${t.thOt}</div>
-                                <div class="font-black font-mono num-en ${otClass}">${formatMinutesToTime(calc.otMins, true)}</div>
+                                <div class="text-[10px] opacity-70 font-bold">${t.thOt}</div>
+                                <div class="font-black font-mono num-en ${isExcelPinkWeekend ? '' : otClass}">${formatMinutesToTime(calc.otMins, true)}</div>
                             </div>
                             ${editable ? `
                                 <div class="flex gap-1" onclick="event.stopPropagation()">
@@ -1626,37 +1792,120 @@
                 });
             }
 
-            // Update Salary Summary
-            document.getElementById("summaryDaysCount").innerText = `${filtered.length} ${currentLang === "ar" ? "يوم" : "d"}`;
-            document.getElementById("sumSalary").innerText = totalSalary.toFixed(2);
-            document.getElementById("sumHours").innerText = formatMinutesToTime(totalWorkedMins);
-            const sumOtEl = document.getElementById("sumOt");
-            sumOtEl.innerText = formatMinutesToTime(totalOtMins, true);
-            sumOtEl.className = `font-black text-sm mt-0.5 num-en ${totalOtMins >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
-            document.getElementById("sumPenalty").innerText = totalPenalty > 0 ? `-${totalPenalty.toFixed(2)}` : "0.00";
+            // Update Salary Summary Card
+            document.getElementById("summaryDaysCount").innerText = `${workDays} ${currentLang === "ar" ? "يوم عمل" : "d"}`;
+            document.getElementById("sumSalary").innerText = totalNetSalary.toFixed(2);
+            document.getElementById("sumGross").innerText = `${totalGross.toFixed(2)} ${t.currency}`;
+            document.getElementById("sumOt").innerText = formatMinutesToTime(totalOtMins, true);
+            document.getElementById("sumPenalty").innerText = totalPenaltyEgp > 0 ? `-${totalPenaltyEgp.toFixed(2)} ${t.currency}` : `0.00 ${t.currency}`;
+            document.getElementById("sumLateMinsSmall").innerText = `${totalLateMins} ${currentLang === "ar" ? "دقيقة" : "mins"}`;
             document.getElementById("sumFin").innerText = (totalFin > 0 ? "+" : "") + totalFin.toFixed(2);
 
             // Update KPI Statistics Strip
             document.getElementById("statWorkDays").innerText = workDays;
             document.getElementById("statLateDays").innerText = lateDays;
             document.getElementById("statLateMins").innerText = totalLateMins;
+            document.getElementById("statPenaltyEgp").innerText = totalPenaltyEgp > 0 ? `-${totalPenaltyEgp.toFixed(0)}` : "0";
+            document.getElementById("statHolidayDays").innerText = holidayDays;
             document.getElementById("statPerms").innerText = amPerms + pmPerms;
             document.getElementById("statPermsDetail").innerText = `${amPerms} AM • ${pmPerms} PM`;
             document.getElementById("statLeaveDays").innerText = leaveDays;
-            const stOtEl = document.getElementById("statNetOt");
-            stOtEl.innerText = formatMinutesToTime(totalOtMins, true);
-            stOtEl.className = `text-2xl font-black num-en ${totalOtMins >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
+            document.getElementById("statNetOt").innerText = formatMinutesToTime(totalOtMins, true);
             document.getElementById("statTotalHrs").innerText = formatMinutesToTime(totalWorkedMins);
         };
 
         function updateDashboard() {
             refreshUserUI();
             updatePunchCard();
-            syncActiveUserSettingsInputs();
+            syncViewedUserSettingsInputs();
             renderTable();
         }
 
-        // 8. DETAIL CARD & ADD/EDIT LOG MODAL
+        // ============================================================
+        // 8. PENALTY BREAKDOWN MODAL (PER DAY & FULL PERIOD)
+        // ============================================================
+        window.openLogPenaltyModal = function(logId) {
+            const log = logs.find(l => l.id === logId);
+            if (!log) return;
+            const user = getUserById(log.userId || getPrimaryAdminId());
+            const calc = calculateLogMetrics(log, user.settings);
+            const t = i18n[currentLang];
+
+            document.getElementById("penaltyModalTitle").innerText = `🔍 ${currentLang === "ar" ? "تفاصيل خصم يوم" : "Deduction Breakdown"} ${getDayName(log.dateStr)} (${log.dateStr})`;
+
+            if (calc.penaltyAmount <= 0) {
+                document.getElementById("penaltyModalBody").innerHTML = `<div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300 font-bold text-center">✅ لا يوجد أي خصم تأخير في هذا اليوم</div>`;
+            } else {
+                const stepsHtml = calc.breakdown.map(b => `
+                    <div class="app-subcard p-2.5 rounded-xl bg-slate-50 dark:bg-slate-700/60 flex justify-between items-center gap-2">
+                        <span class="font-bold app-muted text-slate-600 dark:text-slate-300">${b.label}</span>
+                        <span class="font-black num-en">${b.val}</span>
+                    </div>
+                `).join("");
+
+                document.getElementById("penaltyModalBody").innerHTML = `
+                    ${stepsHtml}
+                    <div class="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-900/30 border border-rose-200 dark:border-rose-800 flex justify-between items-center">
+                        <span class="font-black text-rose-700 dark:text-rose-300">${currentLang === "ar" ? "قيمة الخصم النهائية" : "Final Deduction"} (× ${user.settings.hourlyRate} ${t.currency}/h)</span>
+                        <span class="text-base font-black text-rose-600 dark:text-rose-400 num-en">-${calc.penaltyAmount.toFixed(2)} ${t.currency}</span>
+                    </div>
+                    ${calc.otMins > 0 ? `<div class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-900/25 text-emerald-700 dark:text-emerald-300 font-bold text-center">✨ الإضافي المحسوب منفصلاً: <span class="num-en">+${formatMinutesToTime(calc.otMins)} (+${calc.otPay.toFixed(2)} ${t.currency})</span></div>` : ""}
+                `;
+            }
+            openModal("penaltyModal");
+        };
+
+        window.openPeriodPenaltyModal = function() {
+            const viewedUser = getViewedUser();
+            const { realLogs, rangeLabel } = getPeriodInfoAndLogs();
+            const t = i18n[currentLang];
+
+            document.getElementById("penaltyModalTitle").innerText = `🔍 ${currentLang === "ar" ? "ملخص خصومات الفترة" : "Period Deductions"}`;
+            const penalizedDays = [];
+            let sumMins = 0, sumWeighted = 0, sumEgp = 0;
+
+            realLogs.forEach(log => {
+                const c = calculateLogMetrics(log, viewedUser.settings);
+                if (c.penaltyAmount > 0 || c.penalizedRawMins > 0) {
+                    penalizedDays.push({ log, c });
+                    sumMins += c.penalizedRawMins;
+                    sumWeighted += c.penaltyWeightedMins;
+                    sumEgp += c.penaltyAmount;
+                }
+            });
+
+            if (penalizedDays.length === 0) {
+                document.getElementById("penaltyModalBody").innerHTML = `<div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300 font-bold text-center">🎉 ممتاز! لا توجد أي خصومات تأخير خلال (${rangeLabel})</div>`;
+            } else {
+                const listHtml = penalizedDays.map(({ log, c }) => `
+                    <div onclick="openLogPenaltyModal('${log.id}')" class="app-subcard p-3 rounded-2xl bg-slate-50 dark:bg-slate-700/60 flex items-center justify-between cursor-pointer hover:opacity-85">
+                        <div>
+                            <div class="font-black text-amber-600 dark:text-amber-400">${getDayName(log.dateStr)} <span class="font-mono text-slate-500 num-en">${log.dateStr}</span></div>
+                            <div class="text-[10px] app-muted text-slate-500 mt-0.5 num-en">تأخير ${c.penalizedRawMins}د ➔ خصم ${c.penaltyWeightedMins.toFixed(0)}د</div>
+                        </div>
+                        <div class="font-black text-rose-600 dark:text-rose-400 num-en">-${c.penaltyAmount.toFixed(2)} ${t.currency} ◀</div>
+                    </div>
+                `).join("");
+
+                document.getElementById("penaltyModalBody").innerHTML = `
+                    <div class="text-[11px] font-bold app-muted text-slate-500 text-center mb-1">${rangeLabel} (اضغط على أي يوم لرؤية معادلته)</div>
+                    <div class="space-y-2 max-h-60 overflow-y-auto">${listHtml}</div>
+                    <div class="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-900/30 border border-rose-200 dark:border-rose-800 space-y-1">
+                        <div class="flex justify-between font-bold"><span>إجمالي دقائق التأخير:</span><span class="num-en">${sumMins} دقيقة</span></div>
+                        <div class="flex justify-between font-bold"><span>إجمالي الدقائق المضاعفة (1.5x / 2x):</span><span class="num-en">${sumWeighted.toFixed(0)} دقيقة</span></div>
+                        <div class="flex justify-between font-black text-rose-600 dark:text-rose-400 text-sm pt-1 border-t border-rose-200 dark:border-rose-800">
+                            <span>إجمالي الخصم:</span>
+                            <span class="num-en">-${sumEgp.toFixed(2)} ${t.currency}</span>
+                        </div>
+                    </div>
+                `;
+            }
+            openModal("penaltyModal");
+        };
+
+        // ============================================================
+        // 9. DETAIL CARD & ADD / EDIT LOG MODAL
+        // ============================================================
         window.openDetailCard = function(logId) {
             const log = logs.find(l => l.id === logId);
             if (!log) return;
@@ -1674,11 +1923,11 @@
                 <div class="grid grid-cols-2 gap-2">
                     <div class="app-subcard p-3 rounded-2xl bg-slate-50 dark:bg-slate-700/60">
                         <div class="app-muted text-slate-400 font-bold">${t.thIn}</div>
-                        <div class="text-sm font-black mt-0.5 text-emerald-600 dark:text-emerald-400 num-en">${workDay ? formatTimeEn(log.inTime) : "-"}</div>
+                        <div class="text-sm font-black mt-0.5 ${calc.isArrivalLate ? 'text-red-600' : 'text-emerald-600'} num-en">${workDay ? formatTimeEn(log.inTime) : "-"}</div>
                     </div>
                     <div class="app-subcard p-3 rounded-2xl bg-slate-50 dark:bg-slate-700/60">
                         <div class="app-muted text-slate-400 font-bold">${t.thOut}</div>
-                        <div class="text-sm font-black mt-0.5 text-rose-600 dark:text-rose-400 num-en">${workDay ? formatTimeEn(log.outTime) + nextDayTag : "-"}</div>
+                        <div class="text-sm font-black mt-0.5 text-emerald-600 num-en">${workDay ? formatTimeEn(log.outTime) + nextDayTag : "-"}</div>
                     </div>
                     <div class="app-subcard p-3 rounded-2xl bg-slate-50 dark:bg-slate-700/60">
                         <div class="app-muted text-slate-400 font-bold">${t.thWorked}</div>
@@ -1686,18 +1935,17 @@
                     </div>
                     <div class="app-subcard p-3 rounded-2xl bg-slate-50 dark:bg-slate-700/60">
                         <div class="app-muted text-slate-400 font-bold">${t.thOt}</div>
-                        <div class="text-sm font-black mt-0.5 num-en ${calc.otMins >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatMinutesToTime(calc.otMins, true)}</div>
+                        <div class="text-sm font-black mt-0.5 text-emerald-600 num-en">${formatMinutesToTime(calc.otMins, true)} (${calc.otPay.toFixed(1)} ${t.currency})</div>
                     </div>
-                    <div class="app-subcard p-3 rounded-2xl bg-rose-50 dark:bg-rose-900/20">
-                        <div class="text-rose-500 font-bold">${t.thPenalty} (${calc.arrivalLateMins}m)</div>
-                        <div class="text-sm font-black mt-0.5 text-rose-600 num-en">${calc.penaltyAmount > 0 ? '-' + calc.penaltyAmount.toFixed(2) : '0.00'}</div>
-                    </div>
+                    <button onclick="openLogPenaltyModal('${log.id}')" class="app-subcard p-3 rounded-2xl bg-rose-50 dark:bg-rose-900/20 text-start hover:opacity-85">
+                        <div class="text-rose-500 font-bold flex justify-between"><span>${t.thPenalty}</span><span>🔍</span></div>
+                        <div class="text-sm font-black mt-0.5 text-rose-600 num-en">${calc.penaltyAmount > 0 ? '-' + calc.penaltyAmount.toFixed(2) : '0.00'} ${t.currency}</div>
+                    </button>
                     <div class="p-3 rounded-2xl theme-soft-bg">
-                        <div class="theme-text font-bold">${currentLang === "ar" ? "أجر اليوم" : "Day Salary"}</div>
-                        <div class="text-sm font-black mt-0.5 theme-text num-en">${calc.daySalary.toFixed(2)}</div>
+                        <div class="theme-text font-bold">${currentLang === "ar" ? "صافي اليوم" : "Net Day"}</div>
+                        <div class="text-sm font-black mt-0.5 theme-text num-en">${calc.daySalary.toFixed(2)} ${t.currency}</div>
                     </div>
                 </div>
-                ${calc.permission !== "none" ? `<div class="p-3 rounded-2xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 font-extrabold text-center">${calc.permission === "am2" ? t.permAm2 : t.permPm2}</div>` : ""}
                 <div class="app-subcard p-3 rounded-2xl bg-slate-50 dark:bg-slate-700/60 flex justify-between">
                     <span class="app-muted text-slate-500 font-bold">${t.thFin}:</span>
                     <span class="font-black num-en">+${calc.bonus} / -${calc.deduction}</span>
@@ -1716,15 +1964,19 @@
 
         window.toggleModalTimeInputs = function() {
             const val = document.getElementById("mLeaveType").value;
-            const isWork = (val === "work" || val === "am2" || val === "pm2");
+            const isWork = ["work", "ot_day", "am2", "pm2"].includes(val);
             document.getElementById("mTimeGroup").classList.toggle("opacity-40", !isWork);
             document.getElementById("mInTime").disabled = !isWork;
             document.getElementById("mOutTime").disabled = !isWork;
         };
 
-        window.openLogModal = function(logId = null) {
+        window.openWeekendOtModal = function(dateStr) {
+            openLogModal(null, dateStr, "ot_day");
+        };
+
+        window.openLogModal = function(logId = null, prefillDate = null, prefillType = "work") {
             if (!canEditViewedLogs()) {
-                showAlert("⚠️", currentLang === "ar" ? "لا يمكنك تعديل سجل موظف آخر" : "You cannot edit another employee's log");
+                showAlert("⚠️", currentLang === "ar" ? "لا يمكنك تعديل سجل موظف آخر" : "Cannot edit another employee's log");
                 return;
             }
             const user = getViewedUser();
@@ -1735,7 +1987,7 @@
                 const log = logs.find(l => l.id === logId);
                 if (!log) return;
                 document.getElementById("mDate").value = log.dateStr;
-                if (["paid", "unpaid", "sick"].includes(log.leaveType)) {
+                if (["ot_day", "paid", "unpaid", "sick", "holiday"].includes(log.leaveType)) {
                     document.getElementById("mLeaveType").value = log.leaveType;
                 } else if (log.permission === "am2" || log.permission === "pm2") {
                     document.getElementById("mLeaveType").value = log.permission;
@@ -1744,20 +1996,14 @@
                 }
                 document.getElementById("mInTime").value = formatTimeInput(log.inTime);
                 document.getElementById("mOutTime").value = formatTimeInput(log.outTime);
-                document.getElementById("mReqHours").value = log.reqHours ?? s.reqHours;
-                document.getElementById("mShiftStart").value = log.shiftStart || s.shiftStart;
-                document.getElementById("mOtRate").value = log.otRate ?? s.otRate;
                 document.getElementById("mBonus").value = log.bonus || 0;
                 document.getElementById("mDeduction").value = log.deduction || 0;
                 document.getElementById("mNotes").value = log.notes || "";
             } else {
-                document.getElementById("mDate").value = getTodayStr();
-                document.getElementById("mLeaveType").value = "work";
+                document.getElementById("mDate").value = prefillDate || getTodayStr();
+                document.getElementById("mLeaveType").value = prefillType;
                 document.getElementById("mInTime").value = s.shiftStart || "09:00";
                 document.getElementById("mOutTime").value = "18:00";
-                document.getElementById("mReqHours").value = s.reqHours;
-                document.getElementById("mShiftStart").value = s.shiftStart;
-                document.getElementById("mOtRate").value = s.otRate;
                 document.getElementById("mBonus").value = 0;
                 document.getElementById("mDeduction").value = 0;
                 document.getElementById("mNotes").value = "";
@@ -1777,7 +2023,7 @@
             const permission = isPerm ? selectedType : "none";
 
             let inTime = null, outTime = null;
-            if (leaveType === "work") {
+            if (leaveType === "work" || leaveType === "ot_day") {
                 const inVal = document.getElementById("mInTime").value;
                 const outVal = document.getElementById("mOutTime").value;
                 if (inVal) inTime = buildTimestamp(dateStr, inVal);
@@ -1795,9 +2041,6 @@
                 outTime,
                 leaveType,
                 permission,
-                reqHours: Number(document.getElementById("mReqHours").value) || 9,
-                shiftStart: document.getElementById("mShiftStart").value || "09:00",
-                otRate: Math.max(0, Number(document.getElementById("mOtRate").value) || 0),
                 bonus: Math.max(0, Number(document.getElementById("mBonus").value) || 0),
                 deduction: Math.max(0, Number(document.getElementById("mDeduction").value) || 0),
                 notes: document.getElementById("mNotes").value.trim()
@@ -1822,7 +2065,9 @@
             });
         };
 
-        // 9. LAYOUT SWITCHER (BENTO / FINTECH / HR PRO), COLORS & USERS
+        // ============================================================
+        // 10. LAYOUTS, COLORS & USERS
+        // ============================================================
         window.applyAppLayout = function(layoutId) {
             currentLayout = ["bento", "fintech", "hrpro"].includes(layoutId) ? layoutId : "bento";
             localStorage.setItem("wa2ty_layout", currentLayout);
@@ -1830,47 +2075,17 @@
             document.body.classList.remove("layout-bento", "layout-fintech", "layout-hrpro");
             document.body.classList.add("layout-" + currentLayout);
 
-            // Toggle circular gauge (Bento) vs linear bar (Fintech / HR Pro)
             const isBento = currentLayout === "bento";
             document.getElementById("bentoRingBox").classList.toggle("hidden", !isBento);
             document.getElementById("linearTimerBox").classList.toggle("hidden", isBento);
 
-            // Adjust desktop column spans per layout
-            const c0 = document.getElementById("dashCard0");
-            const c1 = document.getElementById("dashCard1");
-            const c2 = document.getElementById("dashCard2");
-            c0.classList.remove("lg:col-span-5", "lg:col-span-4", "lg:order-1", "lg:order-2");
-            c1.classList.remove("lg:col-span-4", "lg:col-span-3", "lg:order-1", "lg:order-2");
-            c2.classList.remove("lg:col-span-3", "lg:col-span-4", "lg:col-span-5", "lg:order-3");
-
-            if (currentLayout === "bento") {
-                c0.classList.add("lg:col-span-5");
-                c1.classList.add("lg:col-span-4");
-                c2.classList.add("lg:col-span-3");
-            } else if (currentLayout === "fintech") {
-                c1.classList.add("lg:col-span-4", "lg:order-1");
-                c0.classList.add("lg:col-span-4", "lg:order-2");
-                c2.classList.add("lg:col-span-4", "lg:order-3");
-            } else {
-                c0.classList.add("lg:col-span-4");
-                c2.classList.add("lg:col-span-4");
-                c1.classList.add("lg:col-span-4");
-            }
-
-            // Highlight selected layout button in Settings
             ["bento", "fintech", "hrpro"].forEach(id => {
                 const btn = document.getElementById("layBtn_" + id);
                 if (!btn) return;
-                if (id === currentLayout) {
-                    btn.className = "p-3 rounded-2xl border-2 theme-border theme-soft-bg text-start transition shadow-xs";
-                } else {
-                    btn.className = "p-3 rounded-2xl border-2 border-transparent app-subcard bg-slate-50 dark:bg-slate-700/50 text-start transition";
-                }
+                btn.className = id === currentLayout
+                    ? "p-3 rounded-2xl border-2 theme-border theme-soft-bg text-start transition shadow-xs"
+                    : "p-3 rounded-2xl border-2 border-transparent app-subcard bg-slate-50 dark:bg-slate-700/50 text-start transition";
             });
-
-            // Default list view preference when switching layouts
-            listViewMode = isBento ? "cards" : "table";
-            localStorage.setItem("wa2ty_list_mode", listViewMode);
             updateListModeUI();
             renderTable();
         };
@@ -1882,6 +2097,7 @@
 
         window.changeViewedUser = function() {
             viewedUserId = document.getElementById("viewUserSelect").value;
+            syncViewedUserSettingsInputs();
             renderTable();
         };
 
@@ -2085,18 +2301,20 @@
             });
         };
 
-        // 10. REAL EXCEL (.xlsx) EXPORT, TEMPLATE & IMPORT WITH PREVIEW (SheetJS)
+        // ============================================================
+        // 11. REAL EXCEL (.xlsx) EXPORT, TEMPLATE & IMPORT
+        // ============================================================
         window.downloadExcelTemplate = function() {
             const rows = [
-                ["Date (MM/DD/YYYY)", "In Time", "Out Time", "Type (work/paid/unpaid)", "Permission (none/am2/pm2)", "Bonus", "Deduction", "Notes"],
-                ["12/01/2026", "09:00", "18:30", "work", "none", 0, 0, "Normal day with 30m OT"],
-                ["12/02/2026", "11:00", "18:00", "work", "am2", 0, 0, "2h AM permission example"],
-                ["12/03/2026", "09:00", "03:00", "work", "none", 0, 0, "Dawn shift example (+1 day)"]
+                ["Date (MM/DD/YYYY)", "In Time", "Out Time", "Type (work/ot_day/paid/sick/unpaid/holiday)", "Permission (none/am2/pm2)", "Bonus", "Deduction", "Notes"],
+                ["12/01/2026", "09:00", "18:30", "work", "none", 0, 0, "Normal day"],
+                ["12/02/2026", "11:00", "18:00", "work", "am2", 0, 0, "2h AM permission"],
+                ["12/05/2026", "10:00", "15:00", "ot_day", "none", 0, 0, "Saturday full OT day"]
             ];
             if (typeof XLSX !== "undefined") {
                 const wb = XLSX.utils.book_new();
                 const ws = XLSX.utils.aoa_to_sheet(rows);
-                ws["!cols"] = [{ wch: 18 }, { wch: 10 }, { wch: 10 }, { wch: 22 }, { wch: 24 }, { wch: 10 }, { wch: 12 }, { wch: 28 }];
+                ws["!cols"] = [{ wch: 18 }, { wch: 10 }, { wch: 10 }, { wch: 36 }, { wch: 24 }, { wch: 10 }, { wch: 12 }, { wch: 28 }];
                 XLSX.utils.book_append_sheet(wb, ws, "Template");
                 XLSX.writeFile(wb, "wa2ty_template.xlsx");
             } else {
@@ -2106,17 +2324,17 @@
         };
 
         window.exportExcelXLSX = function() {
-            const { filtered, rangeLabel } = getFilteredLogs();
+            const { realLogs, rangeLabel, virtualWeekendCount } = getPeriodInfoAndLogs();
             const user = getViewedUser();
 
-            const logRows = [["Day", "Date", "In", "Out", "Type", "Permission", "Worked (Hrs)", "OT (Hrs)", "Late (Mins)", "Late Penalty", "Bonus", "Deduction", "Day Salary", "Notes"]];
-            let totalSal = 0, totalWorked = 0, totalOt = 0, totalPen = 0, totalLate = 0, amP = 0, pmP = 0, workD = 0, leaveD = 0;
+            const logRows = [["Day", "Date", "In", "Out", "Type", "Permission", "Worked (Hrs)", "OT (Hrs)", "Late (Mins)", "Deduction (EGP)", "Bonus", "Manual Ded.", "Net Day Salary", "Notes"]];
+            let totalGross = 0, totalSal = 0, totalWorked = 0, totalOt = 0, totalPen = 0, totalLate = 0, amP = 0, pmP = 0, workD = 0, leaveD = 0;
 
-            filtered.forEach(log => {
+            realLogs.forEach(log => {
                 const workDay = isWorkLog(log);
                 const c = calculateLogMetrics(log, user.settings);
-                totalSal += c.daySalary; totalWorked += c.workedMins; totalOt += c.otMins; totalPen += c.penaltyAmount;
-                if (workDay) { workD++; totalLate += c.arrivalLateMins; if (c.permission === "am2") amP++; if (c.permission === "pm2") pmP++; }
+                totalGross += c.grossPay; totalSal += c.daySalary; totalWorked += c.workedMins; totalOt += c.otMins; totalPen += c.penaltyAmount;
+                if (workDay) { workD++; totalLate += c.penalizedRawMins; if (c.permission === "am2") amP++; if (c.permission === "pm2") pmP++; }
                 else leaveD++;
 
                 logRows.push([
@@ -2124,11 +2342,11 @@
                     log.dateStr,
                     workDay ? formatTimeInput(log.inTime) : "",
                     workDay ? formatTimeInput(log.outTime) + (isNextDayCheckout(log) ? " (+1)" : "") : "",
-                    workDay ? "work" : log.leaveType,
+                    log.leaveType || "work",
                     c.permission,
                     Number((c.workedMins / 60).toFixed(2)),
                     Number((c.otMins / 60).toFixed(2)),
-                    c.arrivalLateMins,
+                    c.penalizedRawMins,
                     Number(c.penaltyAmount.toFixed(2)),
                     c.bonus,
                     c.deduction,
@@ -2140,25 +2358,26 @@
             if (typeof XLSX !== "undefined") {
                 const wb = XLSX.utils.book_new();
                 const wsLogs = XLSX.utils.aoa_to_sheet(logRows);
-                wsLogs["!cols"] = [{ wch: 12 }, { wch: 13 }, { wch: 10 }, { wch: 12 }, { wch: 10 }, { wch: 12 }, { wch: 12 }, { wch: 10 }, { wch: 11 }, { wch: 12 }, { wch: 10 }, { wch: 10 }, { wch: 12 }, { wch: 24 }];
+                wsLogs["!cols"] = [{ wch: 12 }, { wch: 13 }, { wch: 10 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 10 }, { wch: 11 }, { wch: 15 }, { wch: 10 }, { wch: 12 }, { wch: 14 }, { wch: 24 }];
                 XLSX.utils.book_append_sheet(wb, wsLogs, "Daily Logs");
 
                 const summaryRows = [
-                    ["Wa2ty Attendance & Payroll Summary", ""],
+                    ["Wa2ty Payroll & Attendance Summary", ""],
                     ["Employee", user.name],
                     ["Period", rangeLabel],
                     ["Work Days", workD],
+                    ["Weekend Holidays", virtualWeekendCount],
                     ["Leave Days", leaveD],
                     ["Total Late Minutes", totalLate],
-                    ["2h AM Permissions", amP],
-                    ["2h PM Permissions", pmP],
+                    ["2h AM / PM Permissions", `${amP} AM / ${pmP} PM`],
                     ["Total Worked Hours", formatMinutesToTime(totalWorked)],
-                    ["Net Overtime", formatMinutesToTime(totalOt, true)],
-                    ["Total Late Penalty", Number(totalPen.toFixed(2))],
-                    ["Net Expected Salary", Number(totalSal.toFixed(2))]
+                    ["Total Overtime", formatMinutesToTime(totalOt, true)],
+                    ["Gross Payable (Before Ded.)", Number(totalGross.toFixed(2))],
+                    ["Total Late Deduction (EGP)", Number(totalPen.toFixed(2))],
+                    ["Net Payable (After Ded.)", Number(totalSal.toFixed(2))]
                 ];
                 const wsSum = XLSX.utils.aoa_to_sheet(summaryRows);
-                wsSum["!cols"] = [{ wch: 26 }, { wch: 24 }];
+                wsSum["!cols"] = [{ wch: 28 }, { wch: 24 }];
                 XLSX.utils.book_append_sheet(wb, wsSum, "Salary Summary");
 
                 XLSX.writeFile(wb, `wa2ty_${user.name}_${getTodayStr()}.xlsx`);
@@ -2171,7 +2390,6 @@
         function parseFlexibleDate(val) {
             if (val === null || val === undefined || val === "") return null;
             if (typeof val === "number" && val > 20000) {
-                // Excel serial date
                 const utcDays = Math.floor(val - 25569);
                 const d = new Date(utcDays * 86400 * 1000);
                 return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
@@ -2241,7 +2459,7 @@
                         const inStr = parseFlexibleTime(cols[1]);
                         const outStr = parseFlexibleTime(cols[2]);
                         const typeRaw = String(cols[3] || "work").toLowerCase().trim();
-                        const leaveType = ["work", "paid", "sick", "unpaid"].includes(typeRaw) ? typeRaw : "work";
+                        const leaveType = ["work", "ot_day", "paid", "sick", "unpaid", "holiday"].includes(typeRaw) ? typeRaw : "work";
                         const permRaw = String(cols[4] || "none").toLowerCase().trim();
                         const permission = ["am2", "pm2"].includes(permRaw) ? permRaw : "none";
                         const bonus = Number(cols[5]) || 0;
@@ -2256,9 +2474,6 @@
                             id: `imp_${viewedUserId}_${dateStr}_${i}`,
                             userId: viewedUserId,
                             dateStr, inTime, outTime, leaveType, permission,
-                            reqHours: Number(user.settings.reqHours),
-                            shiftStart: user.settings.shiftStart,
-                            otRate: Number(user.settings.otRate),
                             bonus, deduction, notes
                         };
                         const c = calculateLogMetrics(item, user.settings);
@@ -2268,7 +2483,7 @@
                     }
 
                     if (pendingImportLogs.length === 0) {
-                        showAlert("⚠️", currentLang === "ar" ? "لم يتم العثور على تواريخ صالحة في الملف" : "No valid dates found in file");
+                        showAlert("⚠️", currentLang === "ar" ? "لم يتم العثور على تواريخ صالحة في الملف" : "No valid dates found");
                     } else {
                         document.getElementById("importPreviewSummary").innerHTML = `
                             <div class="app-subcard p-3 rounded-2xl bg-slate-50 dark:bg-slate-700/60 flex justify-between">
@@ -2280,7 +2495,7 @@
                                 <span class="font-black num-en">${formatMinutesToTime(prevWorked)}</span>
                             </div>
                             <div class="app-subcard p-3 rounded-2xl bg-slate-50 dark:bg-slate-700/60 flex justify-between">
-                                <span class="font-bold">صافي الإضافي المحسوب:</span>
+                                <span class="font-bold">إجمالي الإضافي:</span>
                                 <span class="font-black text-emerald-600 num-en">${formatMinutesToTime(prevOt, true)}</span>
                             </div>
                             <div class="text-[11px] app-muted text-slate-500 text-center">سيتم الدمج في سجل: <b>${user.icon} ${user.name}</b></div>
@@ -2313,11 +2528,11 @@
             saveLocalState();
             closeModal("importPreviewModal");
             renderTable();
-            showAlert("✅", currentLang === "ar" ? `تم حفظ وحساب ${count} سجل بنجاح` : `Saved ${count} records successfully`);
+            showAlert("✅", currentLang === "ar" ? `تم حفظ وحساب ${count} سجل بنجاح` : `Saved ${count} records`);
         };
 
         window.backupData = function() {
-            const payload = JSON.stringify({ app: "Wa2ty", version: "6.0", users, logs, settings }, null, 2);
+            const payload = JSON.stringify({ app: "Wa2ty", version: "6.2", users, logs, settings }, null, 2);
             downloadBlob(payload, `wa2ty_backup_${getTodayStr()}.json`, "application/json");
         };
 
@@ -2351,7 +2566,7 @@
                     document.getElementById("filterType").value = "all";
                     toggleFilterInput();
                     updateDashboard();
-                    showAlert("✅", currentLang === "ar" ? "تم استرجاع النسخة الاحتياطية بنجاح" : "Backup restored successfully");
+                    showAlert("✅", currentLang === "ar" ? "تم استرجاع النسخة الاحتياطية بنجاح" : "Backup restored");
                 } catch (err) {
                     showAlert("❌", currentLang === "ar" ? "ملف غير صالح" : "Invalid backup file");
                 }
@@ -2375,16 +2590,12 @@
             document.getElementById("printSubTitle").innerText = document.getElementById("periodRangeBadge").innerText;
             document.getElementById("printDate").innerText = new Date().toLocaleDateString("en-US");
             const prevMode = listViewMode;
-            if (prevMode === "cards") {
-                document.getElementById("logsTableWrapper").classList.remove("hidden");
-            }
+            if (prevMode === "cards") document.getElementById("logsTableWrapper").classList.remove("hidden");
             window.print();
-            if (prevMode === "cards") {
-                document.getElementById("logsTableWrapper").classList.add("hidden");
-            }
+            if (prevMode === "cards") document.getElementById("logsTableWrapper").classList.add("hidden");
         };
 
-        // 11. INFINITE MOBILE SWIPE CAROUSEL
+        // 12. INFINITE MOBILE SWIPE CAROUSEL
         window.goToDashCard = function(index) {
             currentDashCard = ((index % 3) + 3) % 3;
             const isMobile = window.innerWidth < 1024;
@@ -2418,7 +2629,7 @@
             window.addEventListener("resize", () => goToDashCard(currentDashCard));
         }
 
-        // 12. MODALS, DARK MODE & LANGUAGE
+        // 13. MODALS, DARK MODE & LANGUAGE
         window.openModal = (id) => document.getElementById(id).classList.remove("hidden");
         window.closeModal = (id) => document.getElementById(id).classList.add("hidden");
 
@@ -2471,14 +2682,14 @@
 
             const map = {
                 "ui-app-name": t.appName, "ui-btn-settings": t.btnSettings, "ui-switch-badge": t.switchBadge,
-                "ui-btn-manual": t.btnManual, "ui-set-title": t.setTitle,
+                "ui-currency-main": t.currency, "ui-btn-manual": t.btnManual, "ui-set-title": t.setTitle,
                 "ui-set-req": t.setReq, "ui-set-start": t.setStart, "ui-set-grace": t.setGrace,
-                "ui-set-flex": t.setFlex, "ui-set-ot": t.setOt, "ui-set-rate": t.setRate, "ui-set-cutoff": t.setCutoff,
+                "ui-set-flex": t.setFlex, "ui-set-ot": t.setOt, "ui-set-otday": t.setOtDay, "ui-set-rate": t.setRate, "ui-set-cutoff": t.setCutoff,
                 "ui-txt-backup": t.backup, "ui-txt-restore": t.restore,
-                "ui-sal-title": t.salTitle, "ui-sal-expected": t.salExpected, "ui-sal-hours": t.salHours,
+                "ui-sal-title": t.salTitle, "ui-sal-expected": t.salExpected, "ui-sal-gross": t.salGross,
                 "ui-sal-ot": t.salOt, "ui-sal-penalty": t.salPenalty, "ui-sal-fin": t.salFin,
-                "ui-st-work": t.stWork, "ui-st-latedays": t.stLateDays, "ui-st-latemins": t.stLateMins,
-                "ui-st-perms": t.stPerms, "ui-st-leaves": t.stLeaves, "ui-st-ot": t.stOt, "ui-st-hours": t.stHours,
+                "ui-st-work": t.stWork, "ui-st-latedays": t.stLateDays, "ui-st-latemins": t.stLateMins, "ui-st-penaltyegp": t.stPenaltyEgp,
+                "ui-st-holidays": t.stHolidays, "ui-st-perms": t.stPerms, "ui-st-leaves": t.stLeaves, "ui-st-ot": t.stOt, "ui-st-hours": t.stHours,
                 "ui-view-user": t.viewUser, "opt-month": t.optMonth, "opt-day": t.optDay, "opt-all": t.optAll,
                 "opt-payroll": t.optPayroll, "opt-calendar": t.optCalendar,
                 "ui-btn-template": t.btnTemplate, "ui-btn-import": t.btnImport, "ui-btn-export": t.btnExport, "ui-btn-print": t.btnPrint,
@@ -2496,7 +2707,6 @@
             updateDashboard();
         }
 
-        // 13. BOOTSTRAP (INSTANT OFFLINE RENDER + BACKGROUND FIREBASE SYNC)
         function bootstrap() {
             loadLocalState();
             loadSyncQueue();
