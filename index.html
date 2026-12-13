@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-title" content="وقتي - Wa2ty">
     <meta name="theme-color" content="#2563eb">
     <link rel="manifest" href="./manifest.json">
-    <title>وقتي - Wa2ty v6.4</title>
+    <title>وقتي - Wa2ty v6.5</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
     <script>
@@ -178,7 +178,7 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <h1 class="text-xl font-black tracking-tight leading-none" id="ui-app-name">وقتي</h1>
-                        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full theme-soft-bg theme-text num-en">v6.4</span>
+                        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full theme-soft-bg theme-text num-en">v6.5</span>
                     </div>
                     <div class="flex items-center gap-1.5 text-[11px] font-semibold mt-1">
                         <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
@@ -577,6 +577,16 @@
                     </label>
                 </div>
 
+                <div id="mLeaveOtBox" class="hidden p-3 rounded-2xl bg-rose-50/80 dark:bg-rose-900/25 border border-rose-200 dark:border-rose-800/60">
+                    <label class="flex items-center gap-2.5 cursor-pointer select-none">
+                        <input type="checkbox" id="mHasLeaveOt" onchange="toggleModalTimeInputs()" class="w-4 h-4 accent-rose-600 rounded">
+                        <div>
+                            <div class="font-black text-rose-700 dark:text-rose-300">🔥 حضرت عمل إضافي في هذا اليوم</div>
+                            <div class="text-[10px] app-muted text-slate-500">يظل اليوم مسجلاً كإجازة وتُحسب ساعات الحضور كأوفر تايم من أول دقيقة (× معدل الإضافي)</div>
+                        </div>
+                    </label>
+                </div>
+
                 <div class="grid grid-cols-2 gap-2.5" id="mTimeGroup">
                     <label class="block">
                         <span class="font-bold app-muted text-slate-500 block mb-1">وقت الدخول:</span>
@@ -898,14 +908,18 @@
             const validTypes = ["work", "ot_day", "paid", "unpaid", "sick", "holiday"];
             const lt = validTypes.includes(raw.leaveType) ? raw.leaveType : "work";
             const perm = ["am2", "pm2"].includes(raw.permission) ? raw.permission : "none";
+            const inMs = toMs(raw.inTime);
+            const outMs = toMs(raw.outTime);
+            const isLeave = ["paid", "unpaid", "sick", "holiday"].includes(lt);
             return {
                 ...raw,
                 id: raw.id || ("log_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
                 userId: raw.userId || getPrimaryAdminId(),
                 leaveType: lt,
                 permission: perm,
-                inTime: toMs(raw.inTime),
-                outTime: toMs(raw.outTime)
+                hasLeaveOt: isLeave && Boolean(raw.hasLeaveOt || (inMs && outMs)),
+                inTime: inMs,
+                outTime: outMs
             };
         }
         function normalizeUser(u) {
@@ -1198,22 +1212,38 @@
 
             if (log.leaveType === "paid" || log.leaveType === "sick" || log.leaveType === "holiday") {
                 const basePay = reqHours * hourlyRate;
+                let leaveOtMins = 0;
+                const lIn = toMs(log.inTime);
+                let lOut = toMs(log.outTime);
+                if ((log.hasLeaveOt || (lIn && lOut)) && lIn && lOut) {
+                    if (lOut < lIn) lOut += 24 * 3600000;
+                    leaveOtMins = Math.max(0, Math.round((lOut - lIn) / 60000));
+                }
+                const leaveOtPay = (leaveOtMins / 60) * hourlyRate * otRate;
                 return {
-                    workedMins: reqMins, actualWorkedMins: reqMins, otMins: 0,
+                    workedMins: reqMins + leaveOtMins, actualWorkedMins: leaveOtMins, otMins: leaveOtMins,
                     lateMins: 0, penalizedRawMins: 0, penaltyWeightedMins: 0, penaltyAmount: 0,
-                    isArrivalLate: false, basePay, otPay: 0, grossPay: basePay + bonus,
-                    daySalary: basePay + bonus - deduction, bonus, deduction, reqHours,
+                    isArrivalLate: false, basePay, otPay: leaveOtPay, grossPay: basePay + leaveOtPay + bonus,
+                    daySalary: basePay + leaveOtPay + bonus - deduction, bonus, deduction, reqHours,
                     appliedShiftStart: shiftStartStr, isCustomSchedule, permission: "none",
                     breakdown: []
                 };
             }
 
             if (log.leaveType === "unpaid") {
+                let leaveOtMins = 0;
+                const lIn = toMs(log.inTime);
+                let lOut = toMs(log.outTime);
+                if ((log.hasLeaveOt || (lIn && lOut)) && lIn && lOut) {
+                    if (lOut < lIn) lOut += 24 * 3600000;
+                    leaveOtMins = Math.max(0, Math.round((lOut - lIn) / 60000));
+                }
+                const leaveOtPay = (leaveOtMins / 60) * hourlyRate * otRate;
                 return {
-                    workedMins: 0, actualWorkedMins: 0, otMins: 0,
+                    workedMins: leaveOtMins, actualWorkedMins: leaveOtMins, otMins: leaveOtMins,
                     lateMins: 0, penalizedRawMins: 0, penaltyWeightedMins: 0, penaltyAmount: 0,
-                    isArrivalLate: false, basePay: 0, otPay: 0, grossPay: bonus,
-                    daySalary: bonus - deduction, bonus, deduction, reqHours,
+                    isArrivalLate: false, basePay: 0, otPay: leaveOtPay, grossPay: leaveOtPay + bonus,
+                    daySalary: leaveOtPay + bonus - deduction, bonus, deduction, reqHours,
                     appliedShiftStart: shiftStartStr, isCustomSchedule: false, permission: "none",
                     breakdown: []
                 };
@@ -1610,11 +1640,14 @@
             const customTag = calc.isCustomSchedule
                 ? ` <span class="px-1.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 font-black text-[9px] num-en" title="موعد مخصص لهذا اليوم">⚙️ ${calc.appliedShiftStart} • ${calc.reqHours}h</span>`
                 : "";
+            const leaveOtTag = (!isWorkLog(log) && (log.hasLeaveOt || calc.otMins > 0))
+                ? ` <span class="px-1.5 py-0.5 rounded-full bg-rose-600 text-white font-extrabold text-[10px] whitespace-nowrap">🔥 +${currentLang === "ar" ? "إضافي" : "OT"}</span>`
+                : "";
             if (log.leaveType === "ot_day") return `<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white font-extrabold whitespace-nowrap">${t.ot_day}</span>`;
-            if (log.leaveType === "paid") return `<span class="px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-300 font-extrabold whitespace-nowrap">${t.paid}</span>${customTag}`;
-            if (log.leaveType === "sick") return `<span class="px-2 py-0.5 rounded-full bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-300 font-extrabold whitespace-nowrap">🤒 ${t.sick}</span>${customTag}`;
-            if (log.leaveType === "unpaid") return `<span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 font-extrabold whitespace-nowrap">${t.unpaid}</span>`;
-            if (log.leaveType === "holiday") return `<span class="px-2 py-0.5 rounded-full bg-teal-100 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300 font-extrabold whitespace-nowrap">${t.holiday}</span>${customTag}`;
+            if (log.leaveType === "paid") return `<span class="px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-300 font-extrabold whitespace-nowrap">${t.paid}</span>${leaveOtTag}${customTag}`;
+            if (log.leaveType === "sick") return `<span class="px-2 py-0.5 rounded-full bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-300 font-extrabold whitespace-nowrap">🤒 ${t.sick}</span>${leaveOtTag}${customTag}`;
+            if (log.leaveType === "unpaid") return `<span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 font-extrabold whitespace-nowrap">${t.unpaid}</span>${leaveOtTag}`;
+            if (log.leaveType === "holiday") return `<span class="px-2 py-0.5 rounded-full bg-teal-100 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300 font-extrabold whitespace-nowrap">${t.holiday}</span>${leaveOtTag}${customTag}`;
             if (calc.permission === "am2") return `<span class="px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 font-extrabold whitespace-nowrap">${t.permAm2}</span>${customTag}`;
             if (calc.permission === "pm2") return `<span class="px-2 py-0.5 rounded-full bg-violet-50 dark:bg-violet-900/40 text-violet-700 dark:text-violet-300 font-extrabold whitespace-nowrap">${t.permPm2}</span>${customTag}`;
             return `<span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 font-bold whitespace-nowrap">${t.work}</span>${customTag}`;
@@ -1711,10 +1744,10 @@
                     }
 
                     const typeBadge = getTypeBadgeHTML(log, calc, t);
+                    const hasTimes = workDay || (Boolean(log.hasLeaveOt) && Boolean(log.inTime));
                     const nextDayTag = isNextDayCheckout(log) ? `<span class="text-[9px] px-1 rounded bg-rose-100 dark:bg-rose-900/50 text-rose-600 dark:text-rose-300 font-black">+1</span>` : "";
-                    const inDisplay = workDay ? formatTimeEn(log.inTime) : "-";
-                    const outDisplay = workDay ? `${formatTimeEn(log.outTime)} ${nextDayTag}` : "-";
-
+                    const inDisplay = hasTimes ? formatTimeEn(log.inTime) : "-";
+                    const outDisplay = hasTimes ? `${formatTimeEn(log.outTime)} ${nextDayTag}` : "-";
                     const otClass = calc.otMins > 0 ? "text-emerald-600 dark:text-emerald-400 font-black" : "text-slate-400";
                     const netFin = calc.bonus - calc.deduction;
                     const isExcelPinkWeekend = workDay && isWeekend(log.dateStr);
@@ -1921,6 +1954,7 @@
             if (!log) return;
             const user = getUserById(log.userId || getPrimaryAdminId());
             const workDay = isWorkLog(log);
+            const hasTimes = workDay || (Boolean(log.hasLeaveOt) && Boolean(log.inTime));
             const calc = calculateLogMetrics(log, user.settings);
             const t = i18n[currentLang];
             const editable = canEditViewedLogs();
@@ -1934,7 +1968,11 @@
                 <div class="grid grid-cols-2 gap-2">
                     <div class="app-subcard p-3 rounded-2xl bg-slate-50 dark:bg-slate-700/60">
                         <div class="app-muted text-slate-400 font-bold">${t.thIn}</div>
-                        <div class="text-sm font-black mt-0.5 ${calc.isArrivalLate ? 'text-red-600' : 'text-emerald-600'} num-en">${workDay ? formatTimeEn(log.inTime) : "-"}</div>
+                        <div class="text-sm font-black mt-0.5 ${calc.isArrivalLate ? 'text-red-600' : 'text-emerald-600'} num-en">${hasTimes ? formatTimeEn(log.inTime) : "-"}</div>
+                    </div>
+                    <div class="app-subcard p-3 rounded-2xl bg-slate-50 dark:bg-slate-700/60">
+                        <div class="app-muted text-slate-400 font-bold">${t.thOut}</div>
+                        <div class="text-sm font-black mt-0.5 text-emerald-600 num-en">${hasTimes ? formatTimeEn(log.outTime) + nextDayTag : "-"}</div>
                     </div>
                     <div class="app-subcard p-3 rounded-2xl bg-slate-50 dark:bg-slate-700/60">
                         <div class="app-muted text-slate-400 font-bold">${t.thOut}</div>
@@ -1975,7 +2013,13 @@
 
         window.toggleModalTimeInputs = function() {
             const val = document.getElementById("mLeaveType").value;
-            const isWork = ["work", "ot_day", "am2", "pm2"].includes(val);
+            const isLeave = ["paid", "sick", "unpaid", "holiday"].includes(val);
+            const leaveOtBox = document.getElementById("mLeaveOtBox");
+            const leaveOtChk = document.getElementById("mHasLeaveOt");
+            if (leaveOtBox) leaveOtBox.classList.toggle("hidden", !isLeave);
+            if (!isLeave && leaveOtChk) leaveOtChk.checked = false;
+
+            const isWork = ["work", "ot_day", "am2", "pm2"].includes(val) || (isLeave && leaveOtChk && leaveOtChk.checked);
             const needsShift = ["work", "am2", "pm2"].includes(val);
             const needsReq = ["work", "am2", "pm2", "paid", "sick", "holiday"].includes(val);
 
@@ -2021,6 +2065,7 @@
                 }
                 document.getElementById("mInTime").value = formatTimeInput(log.inTime);
                 document.getElementById("mOutTime").value = formatTimeInput(log.outTime);
+                document.getElementById("mHasLeaveOt").checked = Boolean(log.hasLeaveOt || (!isWorkLog(log) && log.inTime && log.outTime));
                 document.getElementById("mShiftStart").value = log.customShiftStart || s.shiftStart || "09:00";
                 document.getElementById("mReqHours").value = (log.customReqHours !== undefined && log.customReqHours !== null && log.customReqHours !== "") ? log.customReqHours : (s.reqHours ?? 9);
                 document.getElementById("mBonus").value = log.bonus || 0;
@@ -2031,6 +2076,7 @@
                 document.getElementById("mLeaveType").value = prefillType;
                 document.getElementById("mInTime").value = s.shiftStart || "09:00";
                 document.getElementById("mOutTime").value = "18:00";
+                document.getElementById("mHasLeaveOt").checked = false;
                 document.getElementById("mShiftStart").value = s.shiftStart || "09:00";
                 document.getElementById("mReqHours").value = s.reqHours ?? 9;
                 document.getElementById("mBonus").value = 0;
@@ -2052,9 +2098,11 @@
             const isPerm = selectedType === "am2" || selectedType === "pm2";
             const leaveType = isPerm ? "work" : selectedType;
             const permission = isPerm ? selectedType : "none";
+            const isLeave = ["paid", "sick", "unpaid", "holiday"].includes(leaveType);
+            const hasLeaveOt = isLeave && Boolean(document.getElementById("mHasLeaveOt").checked);
 
             let inTime = null, outTime = null;
-            if (leaveType === "work" || leaveType === "ot_day") {
+            if (leaveType === "work" || leaveType === "ot_day" || hasLeaveOt) {
                 const inVal = document.getElementById("mInTime").value;
                 const outVal = document.getElementById("mOutTime").value;
                 if (inVal) inTime = buildTimestamp(dateStr, inVal);
@@ -2080,6 +2128,7 @@
                 outTime,
                 leaveType,
                 permission,
+                hasLeaveOt,
                 customShiftStart,
                 customReqHours,
                 bonus: Math.max(0, Number(document.getElementById("mBonus").value) || 0),
@@ -2373,6 +2422,7 @@
 
             realLogs.forEach(log => {
                 const workDay = isWorkLog(log);
+                const hasTimes = workDay || (Boolean(log.hasLeaveOt) && Boolean(log.inTime));
                 const c = calculateLogMetrics(log, user.settings);
                 totalGross += c.grossPay; totalSal += c.daySalary; totalWorked += c.workedMins; totalOt += c.otMins; totalPen += c.penaltyAmount;
                 if (workDay) { workD++; totalLate += c.penalizedRawMins; if (c.permission === "am2") amP++; if (c.permission === "pm2") pmP++; }
@@ -2381,9 +2431,9 @@
                 logRows.push([
                     getDayName(log.dateStr),
                     log.dateStr,
-                    workDay ? formatTimeInput(log.inTime) : "",
-                    workDay ? formatTimeInput(log.outTime) + (isNextDayCheckout(log) ? " (+1)" : "") : "",
-                    log.leaveType || "work",
+                    hasTimes ? formatTimeInput(log.inTime) : "",
+                    hasTimes ? formatTimeInput(log.outTime) + (isNextDayCheckout(log) ? " (+1)" : "") : "",
+                    (log.leaveType || "work") + (log.hasLeaveOt ? "+ot" : ""),
                     c.permission,
                     Number((c.workedMins / 60).toFixed(2)),
                     Number((c.otMins / 60).toFixed(2)),
