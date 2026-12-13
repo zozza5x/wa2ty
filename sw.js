@@ -1,5 +1,5 @@
-// Wa2ty v6.4 Service Worker - Instant Offline Boot & Cache
-const CACHE_NAME = 'wa2ty-cache-v65';
+// Wa2ty v6.5 Service Worker - Instant Offline Boot & Cache
+const CACHE_NAME = 'wa2ty-cache-v66';
 const CORE_ASSETS = [
   './',
   './index.html',
