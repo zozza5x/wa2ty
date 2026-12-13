@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-title" content="وقتي - Wa2ty">
     <meta name="theme-color" content="#2563eb">
     <link rel="manifest" href="./manifest.json">
-    <title>وقتي - Wa2ty v6.3</title>
+    <title>وقتي - Wa2ty v6.4</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
     <script>
@@ -178,7 +178,7 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <h1 class="text-xl font-black tracking-tight leading-none" id="ui-app-name">وقتي</h1>
-                        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full theme-soft-bg theme-text num-en">v6.3</span>
+                        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full theme-soft-bg theme-text num-en">v6.4</span>
                     </div>
                     <div class="flex items-center gap-1.5 text-[11px] font-semibold mt-1">
                         <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
@@ -588,6 +588,21 @@
                     </label>
                 </div>
 
+                <div class="grid grid-cols-2 gap-2.5 p-2.5 rounded-2xl app-subcard bg-slate-50 dark:bg-slate-700/40 border border-slate-200/70 dark:border-slate-600/70" id="mCustomRuleGroup">
+                    <label class="block">
+                        <span class="font-bold app-muted text-slate-500 block mb-1">موعد الحضور المطلوب:</span>
+                        <input type="time" id="mShiftStart" class="app-input w-full px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 font-bold text-center num-en">
+                    </label>
+                    <label class="block">
+                        <span class="font-bold app-muted text-slate-500 block mb-1">ساعات العمل المطلوبة:</span>
+                        <input type="number" step="0.5" min="1" max="24" id="mReqHours" class="app-input w-full px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 font-bold text-center num-en">
+                    </label>
+                    <div class="col-span-2 flex items-center justify-between gap-2 text-[10px] app-muted text-slate-500">
+                        <span>عدّلهم فقط لو مواعيد اليوم ده مختلفة عن الافتراضي</span>
+                        <button type="button" onclick="resetModalCustomRules()" class="theme-text font-extrabold hover:underline whitespace-nowrap">↺ الافتراضي</button>
+                    </div>
+                </div>
+
                 <div class="grid grid-cols-2 gap-2.5">
                     <label class="block">
                         <span class="font-bold text-emerald-600 block mb-1">مكافأة (+):</span>
@@ -732,7 +747,7 @@
         </div>
     </div>
 
-    <!-- ==================== APPLICATION LOGIC (WA2TY v6.3) ==================== -->
+    <!-- ==================== APPLICATION LOGIC (WA2TY v6.4) ==================== -->
     <script type="module">
         const firebaseConfig = {
             apiKey: "AIzaSyCDzNhqZHkQAxqdEx_oJMB-ew5nJSRKot0",
@@ -1112,7 +1127,7 @@
         window.addEventListener("offline", () => updateSyncBadge("offline"));
 
         // ============================================================
-        // 5. HELPERS & v6.3 UNIFIED CALCULATION ENGINE (FLEX CANCELLED IF EXCEEDED!)
+        // 5. HELPERS & v6.4 UNIFIED CALCULATION ENGINE (CUSTOM PER-DAY SCHEDULE)
         // ============================================================
         function getUserById(id) {
             return users.find(u => u.id === id) || users[0] || FALLBACK_ADMIN;
@@ -1166,9 +1181,12 @@
 
         function calculateLogMetrics(log, userSettings) {
             const s = { ...DEFAULT_USER_SETTINGS, ...(userSettings || {}) };
-            const reqHours = Number(s.reqHours) || 9;
+            const hasCustomReq = log.customReqHours !== undefined && log.customReqHours !== null && log.customReqHours !== "";
+            const hasCustomShift = Boolean(log.customShiftStart && String(log.customShiftStart).trim() !== "");
+            const reqHours = hasCustomReq ? Number(log.customReqHours) : (Number(s.reqHours) || 9);
             const reqMins = Math.round(reqHours * 60);
-            const shiftStartStr = s.shiftStart || "09:00";
+            const shiftStartStr = hasCustomShift ? String(log.customShiftStart).trim() : (s.shiftStart || "09:00");
+            const isCustomSchedule = hasCustomReq || hasCustomShift;
             const otRate = Number(s.otRate) || 1.5;
             const otDayRate = s.otDayRate !== undefined ? Number(s.otDayRate) : 1.5;
             const hourlyRate = Number(s.hourlyRate) || 0;
@@ -1184,7 +1202,8 @@
                     workedMins: reqMins, actualWorkedMins: reqMins, otMins: 0,
                     lateMins: 0, penalizedRawMins: 0, penaltyWeightedMins: 0, penaltyAmount: 0,
                     isArrivalLate: false, basePay, otPay: 0, grossPay: basePay + bonus,
-                    daySalary: basePay + bonus - deduction, bonus, deduction, reqHours, permission: "none",
+                    daySalary: basePay + bonus - deduction, bonus, deduction, reqHours,
+                    appliedShiftStart: shiftStartStr, isCustomSchedule, permission: "none",
                     breakdown: []
                 };
             }
@@ -1194,7 +1213,8 @@
                     workedMins: 0, actualWorkedMins: 0, otMins: 0,
                     lateMins: 0, penalizedRawMins: 0, penaltyWeightedMins: 0, penaltyAmount: 0,
                     isArrivalLate: false, basePay: 0, otPay: 0, grossPay: bonus,
-                    daySalary: bonus - deduction, bonus, deduction, reqHours, permission: "none",
+                    daySalary: bonus - deduction, bonus, deduction, reqHours,
+                    appliedShiftStart: shiftStartStr, isCustomSchedule: false, permission: "none",
                     breakdown: []
                 };
             }
@@ -1206,7 +1226,8 @@
                     workedMins: 0, actualWorkedMins: 0, otMins: 0,
                     lateMins: 0, penalizedRawMins: 0, penaltyWeightedMins: 0, penaltyAmount: 0,
                     isArrivalLate: false, basePay: 0, otPay: 0, grossPay: bonus,
-                    daySalary: bonus - deduction, bonus, deduction, reqHours, permission,
+                    daySalary: bonus - deduction, bonus, deduction, reqHours,
+                    appliedShiftStart: shiftStartStr, isCustomSchedule, permission,
                     breakdown: []
                 };
             }
@@ -1219,7 +1240,8 @@
                     workedMins, actualWorkedMins: workedMins, otMins: workedMins,
                     lateMins: 0, penalizedRawMins: 0, penaltyWeightedMins: 0, penaltyAmount: 0,
                     isArrivalLate: false, basePay: 0, otPay, grossPay: otPay + bonus,
-                    daySalary: otPay + bonus - deduction, bonus, deduction, reqHours: 0, permission: "none",
+                    daySalary: otPay + bonus - deduction, bonus, deduction, reqHours: 0,
+                    appliedShiftStart: shiftStartStr, isCustomSchedule: false, permission: "none",
                     breakdown: []
                 };
             }
@@ -1243,7 +1265,7 @@
             const clockStart = Math.max(actualIn, shiftTs);
             const actualWorkedMins = Math.max(0, Math.round((actualOut - clockStart) / 60000));
 
-            // Effective credited minutes toward required 9 hours
+            // Effective credited minutes toward required hours
             const permCreditMins = (permission === "am2" || permission === "pm2") ? 120 : 0;
             const graceCreditMins = (permission === "none" && isWithinGrace) ? arrivalDiffMins : 0;
             const coveredMins = actualWorkedMins + permCreditMins + graceCreditMins;
@@ -1294,7 +1316,7 @@
 
             const penaltyAmount = (penaltyWeightedMins / 60) * hourlyRate;
 
-            // Overtime: ONLY after completing FULL actual reqHours (9h), always * otRate (default 1.5)
+            // Overtime: ONLY after completing FULL actual reqHours, always * otRate (default 1.5)
             const otMins = Math.max(0, actualWorkedMins - reqMins);
             const otPay = (otMins / 60) * hourlyRate * otRate;
 
@@ -1318,6 +1340,8 @@
                 bonus,
                 deduction,
                 reqHours,
+                appliedShiftStart: shiftStartStr,
+                isCustomSchedule,
                 permission,
                 breakdown
             };
@@ -1583,14 +1607,17 @@
         }
 
         function getTypeBadgeHTML(log, calc, t) {
+            const customTag = calc.isCustomSchedule
+                ? ` <span class="px-1.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 font-black text-[9px] num-en" title="موعد مخصص لهذا اليوم">⚙️ ${calc.appliedShiftStart} • ${calc.reqHours}h</span>`
+                : "";
             if (log.leaveType === "ot_day") return `<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white font-extrabold whitespace-nowrap">${t.ot_day}</span>`;
-            if (log.leaveType === "paid") return `<span class="px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-300 font-extrabold whitespace-nowrap">${t.paid}</span>`;
-            if (log.leaveType === "sick") return `<span class="px-2 py-0.5 rounded-full bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-300 font-extrabold whitespace-nowrap">🤒 ${t.sick}</span>`;
+            if (log.leaveType === "paid") return `<span class="px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-300 font-extrabold whitespace-nowrap">${t.paid}</span>${customTag}`;
+            if (log.leaveType === "sick") return `<span class="px-2 py-0.5 rounded-full bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-300 font-extrabold whitespace-nowrap">🤒 ${t.sick}</span>${customTag}`;
             if (log.leaveType === "unpaid") return `<span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 font-extrabold whitespace-nowrap">${t.unpaid}</span>`;
-            if (log.leaveType === "holiday") return `<span class="px-2 py-0.5 rounded-full bg-teal-100 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300 font-extrabold whitespace-nowrap">${t.holiday}</span>`;
-            if (calc.permission === "am2") return `<span class="px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 font-extrabold whitespace-nowrap">${t.permAm2}</span>`;
-            if (calc.permission === "pm2") return `<span class="px-2 py-0.5 rounded-full bg-violet-50 dark:bg-violet-900/40 text-violet-700 dark:text-violet-300 font-extrabold whitespace-nowrap">${t.permPm2}</span>`;
-            return `<span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 font-bold whitespace-nowrap">${t.work}</span>`;
+            if (log.leaveType === "holiday") return `<span class="px-2 py-0.5 rounded-full bg-teal-100 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300 font-extrabold whitespace-nowrap">${t.holiday}</span>${customTag}`;
+            if (calc.permission === "am2") return `<span class="px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 font-extrabold whitespace-nowrap">${t.permAm2}</span>${customTag}`;
+            if (calc.permission === "pm2") return `<span class="px-2 py-0.5 rounded-full bg-violet-50 dark:bg-violet-900/40 text-violet-700 dark:text-violet-300 font-extrabold whitespace-nowrap">${t.permPm2}</span>${customTag}`;
+            return `<span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 font-bold whitespace-nowrap">${t.work}</span>${customTag}`;
         }
 
         window.renderTable = function() {
@@ -1903,6 +1930,7 @@
             document.getElementById("detDateStr").innerText = log.dateStr;
 
             document.getElementById("detBody").innerHTML = `
+                ${calc.isCustomSchedule ? `<div class="p-2.5 rounded-2xl bg-amber-50 dark:bg-amber-900/25 border border-amber-200 dark:border-amber-800/50 text-amber-700 dark:text-amber-300 font-extrabold text-center num-en">⚙️ دوام مخصص لهذا اليوم: الحضور ${calc.appliedShiftStart} • المطلوب ${calc.reqHours} ساعة</div>` : ""}
                 <div class="grid grid-cols-2 gap-2">
                     <div class="app-subcard p-3 rounded-2xl bg-slate-50 dark:bg-slate-700/60">
                         <div class="app-muted text-slate-400 font-bold">${t.thIn}</div>
@@ -1948,9 +1976,23 @@
         window.toggleModalTimeInputs = function() {
             const val = document.getElementById("mLeaveType").value;
             const isWork = ["work", "ot_day", "am2", "pm2"].includes(val);
+            const needsShift = ["work", "am2", "pm2"].includes(val);
+            const needsReq = ["work", "am2", "pm2", "paid", "sick", "holiday"].includes(val);
+
             document.getElementById("mTimeGroup").classList.toggle("opacity-40", !isWork);
             document.getElementById("mInTime").disabled = !isWork;
             document.getElementById("mOutTime").disabled = !isWork;
+
+            document.getElementById("mCustomRuleGroup").classList.toggle("opacity-40", !needsShift && !needsReq);
+            document.getElementById("mShiftStart").disabled = !needsShift;
+            document.getElementById("mReqHours").disabled = !needsReq;
+        };
+
+        window.resetModalCustomRules = function() {
+            const user = getViewedUser();
+            const s = user.settings || DEFAULT_USER_SETTINGS;
+            document.getElementById("mShiftStart").value = s.shiftStart || "09:00";
+            document.getElementById("mReqHours").value = s.reqHours ?? 9;
         };
 
         window.openWeekendOtModal = function(dateStr) {
@@ -1979,6 +2021,8 @@
                 }
                 document.getElementById("mInTime").value = formatTimeInput(log.inTime);
                 document.getElementById("mOutTime").value = formatTimeInput(log.outTime);
+                document.getElementById("mShiftStart").value = log.customShiftStart || s.shiftStart || "09:00";
+                document.getElementById("mReqHours").value = (log.customReqHours !== undefined && log.customReqHours !== null && log.customReqHours !== "") ? log.customReqHours : (s.reqHours ?? 9);
                 document.getElementById("mBonus").value = log.bonus || 0;
                 document.getElementById("mDeduction").value = log.deduction || 0;
                 document.getElementById("mNotes").value = log.notes || "";
@@ -1987,6 +2031,8 @@
                 document.getElementById("mLeaveType").value = prefillType;
                 document.getElementById("mInTime").value = s.shiftStart || "09:00";
                 document.getElementById("mOutTime").value = "18:00";
+                document.getElementById("mShiftStart").value = s.shiftStart || "09:00";
+                document.getElementById("mReqHours").value = s.reqHours ?? 9;
                 document.getElementById("mBonus").value = 0;
                 document.getElementById("mDeduction").value = 0;
                 document.getElementById("mNotes").value = "";
@@ -2001,6 +2047,8 @@
             const selectedType = document.getElementById("mLeaveType").value;
             if (!dateStr) return;
 
+            const user = getViewedUser();
+            const s = user.settings || DEFAULT_USER_SETTINGS;
             const isPerm = selectedType === "am2" || selectedType === "pm2";
             const leaveType = isPerm ? "work" : selectedType;
             const permission = isPerm ? selectedType : "none";
@@ -2016,6 +2064,14 @@
                 }
             }
 
+            const rawShift = document.getElementById("mShiftStart").value;
+            const rawReq = Number(document.getElementById("mReqHours").value);
+            const defaultShift = s.shiftStart || "09:00";
+            const defaultReq = Number(s.reqHours) || 9;
+
+            const customShiftStart = (leaveType === "work" && rawShift && rawShift !== defaultShift) ? rawShift : null;
+            const customReqHours = (leaveType !== "ot_day" && leaveType !== "unpaid" && !isNaN(rawReq) && rawReq > 0 && rawReq !== defaultReq) ? rawReq : null;
+
             const logObj = {
                 id: id || ("log_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
                 userId: viewedUserId,
@@ -2024,6 +2080,8 @@
                 outTime,
                 leaveType,
                 permission,
+                customShiftStart,
+                customReqHours,
                 bonus: Math.max(0, Number(document.getElementById("mBonus").value) || 0),
                 deduction: Math.max(0, Number(document.getElementById("mDeduction").value) || 0),
                 notes: document.getElementById("mNotes").value.trim()
@@ -2515,7 +2573,7 @@
         };
 
         window.backupData = function() {
-            const payload = JSON.stringify({ app: "Wa2ty", version: "6.3", users, logs, settings }, null, 2);
+            const payload = JSON.stringify({ app: "Wa2ty", version: "6.4", users, logs, settings }, null, 2);
             downloadBlob(payload, `wa2ty_backup_${getTodayStr()}.json`, "application/json");
         };
 
