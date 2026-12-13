@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-title" content="وقتي - Wa2ty">
     <meta name="theme-color" content="#2563eb">
     <link rel="manifest" href="./manifest.json">
-    <title>وقتي - Wa2ty v6.2</title>
+    <title>وقتي - Wa2ty v6.3</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
     <script>
@@ -178,7 +178,7 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <h1 class="text-xl font-black tracking-tight leading-none" id="ui-app-name">وقتي</h1>
-                        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full theme-soft-bg theme-text num-en">v6.2</span>
+                        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full theme-soft-bg theme-text num-en">v6.3</span>
                     </div>
                     <div class="flex items-center gap-1.5 text-[11px] font-semibold mt-1">
                         <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
@@ -376,7 +376,7 @@
                         </div>
                     </div>
                     <div class="mt-3 pt-2 border-t app-divider border-slate-100 dark:border-slate-700 text-[10px] font-bold app-muted text-slate-500 text-center">
-                        <span id="ui-rule-note">سماح 15د • مرونة 60د • تأخير 1.5x / 2x</span>
+                        <span id="ui-rule-note">سماح 15د • مرونة 60د (تُلغى عند التجاوز) • 1.5x / 2x</span>
                     </div>
                 </div>
             </section>
@@ -388,7 +388,7 @@
                 <button onclick="goToDashCard(2)" id="dot2" class="w-2.5 h-2.5 rounded-full bg-slate-300 dark:bg-slate-600 transition"></button>
             </div>
 
-            <!-- ==================== STATISTICS KPI STRIP (WITH PENALTY EGP + HOLIDAYS + PERMISSIONS) ==================== -->
+            <!-- ==================== STATISTICS KPI STRIP ==================== -->
             <section id="statsSection" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-9 gap-2.5">
                 <div class="app-card bg-white dark:bg-slate-800 rounded-2xl p-3 shadow-xs border border-slate-200/75 dark:border-slate-700/75 text-center border-t-2 border-t-emerald-500">
                     <div id="statWorkDays" class="text-xl font-black text-emerald-600 dark:text-emerald-400 num-en">0</div>
@@ -732,7 +732,7 @@
         </div>
     </div>
 
-    <!-- ==================== APPLICATION LOGIC (WA2TY v6.2) ==================== -->
+    <!-- ==================== APPLICATION LOGIC (WA2TY v6.3) ==================== -->
     <script type="module">
         const firebaseConfig = {
             apiKey: "AIzaSyCDzNhqZHkQAxqdEx_oJMB-ew5nJSRKot0",
@@ -871,7 +871,7 @@
             if (!dateStr) return false;
             const [y, m, d] = dateStr.split("-").map(Number);
             const day = new Date(y, m - 1, d).getDay();
-            return day === 5 || day === 6; // Friday (5) & Saturday (6)
+            return day === 5 || day === 6;
         }
         function toMs(val) {
             if (val === null || val === undefined || val === "") return null;
@@ -1112,7 +1112,7 @@
         window.addEventListener("offline", () => updateSyncBadge("offline"));
 
         // ============================================================
-        // 5. HELPERS & v6.2 UNIFIED CALCULATION ENGINE (LIVE SETTINGS!)
+        // 5. HELPERS & v6.3 UNIFIED CALCULATION ENGINE (FLEX CANCELLED IF EXCEEDED!)
         // ============================================================
         function getUserById(id) {
             return users.find(u => u.id === id) || users[0] || FALLBACK_ADMIN;
@@ -1165,7 +1165,6 @@
         }
 
         function calculateLogMetrics(log, userSettings) {
-            // Always reads live from user's independent settings so any change applies instantly!
             const s = { ...DEFAULT_USER_SETTINGS, ...(userSettings || {}) };
             const reqHours = Number(s.reqHours) || 9;
             const reqMins = Math.round(reqHours * 60);
@@ -1179,7 +1178,6 @@
             const deduction = Number(log.deduction) || 0;
             const permission = ["am2", "pm2"].includes(log.permission) ? log.permission : "none";
 
-            // Paid / Sick / Official Holiday
             if (log.leaveType === "paid" || log.leaveType === "sick" || log.leaveType === "holiday") {
                 const basePay = reqHours * hourlyRate;
                 return {
@@ -1191,7 +1189,6 @@
                 };
             }
 
-            // Unpaid Leave
             if (log.leaveType === "unpaid") {
                 return {
                     workedMins: 0, actualWorkedMins: 0, otMins: 0,
@@ -1215,7 +1212,6 @@
             }
             if (actualOut < actualIn) actualOut += 24 * 3600000;
 
-            // 🔥 FULL OVERTIME DAY (e.g., Friday/Saturday OT shift — counts OT from minute 1!)
             if (log.leaveType === "ot_day") {
                 const workedMins = Math.max(0, Math.round((actualOut - actualIn) / 60000));
                 const otPay = (workedMins / 60) * hourlyRate * otDayRate;
@@ -1233,13 +1229,15 @@
             const permOffsetMs = permission === "am2" ? 120 * 60000 : 0;
             const allowedStartTs = shiftTs + permOffsetMs;
 
-            // Arrival diff relative to allowed start
+            // Arrival diff relative to allowed start (09:00, or 11:00 with AM permission)
             const arrivalDiffMins = Math.max(0, Math.round((actualIn - allowedStartTs) / 60000));
             const isWithinGrace = arrivalDiffMins <= graceMins;
             const isArrivalLate = !isWithinGrace;
 
-            // Lateness beyond flex hour (e.g. > 10:00)
-            const lateAfterFlexMins = Math.max(0, arrivalDiffMins - flexMins);
+            // RULE v6.3: If late AFTER flex hour (e.g. > 10:00), flex hour is CANCELLED!
+            // Full arrivalDiffMins from allowed start is penalized: first 60m * 1.5, beyond 60m * 2.0.
+            const exceededFlex = arrivalDiffMins > flexMins;
+            const cancelledFlexLateMins = exceededFlex ? arrivalDiffMins : 0;
 
             // Actual worked minutes (arriving early counts from shiftStart)
             const clockStart = Math.max(actualIn, shiftTs);
@@ -1251,11 +1249,7 @@
             const coveredMins = actualWorkedMins + permCreditMins + graceCreditMins;
             const uncompensatedShortageMins = Math.max(0, reqMins - coveredMins);
 
-            // Unified penalized minutes:
-            // - Within flex (e.g. 09:45) & left 18:00 -> shortage = 45m -> penalizedRawMins = 45m -> * 1.5
-            // - After flex (11:00) & left 18:00 -> shortage = 120m -> penalizedRawMins = 120m -> (60*1.5 + 60*2) = 210m!
-            // - After flex (11:00) & compensated (left 20:00 or 21:00) -> lateAfterFlex = 60m -> penalizedRawMins = 60m -> 60*1.5 = 90m!
-            const penalizedRawMins = Math.max(uncompensatedShortageMins, lateAfterFlexMins);
+            const penalizedRawMins = Math.max(uncompensatedShortageMins, cancelledFlexLateMins);
 
             let penaltyWeightedMins = 0;
             const breakdown = [];
@@ -1268,12 +1262,12 @@
 
                 breakdown.push({
                     label: currentLang === "ar" ? "موعد الحضور / الدخول الفعلي" : "Shift / Actual In",
-                    val: `${shiftStartStr} ➔ ${formatTimeEn(actualIn)}`
+                    val: `${formatTimeEn(allowedStartTs)} ➔ ${formatTimeEn(actualIn)}`
                 });
-                if (lateAfterFlexMins > 0) {
+                if (exceededFlex) {
                     breakdown.push({
-                        label: currentLang === "ar" ? "تأخير بعد الساعة المرنة" : "Late beyond Flex",
-                        val: `${lateAfterFlexMins} ${currentLang === "ar" ? "دقيقة" : "mins"}`
+                        label: currentLang === "ar" ? "تجاوز المرونة (إلغاء الساعة المرنة)" : "Exceeded Flex (Flex Cancelled)",
+                        val: `${arrivalDiffMins} ${currentLang === "ar" ? "دقيقة" : "mins"}`
                     });
                 }
                 if (uncompensatedShortageMins > 0) {
@@ -1283,7 +1277,7 @@
                     });
                 }
                 breakdown.push({
-                    label: currentLang === "ar" ? "أول ساعة × 1.5" : "First Hour × 1.5",
+                    label: currentLang === "ar" ? "أول ساعة (الساعة المرنة) × 1.5" : "First Hour × 1.5",
                     val: `${firstHourMins} × 1.5 = ${firstWeighted.toFixed(0)} ${currentLang === "ar" ? "دقيقة" : "m"}`
                 });
                 if (extraMins > 0) {
@@ -1304,7 +1298,6 @@
             const otMins = Math.max(0, actualWorkedMins - reqMins);
             const otPay = (otMins / 60) * hourlyRate * otRate;
 
-            // Base Pay = Full Day (9h) because any shortage/lateness is already deducted via penaltyAmount!
             const basePay = reqHours * hourlyRate;
             const grossPay = basePay + otPay + bonus;
             const daySalary = grossPay - penaltyAmount - deduction;
@@ -1467,8 +1460,8 @@
             const ruleEl = document.getElementById("ui-rule-note");
             if (ruleEl) {
                 ruleEl.innerText = currentLang === "ar"
-                    ? `سماح ${s.graceMins}د • مرونة ${s.flexMins}د • تأخير 1.5x / 2x • يوم إضافي ${s.otDayRate}x`
-                    : `Grace ${s.graceMins}m • Flex ${s.flexMins}m • Late 1.5x/2x • OT Day ${s.otDayRate}x`;
+                    ? `سماح ${s.graceMins}د • مرونة ${s.flexMins}د (تُلغى عند التجاوز) • 1.5x / 2x`
+                    : `Grace ${s.graceMins}m • Flex ${s.flexMins}m (cancelled if exceeded) • 1.5x/2x`;
             }
         }
 
@@ -1486,7 +1479,6 @@
                 hourlyRate: Math.max(0, Number(document.getElementById("setHourlyRate").value) || 0),
                 cutoffDay: Math.min(31, Math.max(0, parseInt(document.getElementById("setCutoffDay").value) || 0))
             };
-            // Instant UI update!
             renderTable();
             updatePunchCard();
             clearTimeout(settingsSaveTimer);
@@ -1560,7 +1552,6 @@
                 return true;
             });
 
-            // Build combined display rows including automatic Fri/Sat "عطلة" rows for the selected period
             const displayRows = realLogs.map(l => ({ isVirtualWeekend: false, dateStr: l.dateStr, log: l }));
             let virtualWeekendCount = 0;
 
@@ -1629,7 +1620,6 @@
                 updateListModeUI();
 
                 displayRows.forEach(row => {
-                    // VIRTUAL WEEKEND HOLIDAY ROW (Fri / Sat with no work)
                     if (row.isVirtualWeekend) {
                         const tr = document.createElement("tr");
                         tr.className = "weekend-holiday-row transition";
@@ -1668,7 +1658,6 @@
                         return;
                     }
 
-                    // REAL LOG ROW
                     const log = row.log;
                     const workDay = isWorkLog(log);
                     const calc = calculateLogMetrics(log, viewedUser.settings);
@@ -1701,11 +1690,8 @@
 
                     const otClass = calc.otMins > 0 ? "text-emerald-600 dark:text-emerald-400 font-black" : "text-slate-400";
                     const netFin = calc.bonus - calc.deduction;
-
-                    // Excel Pink-Red Duplicate style ONLY when worked on Fri/Sat (or OT day on Fri/Sat)
                     const isExcelPinkWeekend = workDay && isWeekend(log.dateStr);
 
-                    // Time Colors: Green by default; Red if late!
                     const inTimeColor = calc.isArrivalLate || calc.penalizedRawMins > 0
                         ? "text-red-600 dark:text-red-400"
                         : "text-emerald-600 dark:text-emerald-400";
@@ -1742,7 +1728,6 @@
                     `;
                     tbody.appendChild(tr);
 
-                    // Daily Card View
                     const borderAccent = isExcelPinkWeekend ? "border-r-rose-600"
                         : !workDay ? "border-r-purple-500"
                         : log.leaveType === "ot_day" ? "border-r-rose-500"
@@ -1792,7 +1777,6 @@
                 });
             }
 
-            // Update Salary Summary Card
             document.getElementById("summaryDaysCount").innerText = `${workDays} ${currentLang === "ar" ? "يوم عمل" : "d"}`;
             document.getElementById("sumSalary").innerText = totalNetSalary.toFixed(2);
             document.getElementById("sumGross").innerText = `${totalGross.toFixed(2)} ${t.currency}`;
@@ -1801,7 +1785,6 @@
             document.getElementById("sumLateMinsSmall").innerText = `${totalLateMins} ${currentLang === "ar" ? "دقيقة" : "mins"}`;
             document.getElementById("sumFin").innerText = (totalFin > 0 ? "+" : "") + totalFin.toFixed(2);
 
-            // Update KPI Statistics Strip
             document.getElementById("statWorkDays").innerText = workDays;
             document.getElementById("statLateDays").innerText = lateDays;
             document.getElementById("statLateMins").innerText = totalLateMins;
@@ -2532,7 +2515,7 @@
         };
 
         window.backupData = function() {
-            const payload = JSON.stringify({ app: "Wa2ty", version: "6.2", users, logs, settings }, null, 2);
+            const payload = JSON.stringify({ app: "Wa2ty", version: "6.3", users, logs, settings }, null, 2);
             downloadBlob(payload, `wa2ty_backup_${getTodayStr()}.json`, "application/json");
         };
 
